@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Check, AlertCircle } from 'lucide-react'
-import { assemblyOrdersService, workstationsService } from '@/services/assembly'
+import { assemblyOrdersService, workstationsService, bikeModelsService } from '@/services/assembly'
 import type { OrderPriority, OrderStatus, AssemblyStage, Workstation } from '@/types/assembly'
 import { extractFieldErrors, getErrorMessage } from '@/lib/pocketbase/errors'
 import { Button } from '@/components/ui/button'
@@ -23,7 +23,8 @@ export default function NewOrder() {
 
   // Form fields
   const [orderId, setOrderId] = useState(`ECO-${Math.floor(2050 + Math.random() * 500)}`)
-  const [bikeModel, setBikeModel] = useState('EcoRide Trail X')
+  const [bikeModel, setBikeModel] = useState('Ambassador 3')
+  const [availableModels, setAvailableModels] = useState<string[]>([])
   const [customerName, setCustomerName] = useState('')
   const [quantity, setQuantity] = useState(1)
   const [priority, setPriority] = useState<OrderPriority>('medium')
@@ -42,6 +43,12 @@ export default function NewOrder() {
       setWorkstations(data)
       if (data.length > 0) {
         setAssignedWorkstation(data[0].name)
+      }
+    })
+    bikeModelsService.getAll().then((data) => {
+      if (data.length > 0) {
+        setAvailableModels(data.map((m) => m.name))
+        setBikeModel(data[0].name)
       }
     })
   }, [])
@@ -141,17 +148,32 @@ export default function NewOrder() {
                     <SelectValue placeholder="Select e-bike model" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="EcoRide Trail X">EcoRide Trail X (All-Terrain)</SelectItem>
-                    <SelectItem value="EcoRide City S1">
-                      EcoRide City S1 (Urban Commuter)
-                    </SelectItem>
-                    <SelectItem value="EcoRide Cargo Plus">
-                      EcoRide Cargo Plus (Heavy Duty)
-                    </SelectItem>
-                    <SelectItem value="EcoRide Commuter Pro">
-                      EcoRide Commuter Pro (Fleet)
-                    </SelectItem>
-                    <SelectItem value="EcoRide Aero Speed">EcoRide Aero Speed (Sport)</SelectItem>
+                    {availableModels.length > 0 ? (
+                      availableModels.map((m) => (
+                        <SelectItem key={m} value={m}>
+                          {m}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <>
+                        <SelectItem value="Ambassador 3">Ambassador 3</SelectItem>
+                        <SelectItem value="Ambassador 4 Hub motor | Chain | Foot brake">
+                          Ambassador 4 Hub motor | Chain | Foot brake
+                        </SelectItem>
+                        <SelectItem value="Ambassador 4 Mid motor | Chain | Coaster brake">
+                          Ambassador 4 Mid motor | Chain | Coaster brake
+                        </SelectItem>
+                        <SelectItem value="Tripper 4 Hybrid | Hub motor | Low-step">
+                          Tripper 4 Hybrid | Hub motor | Low-step
+                        </SelectItem>
+                        <SelectItem value="Flexer 3 Hub motor | Foldable | Foot brake">
+                          Flexer 3 Hub motor | Foldable | Foot brake
+                        </SelectItem>
+                        <SelectItem value="Loader 401 v.2 Cargo bike | Mid motor | Disc brake">
+                          Loader 401 v.2 Cargo bike | Mid motor | Disc brake
+                        </SelectItem>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
                 {fieldErrors.bike_model && (

@@ -166,14 +166,17 @@ export default function OrdersList() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Top Header with Scandinavian Clean Aesthetics */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 mb-1">
+            Shop Floor Production
+          </div>
           <h1 className="text-2xl font-bold tracking-tight text-gray-900">Assembly Orders</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Tracking {orders.length} total production build orders across facility
+          <p className="text-xs text-gray-500 mt-0.5">
+            Track, assign, and advance e-bike orders through the 5-stage manufacturing pipeline
           </p>
-        </div>
+        </div>{' '}
         <Button
           onClick={() => navigate('/orders/new')}
           className="bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm shadow-sm transition-all transform active:scale-95"

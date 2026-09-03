@@ -109,7 +109,7 @@ export default function Reports() {
 
   // 5. Quality & Defect Metrics from Live defects collection
   const openDefects = defects.filter((d) => d.status === 'open' || d.status === 'in_review').length
-  const totalScrapKr = defects.reduce((sum, d) => sum + (d.scrap_cost_sek || 0), 0)
+  const totalScrapSek = defects.reduce((sum, d) => sum + (d.scrap_cost_sek || 0), 0)
 
   // Defect breakdown by component
   const defectByComponent: Record<string, number> = {}
@@ -167,7 +167,7 @@ export default function Reports() {
       'Component',
       'Severity',
       'Status',
-      'Scrap Cost (Kr)',
+      'Scrap Cost (SEK)',
       'Reported By',
       'Date',
     ]
@@ -177,7 +177,7 @@ export default function Reports() {
       d.component,
       d.severity,
       d.status,
-      `${d.scrap_cost_sek || 0} Kr`,
+      `${d.scrap_cost_sek || 0} SEK`,
       `"${d.reported_by || ''}"`,
       new Date(d.created).toLocaleDateString(),
     ])
@@ -429,7 +429,7 @@ export default function Reports() {
                 </CardDescription>
               </div>
               <Badge className="bg-amber-50 text-amber-800 border-amber-200">
-                {totalScrapKr.toLocaleString()} Kr Total Scrap
+                {totalScrapSek.toLocaleString()} SEK Total Scrap
               </Badge>
             </div>
           </CardHeader>
@@ -465,7 +465,9 @@ export default function Reports() {
               </div>
               <div className="p-2 rounded bg-gray-50">
                 <span className="text-gray-500 text-[11px] block">Financial Scrap Impact</span>
-                <span className="font-bold text-rose-700">{totalScrapKr.toLocaleString()} Kr</span>
+                <span className="font-bold text-rose-700">
+                  {totalScrapSek.toLocaleString()} SEK
+                </span>
               </div>
             </div>
           </CardContent>

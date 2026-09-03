@@ -364,11 +364,11 @@ export default function Index() {
                   <div>
                     <p className="text-xs font-semibold text-gray-800 line-clamp-1">{cfg.label}</p>
                     <p className="text-[11px] text-gray-500 mt-0.5">
-                      {stageKey === 'parts_receiving' && 'Station 01 — Receiving'}
-                      {stageKey === 'frame_assembly' && 'Station 02 — Framing'}
-                      {stageKey === 'electrical_wiring' && 'Station 03 — Harness/Motor'}
-                      {stageKey === 'quality_control' && 'Station 04 — QC Inspection'}
-                      {stageKey === 'final_packaging' && 'Station 05 — Box & Ship'}
+                      {stageKey === 'parts_receiving' && 'Station 01 — Parts Receiving'}
+                      {stageKey === 'frame_assembly' && 'Station 02 — Frame Assembly'}
+                      {stageKey === 'electrical_wiring' && 'Station 03 — Electrical Wiring'}
+                      {stageKey === 'quality_control' && 'Station 04 — Quality Control'}
+                      {stageKey === 'final_packaging' && 'Station 05 — Final Packaging'}
                     </p>
                   </div>
                 </div>

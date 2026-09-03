@@ -448,7 +448,7 @@ export default function DefectsPage() {
                     )}
                     {defect.scrap_cost_sek ? (
                       <span className="text-rose-600 font-semibold">
-                        Scrap cost: {defect.scrap_cost_sek} Kr
+                        Scrap cost: {defect.scrap_cost_sek.toLocaleString()} SEK
                       </span>
                     ) : null}
                   </div>
@@ -723,7 +723,7 @@ export default function DefectsPage() {
                 <div>
                   <span className="text-[10px] text-gray-400 block uppercase">Scrap Cost</span>
                   <span className="font-semibold text-gray-900">
-                    {detailDefect.scrap_cost_sek || 0} Kr
+                    {(detailDefect.scrap_cost_sek || 0).toLocaleString()} SEK
                   </span>
                 </div>
                 <div>

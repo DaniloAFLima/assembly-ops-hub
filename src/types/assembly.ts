@@ -69,6 +69,12 @@ export interface UserProfile extends RecordModel {
 }
 
 // Bike Models & Bill of Materials (BOM)
+export interface BikeModelSwatch {
+  name: string
+  hex: string
+  imageUrl?: string
+}
+
 export interface BikeModel extends RecordModel {
   name: string
   brand: string
@@ -81,6 +87,9 @@ export interface BikeModel extends RecordModel {
   description?: string
   image_url?: string
   active?: boolean
+  // Extended UI helper attributes
+  swatches?: BikeModelSwatch[]
+  badges?: string[]
 }
 
 export type BomCategory =

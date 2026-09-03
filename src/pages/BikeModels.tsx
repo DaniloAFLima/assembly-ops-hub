@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import {
   Bike,
   Plus,
@@ -13,9 +13,12 @@ import {
   Info,
   DollarSign,
   Package,
+  ExternalLink,
+  ChevronRight,
+  Filter,
 } from 'lucide-react'
 import { bikeModelsService, componentsBomService } from '@/services/assembly'
-import type { BikeModel, ComponentBom, BomCategory } from '@/types/assembly'
+import type { BikeModel, ComponentBom, BomCategory, BikeModelSwatch } from '@/types/assembly'
 import { useAuth } from '@/context/AuthContext'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -40,12 +43,97 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
 
-export default function BikeModelsPage() {
-  const { isLeadOrAbove, user } = useAuth()
+// Helper to determine swatches based on bike model name or specifications
+function getModelSwatches(modelName: string): BikeModelSwatch[] {
+  const lower = modelName.toLowerCase()
+  if (lower.includes('ambassador 3')) {
+    return [
+      {
+        name: 'Green',
+        hex: '#2D5A46',
+        imageUrl:
+          'https://images.ecoride.com/product-images/19_55b616ede1-101-green_1-original.jpg',
+      },
+      {
+        name: 'Black',
+        hex: '#1F2937',
+        imageUrl:
+          'https://images.ecoride.com/product-images/19_e609d6859c-101e-101-bk30_1-original.jpg',
+      },
+      {
+        name: 'Blue',
+        hex: '#2B4C6F',
+        imageUrl: 'https://images.ecoride.com/product-images/19_2f7b44b18f-101-blue_1-original.jpg',
+      },
+      {
+        name: 'Red',
+        hex: '#8B263E',
+        imageUrl:
+          'https://images.ecoride.com/product-images/19_7ea138ae92-101e-101-red-original.jpg',
+      },
+    ]
+  }
+  if (lower.includes('ambassador 4') && lower.includes('coaster')) {
+    return [
+      {
+        name: 'Black',
+        hex: '#111827',
+        imageUrl:
+          'https://images.ecoride.com/product-images/10_f4c325dd5a-552-black_1-original.jpg',
+      },
+      {
+        name: 'White',
+        hex: '#F3F4F6',
+        imageUrl:
+          'https://images.ecoride.com/product-images/10_757f698438-552-white_1-original.jpg',
+      },
+    ]
+  }
+  if (lower.includes('ambassador 4') || lower.includes('tripper 4')) {
+    return [
+      { name: 'Black', hex: '#111827' },
+      { name: 'White', hex: '#F3F4F6' },
+    ]
+  }
+  if (lower.includes('flexer 3')) {
+    return [{ name: 'Black', hex: '#111827' }]
+  }
+  return [
+    { name: 'Black', hex: '#111827' },
+    { name: 'Anthracite', hex: '#4B5563' },
+  ]
+}
+
+// Helper to determine badges like "New", "GPS-protected", "Preorder"
+function getModelBadges(modelName: string): string[] {
+  const badges: string[] = []
+  const lower = modelName.toLowerCase()
+
+  if (lower.includes('ambassador 3')) {
+    badges.push('New')
+  }
+  if (lower.includes('preorder') || lower.includes('802') || lower.includes('806')) {
+    badges.push('Preorder')
+  }
+  if (
+    lower.includes('mid motor') ||
+    lower.includes('midmotor') ||
+    lower.includes('longtail') ||
+    lower.includes('ambassador 4')
+  ) {
+    badges.push('GPS-protected')
+  }
+
+  return badges
+}
+
+export function BikeModelsPage() {
+  const { isLeadOrAbove } = useAuth()
   const { toast } = useToast()
 
   const [models, setModels] = useState<BikeModel[]>([])
   const [selectedModel, setSelectedModel] = useState<BikeModel | null>(null)
+  const [activeImageOverride, setActiveImageOverride] = useState<string | null>(null)
   const [bomItems, setBomItems] = useState<ComponentBom[]>([])
   const [loading, setLoading] = useState(true)
   const [bomLoading, setBomLoading] = useState(false)
@@ -61,11 +149,11 @@ export default function BikeModelsPage() {
     year: 2026,
     category: 'Comfort / City',
     driveline: 'Chain',
-    motor_type: 'Mid motor (250W 65Nm)',
-    brake_type: 'Hydraulic Disc Brakes',
-    price_sek: 32995,
+    motor_type: 'Hub motor',
+    brake_type: 'Foot brake',
+    price_sek: 21995,
     description: '',
-    image_url: 'https://img.usecurling.com/p/800/600?q=electric+bike',
+    image_url: 'https://images.ecoride.com/product-images/19_55b616ede1-101-green_1-original.jpg',
     active: true,
   })
 
@@ -127,20 +215,26 @@ export default function BikeModelsPage() {
 
   useEffect(() => {
     if (selectedModel?.id) {
+      setActiveImageOverride(null)
       loadBom(selectedModel.id)
     }
   }, [selectedModel])
 
-  const filteredModels = models.filter((m) => {
-    const q = search.toLowerCase()
-    const matchesSearch =
-      !q ||
-      m.name.toLowerCase().includes(q) ||
-      m.brand.toLowerCase().includes(q) ||
-      (m.category && m.category.toLowerCase().includes(q))
-    const matchesCategory = categoryFilter === 'all' || m.category === categoryFilter
-    return matchesSearch && matchesCategory
-  })
+  const filteredModels = useMemo(() => {
+    return models.filter((m) => {
+      const q = search.toLowerCase()
+      const matchesSearch =
+        !q ||
+        m.name.toLowerCase().includes(q) ||
+        m.brand.toLowerCase().includes(q) ||
+        (m.category && m.category.toLowerCase().includes(q)) ||
+        (m.motor_type && m.motor_type.toLowerCase().includes(q)) ||
+        (m.driveline && m.driveline.toLowerCase().includes(q)) ||
+        (m.brake_type && m.brake_type.toLowerCase().includes(q))
+      const matchesCategory = categoryFilter === 'all' || m.category === categoryFilter
+      return matchesSearch && matchesCategory
+    })
+  }, [models, search, categoryFilter])
 
   // Save Model
   const handleSaveModel = async () => {
@@ -230,94 +324,100 @@ export default function BikeModelsPage() {
     0,
   )
 
+  const selectedSwatches = selectedModel ? getModelSwatches(selectedModel.name) : []
+  const selectedBadges = selectedModel ? getModelBadges(selectedModel.name) : []
+
   return (
     <div className="space-y-6">
-      {/* Hero Banner - Ecoride Nordic Aesthetic */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#111827] via-[#064E3B] to-[#047857] text-white p-6 sm:p-8 shadow-md">
-        <div className="relative z-10 max-w-2xl space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-            <Sparkles className="w-3.5 h-3.5" /> Swedish Engineering & Design Since 2008
+      {/* Top Banner with Scandinavian Design Accent */}
+      <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 sm:p-8 shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative z-10">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Official EcoRide E-Bike Catalog
+              & BOM
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900">
+              Bike Models & Bill of Materials
+            </h1>
+            <p className="text-gray-600 text-sm leading-relaxed">
+              Complete Swedish production catalog matching{' '}
+              <a
+                href="https://www.ecoride.com"
+                target="_blank"
+                rel="noreferrer"
+                className="underline font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-0.5"
+              >
+                ecoride.com <ExternalLink className="w-3 h-3 inline" />
+              </a>
+              : Ambassador 3 & 4 series, Tripper 4 Hybrid, Flexer 3, and Loader Cargo bikes with
+              exact SEK pricing and Bill of Materials breakdown.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Ecoride E-Bike Models & BOM
-          </h1>
-          <p className="text-emerald-100/80 text-sm leading-relaxed">
-            Standard production line catalog and engineering Bill of Materials (BOM). Fully aligned
-            with models from{' '}
-            <a
-              href="https://www.ecoride.com"
-              target="_blank"
-              rel="noreferrer"
-              className="underline font-semibold hover:text-white"
-            >
-              ecoride.com
-            </a>
-            : Ambassador, Tripper, Loader Longtail, and Flexer series.
-          </p>
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 shrink-0">
+            {isLeadOrAbove && (
+              <Button
+                onClick={() => {
+                  setEditingModel(null)
+                  setModelForm({
+                    name: '',
+                    brand: 'Ecoride',
+                    year: 2026,
+                    category: 'Comfort / City',
+                    driveline: 'Chain',
+                    motor_type: 'Hub motor',
+                    brake_type: 'Foot brake',
+                    price_sek: 24995,
+                    description: '',
+                    image_url:
+                      'https://images.ecoride.com/product-images/4_d392196ed3-501_black_1-original.jpg',
+                    active: true,
+                  })
+                  setModelDialogOpen(true)
+                }}
+                className="bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs shadow-xs h-9 px-4"
+              >
+                <Plus className="w-4 h-4 mr-1.5" /> Add New Model
+              </Button>
+            )}
+            <div className="text-xs bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-600">
+              <span className="font-bold text-gray-900">{models.length}</span> models registered
+            </div>
+          </div>
         </div>
 
-        {/* Action Button & Role Notice */}
-        <div className="relative z-10 mt-5 flex flex-wrap items-center gap-3">
-          {isLeadOrAbove ? (
-            <Button
-              onClick={() => {
-                setEditingModel(null)
-                setModelForm({
-                  name: '',
-                  brand: 'Ecoride',
-                  year: 2026,
-                  category: 'Comfort / City',
-                  driveline: 'Gates Carbon Belt',
-                  motor_type: 'Mid motor (250W 65Nm)',
-                  brake_type: 'Hydraulic Disc Brakes',
-                  price_sek: 33495,
-                  description: '',
-                  image_url: 'https://img.usecurling.com/p/800/600?q=modern+electric+bike',
-                  active: true,
-                })
-                setModelDialogOpen(true)
-              }}
-              className="bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs shadow-md"
-            >
-              <Plus className="w-4 h-4 mr-1.5" /> New Bike Model
-            </Button>
-          ) : (
-            <span className="text-xs bg-black/30 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10 text-emerald-200">
-              Viewing as Worker (Read-only access. Team Lead or Supervisor required to edit)
-            </span>
-          )}
-        </div>
-
-        {/* Subtle decorative bike vector */}
-        <Bike className="absolute -right-8 -bottom-10 w-64 h-64 text-white/5 pointer-events-none" />
+        {/* Decorative background bike shape */}
+        <Bike className="absolute -right-8 -bottom-10 w-64 h-64 text-gray-100 pointer-events-none" />
       </div>
 
-      {/* Main Grid: Left Catalog List / Right Model Detail & BOM */}
+      {/* Main Catalog & BOM layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Model Selector & Filter (5 cols) */}
+        {/* Left Column: Product Cards Grid / Selector (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
+          {/* Search and Filters */}
           <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs space-y-3">
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <Input
                 type="text"
-                placeholder="Search models (Ambassador, Tripper...)"
+                placeholder="Search models (Ambassador, Tripper, Loader, Flexer)..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-9 text-xs h-9 bg-gray-50 border-gray-200 focus-visible:ring-1 focus-visible:ring-[#16A34A]"
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-gray-500 font-medium">Filter Category:</span>
+              <span className="text-[11px] text-gray-500 font-medium shrink-0">Category:</span>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
                 <SelectTrigger className="h-8 text-xs bg-gray-50 border-gray-200">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem value="all">All Categories ({models.length})</SelectItem>
                   <SelectItem value="Comfort / City">Comfort / City</SelectItem>
-                  <SelectItem value="Sport / Trekking">Sport / Trekking</SelectItem>
                   <SelectItem value="Sport / Commuter">Sport / Commuter</SelectItem>
+                  <SelectItem value="Sport / Trekking">Sport / Trekking</SelectItem>
                   <SelectItem value="Cargo / Family">Cargo / Family</SelectItem>
                   <SelectItem value="Cargo / Commercial">Cargo / Commercial</SelectItem>
                   <SelectItem value="Folding / Compact">Folding / Compact</SelectItem>
@@ -326,51 +426,104 @@ export default function BikeModelsPage() {
             </div>
           </div>
 
-          {/* Model Cards List */}
-          <div className="space-y-3">
+          {/* Model Card list following EcoRide layout pattern */}
+          <div className="space-y-3 max-h-[820px] overflow-y-auto pr-1">
             {filteredModels.map((m) => {
               const isSelected = selectedModel?.id === m.id
+              const swatches = getModelSwatches(m.name)
+              const badges = getModelBadges(m.name)
+
+              // Build specification snippet: (motor | transmission | brake)
+              const specSnippet = [m.motor_type, m.driveline, m.brake_type]
+                .filter(Boolean)
+                .join(' | ')
+
               return (
                 <div
                   key={m.id}
                   onClick={() => setSelectedModel(m)}
-                  className={`p-4 rounded-xl border cursor-pointer transition-all duration-150 flex gap-4 ${
+                  className={`p-3.5 rounded-xl border cursor-pointer transition-all duration-150 bg-white flex gap-3.5 relative overflow-hidden group ${
                     isSelected
-                      ? 'bg-emerald-50/50 border-[#16A34A] shadow-xs ring-1 ring-[#16A34A]'
-                      : 'bg-white border-gray-200 hover:border-gray-300 hover:shadow-xs'
+                      ? 'border-[#16A34A] ring-2 ring-[#16A34A]/20 shadow-sm bg-emerald-50/20'
+                      : 'border-gray-200 hover:border-gray-300 hover:shadow-xs'
                   }`}
                 >
-                  <div className="w-20 h-20 rounded-lg bg-gray-100 overflow-hidden shrink-0 border border-gray-200 flex items-center justify-center">
+                  {/* Left indicator bar */}
+                  {isSelected && (
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#16A34A]" />
+                  )}
+
+                  {/* Product Image Box */}
+                  <div className="w-24 h-24 rounded-lg bg-gray-50 overflow-hidden shrink-0 border border-gray-100 flex items-center justify-center p-1 relative">
                     {m.image_url ? (
                       <img
                         src={m.image_url}
                         alt={m.name}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain mix-blend-multiply transition-transform group-hover:scale-105"
                         loading="lazy"
                       />
                     ) : (
-                      <Bike className="w-8 h-8 text-gray-400" />
+                      <Bike className="w-8 h-8 text-gray-300" />
                     )}
                   </div>
+
+                  {/* Product Details */}
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[11px] uppercase tracking-wider font-semibold text-emerald-700">
+                      {/* Badges row */}
+                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                        {badges.map((b) => (
+                          <span
+                            key={b}
+                            className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                              b === 'New'
+                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                : b === 'GPS-protected'
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  : 'bg-amber-100 text-amber-800 border border-amber-200'
+                            }`}
+                          >
+                            {b}
+                          </span>
+                        ))}
+                        <span className="text-[10px] text-gray-400 font-medium">
                           {m.brand} • {m.year}
                         </span>
-                        {m.active && (
-                          <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-[10px] px-1.5 py-0 font-medium">
-                            Active
-                          </Badge>
+                      </div>
+
+                      {/* Name */}
+                      <h3 className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-1 leading-snug">
+                        {m.name}
+                      </h3>
+
+                      {/* Specifications snippet */}
+                      <p className="text-[11px] text-gray-500 truncate mt-0.5">
+                        {specSnippet || m.category || 'Electric Bike'}
+                      </p>
+                    </div>
+
+                    {/* Bottom Row: Swatches & SEK Price */}
+                    <div className="flex items-end justify-between pt-2 border-t border-gray-100 mt-2">
+                      {/* Color swatches */}
+                      <div className="flex items-center gap-1">
+                        {swatches.slice(0, 3).map((sw, idx) => (
+                          <span
+                            key={idx}
+                            title={sw.name}
+                            className="w-3.5 h-3.5 rounded-full border border-gray-300 inline-block shadow-2xs"
+                            style={{ backgroundColor: sw.hex }}
+                          />
+                        ))}
+                        {swatches.length > 3 && (
+                          <span className="text-[10px] text-gray-500 font-medium ml-0.5">
+                            +{swatches.length - 3}
+                          </span>
                         )}
                       </div>
-                      <h3 className="font-bold text-gray-900 text-sm truncate mt-0.5">{m.name}</h3>
-                      <p className="text-xs text-gray-500 truncate">{m.category || 'Standard'}</p>
-                    </div>
-                    <div className="flex items-center justify-between text-xs pt-1 border-t border-gray-100 mt-2">
-                      <span className="text-gray-500">{m.motor_type?.split('(')[0]?.trim()}</span>
-                      <span className="font-bold text-gray-900">
-                        {m.price_sek ? `${m.price_sek.toLocaleString()} Kr` : '—'}
+
+                      {/* Price in SEK */}
+                      <span className="font-extrabold text-sm text-gray-900">
+                        {m.price_sek ? `${m.price_sek.toLocaleString()} SEK` : 'On Request'}
                       </span>
                     </div>
                   </div>
@@ -380,40 +533,100 @@ export default function BikeModelsPage() {
           </div>
         </div>
 
-        {/* Right Column: Selected Model Details + Bill of Materials (7 cols) */}
+        {/* Right Column: Selected Model Details & BOM (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           {selectedModel ? (
             <>
-              {/* Selected Model Card */}
+              {/* Product Card Showcase (Scandinavian EcoRide style) */}
               <Card className="border-gray-200 shadow-xs bg-white overflow-hidden">
-                <div className="h-44 sm:h-52 w-full relative bg-gray-900 overflow-hidden">
-                  <img
-                    src={
-                      selectedModel.image_url ||
-                      'https://img.usecurling.com/p/800/600?q=electric+bicycle'
-                    }
-                    alt={selectedModel.name}
-                    className="w-full h-full object-cover opacity-90"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
-                    <div>
-                      <span className="text-xs text-emerald-400 font-semibold uppercase tracking-wider">
-                        {selectedModel.brand} {selectedModel.year}
-                      </span>
-                      <h2 className="text-xl font-bold tracking-tight text-white">
-                        {selectedModel.name}
-                      </h2>
-                    </div>
-                    <span className="text-lg font-extrabold bg-[#16A34A] text-white px-3 py-1 rounded-lg shadow-sm">
+                {/* Hero Product Image Display with Clean White / Neutral Backdrop */}
+                <div className="relative bg-gradient-to-b from-gray-50 to-white border-b border-gray-100 p-6 flex flex-col items-center justify-center min-h-[280px]">
+                  {/* Floating Badges */}
+                  <div className="absolute top-4 left-4 flex flex-wrap items-center gap-1.5 z-10">
+                    {selectedBadges.map((b) => (
+                      <Badge
+                        key={b}
+                        className={`text-[10px] font-bold px-2 py-0.5 shadow-xs ${
+                          b === 'New'
+                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                            : b === 'GPS-protected'
+                              ? 'bg-[#111827] text-white hover:bg-gray-800'
+                              : 'bg-amber-500 text-white hover:bg-amber-600'
+                        }`}
+                      >
+                        {b === 'GPS-protected' && <ShieldCheck className="w-3 h-3 mr-1 inline" />}
+                        {b}
+                      </Badge>
+                    ))}
+                    <Badge variant="outline" className="bg-white/80 text-gray-600 text-[10px]">
+                      {selectedModel.category}
+                    </Badge>
+                  </div>
+
+                  {/* Price Tag in Top Right */}
+                  <div className="absolute top-4 right-4 z-10 text-right">
+                    <span className="text-[11px] text-gray-400 block uppercase font-medium">
+                      Retail Price
+                    </span>
+                    <span className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
                       {selectedModel.price_sek
-                        ? `${selectedModel.price_sek.toLocaleString()} Kr`
-                        : 'Price on request'}
+                        ? `${selectedModel.price_sek.toLocaleString()} SEK`
+                        : '—'}
                     </span>
                   </div>
+
+                  {/* Large Product Image */}
+                  <div className="w-full max-w-md h-56 flex items-center justify-center my-2">
+                    <img
+                      src={
+                        activeImageOverride ||
+                        selectedModel.image_url ||
+                        'https://images.ecoride.com/product-images/4_d392196ed3-501_black_1-original.jpg'
+                      }
+                      alt={selectedModel.name}
+                      className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-md transition-all duration-200"
+                    />
+                  </div>
+
+                  {/* Color Swatches Switcher */}
+                  {selectedSwatches.length > 0 && (
+                    <div className="flex items-center gap-2 pt-2 z-10">
+                      <span className="text-[11px] text-gray-400 font-medium">Color:</span>
+                      <div className="flex items-center gap-1.5 bg-white border border-gray-200 rounded-full px-2 py-1 shadow-2xs">
+                        {selectedSwatches.map((sw, idx) => {
+                          const isActive =
+                            (activeImageOverride && activeImageOverride === sw.imageUrl) ||
+                            (!activeImageOverride && idx === 0)
+                          return (
+                            <button
+                              key={idx}
+                              onClick={() => sw.imageUrl && setActiveImageOverride(sw.imageUrl)}
+                              title={sw.name}
+                              className={`w-5 h-5 rounded-full border transition-transform ${
+                                isActive
+                                  ? 'scale-125 ring-2 ring-[#16A34A] ring-offset-1'
+                                  : 'hover:scale-110'
+                              }`}
+                              style={{ backgroundColor: sw.hex }}
+                            />
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <CardContent className="p-6 space-y-4">
+                <CardContent className="p-6 space-y-5">
+                  {/* Title & Brand */}
+                  <div>
+                    <span className="text-xs uppercase tracking-wider font-semibold text-emerald-700 block">
+                      {selectedModel.brand} • {selectedModel.year} Lineup
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 mt-0.5">
+                      {selectedModel.name}
+                    </h2>
+                  </div>
+
                   {/* Model Description */}
                   {selectedModel.description && (
                     <p className="text-sm text-gray-600 leading-relaxed">
@@ -422,42 +635,45 @@ export default function BikeModelsPage() {
                   )}
 
                   {/* Specifications Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-gray-100">
-                    <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                    <div className="bg-gray-50/80 p-3 rounded-xl border border-gray-100">
                       <span className="text-[10px] text-gray-400 uppercase font-semibold block">
-                        Category
+                        Motor Drive
                       </span>
-                      <span className="text-xs font-bold text-gray-800">
-                        {selectedModel.category || 'Commuter'}
-                      </span>
-                    </div>
-                    <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-                      <span className="text-[10px] text-gray-400 uppercase font-semibold block">
-                        Motor System
-                      </span>
-                      <span className="text-xs font-bold text-gray-800 truncate block">
+                      <span className="text-xs font-bold text-gray-900 truncate block mt-0.5">
                         {selectedModel.motor_type || '250W'}
                       </span>
                     </div>
-                    <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+
+                    <div className="bg-gray-50/80 p-3 rounded-xl border border-gray-100">
                       <span className="text-[10px] text-gray-400 uppercase font-semibold block">
-                        Driveline
+                        Transmission
                       </span>
-                      <span className="text-xs font-bold text-gray-800 truncate block">
+                      <span className="text-xs font-bold text-gray-900 truncate block mt-0.5">
                         {selectedModel.driveline || 'Chain'}
                       </span>
                     </div>
-                    <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+
+                    <div className="bg-gray-50/80 p-3 rounded-xl border border-gray-100">
                       <span className="text-[10px] text-gray-400 uppercase font-semibold block">
-                        Braking System
+                        Brake System
                       </span>
-                      <span className="text-xs font-bold text-gray-800 truncate block">
+                      <span className="text-xs font-bold text-gray-900 truncate block mt-0.5">
                         {selectedModel.brake_type || 'Disc'}
+                      </span>
+                    </div>
+
+                    <div className="bg-gray-50/80 p-3 rounded-xl border border-gray-100">
+                      <span className="text-[10px] text-gray-400 uppercase font-semibold block">
+                        Production Status
+                      </span>
+                      <span className="text-xs font-bold text-emerald-700 truncate block mt-0.5">
+                        {selectedModel.active ? 'Active Line' : 'Archived'}
                       </span>
                     </div>
                   </div>
 
-                  {/* Lead / Supervisor Controls */}
+                  {/* Supervisor & Team Lead Controls */}
                   {isLeadOrAbove && (
                     <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
                       <Button
@@ -470,10 +686,10 @@ export default function BikeModelsPage() {
                             brand: selectedModel.brand,
                             year: selectedModel.year,
                             category: selectedModel.category || 'Comfort / City',
-                            driveline: selectedModel.driveline || '',
-                            motor_type: selectedModel.motor_type || '',
-                            brake_type: selectedModel.brake_type || '',
-                            price_sek: selectedModel.price_sek || 30000,
+                            driveline: selectedModel.driveline || 'Chain',
+                            motor_type: selectedModel.motor_type || 'Hub motor',
+                            brake_type: selectedModel.brake_type || 'Foot brake',
+                            price_sek: selectedModel.price_sek || 24995,
                             description: selectedModel.description || '',
                             image_url: selectedModel.image_url || '',
                             active: selectedModel.active ?? true,
@@ -500,21 +716,22 @@ export default function BikeModelsPage() {
               {/* Bill of Materials (BOM) Section */}
               <Card className="border-gray-200 shadow-xs bg-white">
                 <CardHeader className="pb-3 border-b border-gray-100">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                       <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
                         <Layers className="w-4 h-4 text-emerald-600" />
                         Bill of Materials (BOM)
                       </CardTitle>
                       <CardDescription className="text-xs text-gray-500">
-                        Engineering components, specifications, and manufacturing cost breakdown
+                        Manufacturing components, part numbers, and cost breakdown in Swedish Krona
+                        (SEK)
                       </CardDescription>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
                         <span className="text-[11px] text-gray-400 block">Total BOM Cost</span>
                         <span className="text-sm font-bold text-gray-900">
-                          {totalBomCost.toLocaleString()} Kr
+                          {totalBomCost.toLocaleString()} SEK
                         </span>
                       </div>
                       {isLeadOrAbove && (
@@ -540,10 +757,11 @@ export default function BikeModelsPage() {
                     </div>
                   </div>
                 </CardHeader>
+
                 <CardContent className="p-0">
                   {bomLoading ? (
-                    <div className="py-8 text-center text-xs text-gray-500">
-                      Loading components...
+                    <div className="py-10 text-center text-xs text-gray-500">
+                      Loading BOM components...
                     </div>
                   ) : bomItems.length === 0 ? (
                     <div className="py-12 text-center text-xs text-gray-500 space-y-2">
@@ -556,12 +774,12 @@ export default function BikeModelsPage() {
                           onClick={() => {
                             setEditingBom(null)
                             setBomForm({
-                              name: '',
+                              name: '6061 Alloy Frame Set',
                               category: 'frame',
-                              part_number: `BOM-01`,
+                              part_number: `BOM-FRM-01`,
                               quantity: 1,
-                              unit_cost_sek: 1200,
-                              notes: '',
+                              unit_cost_sek: 3200,
+                              notes: 'Robotic welded with internal routing',
                             })
                             setBomDialogOpen(true)
                           }}
@@ -574,14 +792,14 @@ export default function BikeModelsPage() {
                   ) : (
                     <div className="divide-y divide-gray-100 overflow-x-auto">
                       <table className="w-full text-left text-xs">
-                        <thead className="bg-gray-50 text-[10px] uppercase tracking-wider text-gray-400 font-semibold border-b border-gray-100">
+                        <thead className="bg-gray-50/80 text-[10px] uppercase tracking-wider text-gray-400 font-semibold border-b border-gray-100">
                           <tr>
                             <th className="py-2.5 px-4">Component</th>
                             <th className="py-2.5 px-3">Category</th>
                             <th className="py-2.5 px-3">Part #</th>
                             <th className="py-2.5 px-3 text-center">Qty</th>
-                            <th className="py-2.5 px-3 text-right">Unit Cost</th>
-                            <th className="py-2.5 px-3 text-right">Total</th>
+                            <th className="py-2.5 px-3 text-right">Unit Cost (SEK)</th>
+                            <th className="py-2.5 px-3 text-right">Total (SEK)</th>
                             {isLeadOrAbove && <th className="py-2.5 px-4 text-right">Actions</th>}
                           </tr>
                         </thead>
@@ -608,11 +826,13 @@ export default function BikeModelsPage() {
                                 ×{item.quantity}
                               </td>
                               <td className="py-3 px-3 text-right text-gray-600">
-                                {item.unit_cost_sek ? `${item.unit_cost_sek} Kr` : '—'}
+                                {item.unit_cost_sek
+                                  ? `${item.unit_cost_sek.toLocaleString()} SEK`
+                                  : '—'}
                               </td>
                               <td className="py-3 px-3 text-right font-bold text-gray-900">
                                 {item.unit_cost_sek
-                                  ? `${(item.unit_cost_sek * item.quantity).toLocaleString()} Kr`
+                                  ? `${(item.unit_cost_sek * item.quantity).toLocaleString()} SEK`
                                   : '—'}
                               </td>
                               {isLeadOrAbove && (
@@ -669,7 +889,7 @@ export default function BikeModelsPage() {
           <DialogHeader>
             <DialogTitle>{editingModel ? 'Edit Bike Model' : 'Create New Bike Model'}</DialogTitle>
             <DialogDescription>
-              Configure e-bike model specifications, pricing, and category.
+              Configure e-bike model specifications, pricing in SEK, and category.
             </DialogDescription>
           </DialogHeader>
 
@@ -679,7 +899,7 @@ export default function BikeModelsPage() {
               <Input
                 value={modelForm.name}
                 onChange={(e) => setModelForm({ ...modelForm, name: e.target.value })}
-                placeholder="e.g. Ambassador 4 Mid Motor Chain Disc"
+                placeholder="e.g. Ambassador 4 Hub motor | Belt drive | Foot brake"
               />
             </div>
 
@@ -713,8 +933,8 @@ export default function BikeModelsPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Comfort / City">Comfort / City</SelectItem>
-                  <SelectItem value="Sport / Trekking">Sport / Trekking</SelectItem>
                   <SelectItem value="Sport / Commuter">Sport / Commuter</SelectItem>
+                  <SelectItem value="Sport / Trekking">Sport / Trekking</SelectItem>
                   <SelectItem value="Cargo / Family">Cargo / Family</SelectItem>
                   <SelectItem value="Cargo / Commercial">Cargo / Commercial</SelectItem>
                   <SelectItem value="Folding / Compact">Folding / Compact</SelectItem>
@@ -723,7 +943,7 @@ export default function BikeModelsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Retail Price (SEK / Kr)</Label>
+              <Label>Retail Price (SEK)</Label>
               <Input
                 type="number"
                 value={modelForm.price_sek}
@@ -738,7 +958,7 @@ export default function BikeModelsPage() {
               <Input
                 value={modelForm.motor_type}
                 onChange={(e) => setModelForm({ ...modelForm, motor_type: e.target.value })}
-                placeholder="e.g. Mid motor (250W 65Nm)"
+                placeholder="e.g. Hub motor or Mid motor"
               />
             </div>
 
@@ -747,7 +967,7 @@ export default function BikeModelsPage() {
               <Input
                 value={modelForm.driveline}
                 onChange={(e) => setModelForm({ ...modelForm, driveline: e.target.value })}
-                placeholder="e.g. Gates Carbon Belt"
+                placeholder="e.g. Chain or Belt drive"
               />
             </div>
 
@@ -756,16 +976,16 @@ export default function BikeModelsPage() {
               <Input
                 value={modelForm.brake_type}
                 onChange={(e) => setModelForm({ ...modelForm, brake_type: e.target.value })}
-                placeholder="e.g. Hydraulic Disc Brakes"
+                placeholder="e.g. Foot brake, Disc brake"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label>Photo / Thumbnail URL</Label>
+              <Label>Photo URL (ecoride.com CDN)</Label>
               <Input
                 value={modelForm.image_url}
                 onChange={(e) => setModelForm({ ...modelForm, image_url: e.target.value })}
-                placeholder="https://img.usecurling.com/p/800/600?q=bike"
+                placeholder="https://images.ecoride.com/product-images/..."
               />
             </div>
 
@@ -804,7 +1024,7 @@ export default function BikeModelsPage() {
               {editingBom ? 'Edit Component BOM' : 'Add Component to Model'}
             </DialogTitle>
             <DialogDescription>
-              Assign parts, required build quantities, and manufacturing cost in Kr.
+              Assign parts, required build quantities, and manufacturing cost in SEK.
             </DialogDescription>
           </DialogHeader>
 
@@ -814,7 +1034,7 @@ export default function BikeModelsPage() {
               <Input
                 value={bomForm.name}
                 onChange={(e) => setBomForm({ ...bomForm, name: e.target.value })}
-                placeholder="e.g. Shimano Steps E6100 Mid-Drive Motor"
+                placeholder="e.g. Shimano Nexus 8-Speed Internal Hub"
               />
             </div>
 
@@ -846,7 +1066,7 @@ export default function BikeModelsPage() {
                 <Input
                   value={bomForm.part_number}
                   onChange={(e) => setBomForm({ ...bomForm, part_number: e.target.value })}
-                  placeholder="e.g. BOM-MTR-02"
+                  placeholder="e.g. BOM-AMB-TRN-05"
                 />
               </div>
             </div>
@@ -865,7 +1085,7 @@ export default function BikeModelsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label>Unit Cost (Kr)</Label>
+                <Label>Unit Cost (SEK)</Label>
                 <Input
                   type="number"
                   min={0}
@@ -905,3 +1125,5 @@ export default function BikeModelsPage() {
     </div>
   )
 }
+
+export default BikeModelsPage

@@ -19,6 +19,7 @@ import {
   Layers,
   ShieldAlert,
   UserCheck,
+  Leaf,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import type { UserRole } from '@/context/AuthContext'
@@ -153,22 +154,22 @@ export default function Layout() {
           collapsed ? 'w-16' : 'w-64'
         } border-r border-gray-800 shadow-xl`}
       >
-        {/* Brand Header */}
+        {/* Brand Header (EcoRide leaf + Scandinavian wordmark) */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
           <div
             onClick={() => navigate('/')}
-            className="flex items-center gap-2.5 cursor-pointer overflow-hidden transition-all"
+            className="flex items-center gap-2.5 cursor-pointer overflow-hidden transition-all group"
           >
-            <div className="w-9 h-9 rounded-lg bg-[#16A34A] flex items-center justify-center shrink-0 shadow-md shadow-emerald-950">
-              <Bike className="w-5 h-5 text-white" />
+            <div className="w-9 h-9 rounded-lg bg-[#16A34A] flex items-center justify-center shrink-0 shadow-md shadow-emerald-950 group-hover:bg-[#15803D] transition">
+              <Leaf className="w-5 h-5 text-white fill-white" />
             </div>
             {!collapsed && (
               <div className="flex flex-col">
                 <span className="font-bold text-lg tracking-tight text-white leading-none">
                   EcoRide
                 </span>
-                <span className="text-[11px] text-emerald-400 font-medium tracking-wider uppercase mt-1">
-                  Assembly System
+                <span className="text-[10px] text-emerald-400 font-semibold tracking-wider uppercase mt-1">
+                  Assembly Management
                 </span>
               </div>
             )}
@@ -255,9 +256,9 @@ export default function Layout() {
 
       {/* MOBILE TOP BAR */}
       <header className="md:hidden sticky top-0 z-40 bg-[#111827] text-white px-4 py-3 flex items-center justify-between border-b border-gray-800 shadow-md">
-        <div className="flex items-center gap-2.5" onClick={() => navigate('/')}>
+        <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
           <div className="w-8 h-8 rounded-lg bg-[#16A34A] flex items-center justify-center">
-            <Bike className="w-4 h-4 text-white" />
+            <Leaf className="w-4 h-4 text-white fill-white" />
           </div>
           <span className="font-bold text-base tracking-tight text-white">EcoRide Assembly</span>
         </div>
@@ -333,9 +334,9 @@ export default function Layout() {
             <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-[#16A34A] flex items-center justify-center">
-                  <Bike className="w-4 h-4 text-white" />
+                  <Leaf className="w-4 h-4 text-white fill-white" />
                 </div>
-                <span className="font-bold text-base text-white">EcoRide System</span>
+                <span className="font-bold text-base text-white">EcoRide Assembly</span>
               </div>
               <button
                 onClick={() => setMobileDrawerOpen(false)}
