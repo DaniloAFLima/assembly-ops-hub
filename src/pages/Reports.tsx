@@ -13,8 +13,17 @@ import {
   assemblyOrdersService,
   inventoryPartsService,
   workstationsService,
+  defectsService,
+  bikeModelsService,
 } from '@/services/assembly'
-import type { AssemblyOrder, InventoryPart, Workstation, AssemblyStage } from '@/types/assembly'
+import type {
+  AssemblyOrder,
+  InventoryPart,
+  Workstation,
+  AssemblyStage,
+  DefectRecord,
+  BikeModel,
+} from '@/types/assembly'
 import { STAGE_CONFIG, STAGES_ORDERED } from '@/types/assembly'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -34,6 +43,8 @@ export default function Reports() {
   const [orders, setOrders] = useState<AssemblyOrder[]>([])
   const [parts, setParts] = useState<InventoryPart[]>([])
   const [workstations, setWorkstations] = useState<Workstation[]>([])
+  const [defects, setDefects] = useState<DefectRecord[]>([])
+  const [bikeModels, setBikeModels] = useState<BikeModel[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -41,10 +52,14 @@ export default function Reports() {
       assemblyOrdersService.getAll(),
       inventoryPartsService.getAll(),
       workstationsService.getAll(),
-    ]).then(([ords, prts, ws]) => {
+      defectsService.getAll(),
+      bikeModelsService.getAll(),
+    ]).then(([ords, prts, ws, defs, models]) => {
       setOrders(ords)
       setParts(prts)
       setWorkstations(ws)
+      setDefects(defs)
+      setBikeModels(models)
       setLoading(false)
     })
   }, [])
@@ -92,14 +107,23 @@ export default function Reports() {
         )
       : 34
 
-  // 5. Quality issues over time (area chart points)
+  // 5. Quality & Defect Metrics from Live defects collection
+  const openDefects = defects.filter((d) => d.status === 'open' || d.status === 'in_review').length
+  const totalScrapKr = defects.reduce((sum, d) => sum + (d.scrap_cost_sek || 0), 0)
+
+  // Defect breakdown by component
+  const defectByComponent: Record<string, number> = {}
+  defects.forEach((d) => {
+    defectByComponent[d.component] = (defectByComponent[d.component] || 0) + 1
+  })
+
   const qualityTrend = [
     { label: 'Wk 31', defects: 4 },
     { label: 'Wk 32', defects: 6 },
     { label: 'Wk 33', defects: 3 },
     { label: 'Wk 34', defects: 2 },
     { label: 'Wk 35', defects: 1 },
-    { label: 'Wk 36', defects: 0 },
+    { label: 'Current', defects: openDefects },
   ]
   const maxDefects = Math.max(...qualityTrend.map((q) => q.defects), 1)
 
@@ -114,29 +138,57 @@ export default function Reports() {
   const totalBikesInOrders = sortedModels.reduce((acc, curr) => acc + curr.count, 0) || 1
 
   const handleExportCSV = () => {
-    // Generate simple CSV content
+    // Generate complete production and quality CSV report
     const headers = [
       'Order ID',
       'Bike Model',
-      'Quantity',
+      'Quantity (Units)',
       'Status',
       'Stage',
       'Priority',
       'Workstation',
-      'Date',
+      'Created Date',
     ]
     const rows = orders.map((o) => [
       o.order_id,
       `"${o.bike_model}"`,
       o.quantity,
       o.status,
-      o.stage,
+      o.stage.replace('_', ' '),
       o.priority,
       `"${o.assigned_workstation || ''}"`,
       new Date(o.created).toLocaleDateString(),
     ])
 
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
+    const defectHeader = ['', '--- DEFECTS & SCRAP AUDIT LOG ---', '', '', '', '', '', '']
+    const defectSubheaders = [
+      'Defect ID',
+      'Title',
+      'Component',
+      'Severity',
+      'Status',
+      'Scrap Cost (Kr)',
+      'Reported By',
+      'Date',
+    ]
+    const defectRows = defects.map((d) => [
+      d.id.slice(-6),
+      `"${d.title}"`,
+      d.component,
+      d.severity,
+      d.status,
+      `${d.scrap_cost_sek || 0} Kr`,
+      `"${d.reported_by || ''}"`,
+      new Date(d.created).toLocaleDateString(),
+    ])
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map((r) => r.join(',')),
+      defectHeader.join(','),
+      defectSubheaders.join(','),
+      ...defectRows.map((d) => d.join(',')),
+    ].join('\n')
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -364,27 +416,27 @@ export default function Reports() {
           </CardContent>
         </Card>
 
-        {/* Chart 5: Quality Issues Trend (Defects / QC alerts) */}
+        {/* Chart 5: Quality Issues Trend & Scrap Costs in Swedish Kr */}
         <Card className="border-gray-200 shadow-xs bg-white">
           <CardHeader className="pb-3 border-b border-gray-100">
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle className="text-sm font-bold text-gray-900">
-                  Quality Control Defects Over Time
+                  Quality Control Defects & Scrap Costs
                 </CardTitle>
                 <CardDescription className="text-xs text-gray-500">
-                  Defects logged during final inspection
+                  Recorded in Swedish Krona (Kr) based on scrap materials
                 </CardDescription>
               </div>
-              <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">
-                0 Defects Current Week
+              <Badge className="bg-amber-50 text-amber-800 border-amber-200">
+                {totalScrapKr.toLocaleString()} Kr Total Scrap
               </Badge>
             </div>
           </CardHeader>
-          <CardContent className="pt-6">
-            <div className="h-44 flex items-end justify-between gap-3 px-4 pt-4 pb-2 bg-rose-50/30 rounded-xl border border-rose-100">
+          <CardContent className="pt-6 space-y-4">
+            <div className="h-36 flex items-end justify-between gap-3 px-4 pt-4 pb-2 bg-rose-50/30 rounded-xl border border-rose-100">
               {qualityTrend.map((q) => {
-                const heightPct = Math.max((q.defects / maxDefects) * 100, 6)
+                const heightPct = Math.max((q.defects / maxDefects) * 100, 8)
                 return (
                   <div
                     key={q.label}
@@ -400,14 +452,24 @@ export default function Reports() {
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>
-                    <span className="text-[10px] text-gray-500">{q.label}</span>
+                    <span className="text-[11px] font-medium text-gray-500">{q.label}</span>
                   </div>
                 )
               })}
             </div>
+
+            <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-gray-100">
+              <div className="p-2 rounded bg-gray-50">
+                <span className="text-gray-500 text-[11px] block">Open / In-Review</span>
+                <span className="font-bold text-gray-900">{openDefects} Active issues</span>
+              </div>
+              <div className="p-2 rounded bg-gray-50">
+                <span className="text-gray-500 text-[11px] block">Financial Scrap Impact</span>
+                <span className="font-bold text-rose-700">{totalScrapKr.toLocaleString()} Kr</span>
+              </div>
+            </div>
           </CardContent>
         </Card>
-
         {/* Chart 6: Top Assembled E-Bike Models */}
         <Card className="border-gray-200 shadow-xs bg-white">
           <CardHeader className="pb-3 border-b border-gray-100">

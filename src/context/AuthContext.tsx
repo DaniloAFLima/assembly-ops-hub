@@ -2,30 +2,42 @@ import React, { createContext, useContext, useEffect, useState } from 'react'
 import pb from '@/lib/pocketbase/client'
 import type { RecordModel } from 'pocketbase'
 
+export type UserRole = 'supervisor' | 'team_lead' | 'worker'
+
 export interface AuthUser {
   id: string
   email: string
   name?: string
   avatar?: string
+  role: UserRole
+  salary_monthly?: number
 }
 
 interface AuthContextType {
   user: AuthUser | null
   isLoading: boolean
+  isLeadOrAbove: boolean
+  isSupervisor: boolean
+  isTeamLead: boolean
+  isWorker: boolean
   login: (email: string, pass: string) => Promise<void>
   signup: (email: string, pass: string, name: string) => Promise<void>
   logout: () => void
+  setRoleOverride?: (role: UserRole) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 function mapRecordToAuthUser(record: RecordModel | null): AuthUser | null {
   if (!record) return null
+  const role: UserRole = record.role || 'supervisor'
   return {
     id: record.id,
     email: record.email || '',
     name: record.name || record.email?.split('@')[0] || 'Operator',
     avatar: record.avatar ? pb.files.getURL(record, record.avatar) : undefined,
+    role,
+    salary_monthly: record.salary_monthly || 0,
   }
 }
 
@@ -72,8 +84,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null)
   }
 
+  // Allow switching roles dynamically in session for testing & review
+  const setRoleOverride = (role: UserRole) => {
+    if (user) {
+      setUser({ ...user, role })
+    }
+  }
+
+  const role = user?.role || 'worker'
+  const isSupervisor = role === 'supervisor'
+  const isTeamLead = role === 'team_lead'
+  const isLeadOrAbove = isSupervisor || isTeamLead
+  const isWorker = role === 'worker'
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoading,
+        isLeadOrAbove,
+        isSupervisor,
+        isTeamLead,
+        isWorker,
+        login,
+        signup,
+        logout,
+        setRoleOverride,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   )

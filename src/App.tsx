@@ -14,6 +14,8 @@ import Signup from './pages/Signup'
 import OrdersList from './pages/Orders'
 import OrderDetail from './pages/OrderDetail'
 import NewOrder from './pages/NewOrder'
+import BikeModelsPage from './pages/BikeModels'
+import DefectsPage from './pages/Defects'
 import Workstations from './pages/Workstations'
 import Inventory from './pages/Inventory'
 import Reports from './pages/Reports'
@@ -39,6 +41,8 @@ const App = () => (
               <Route path="/orders" element={<OrdersList />} />
               <Route path="/orders/new" element={<NewOrder />} />
               <Route path="/orders/:id" element={<OrderDetail />} />
+              <Route path="/bike-models" element={<BikeModelsPage />} />
+              <Route path="/defects" element={<DefectsPage />} />
               <Route path="/workstations" element={<Workstations />} />
               <Route path="/inventory" element={<Inventory />} />
               <Route path="/reports" element={<Reports />} />

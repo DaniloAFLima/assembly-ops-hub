@@ -58,10 +58,86 @@ export interface Workstation extends RecordModel {
   capacity_percentage: number
 }
 
+export type UserRole = 'supervisor' | 'team_lead' | 'worker'
+
 export interface UserProfile extends RecordModel {
   email: string
   name?: string
   avatar?: string
+  role?: UserRole
+  salary_monthly?: number
+}
+
+// Bike Models & Bill of Materials (BOM)
+export interface BikeModel extends RecordModel {
+  name: string
+  brand: string
+  year: number
+  category?: string
+  driveline?: string
+  motor_type?: string
+  brake_type?: string
+  price_sek?: number
+  description?: string
+  image_url?: string
+  active?: boolean
+}
+
+export type BomCategory =
+  | 'frame'
+  | 'motor'
+  | 'battery'
+  | 'brakes'
+  | 'transmission'
+  | 'wheels'
+  | 'electronics'
+  | 'other'
+
+export interface ComponentBom extends RecordModel {
+  bike_model: string
+  name: string
+  category: BomCategory
+  part_number?: string
+  quantity: number
+  unit_cost_sek?: number
+  notes?: string
+  expand?: {
+    bike_model?: BikeModel
+  }
+}
+
+// Defects & Quality Control
+export type DefectType = 'manufacturing' | 'assembly' | 'other'
+export type DefectSeverity = 'low' | 'medium' | 'high' | 'critical'
+export type DefectStatus = 'open' | 'in_review' | 'resolved' | 'scrapped'
+export type DefectComponent =
+  | 'frame'
+  | 'motor'
+  | 'battery'
+  | 'brakes'
+  | 'transmission'
+  | 'wheels'
+  | 'electronics'
+  | 'other'
+
+export interface DefectRecord extends RecordModel {
+  order?: string
+  serial_number?: string
+  title: string
+  defect_type: DefectType
+  component: DefectComponent
+  severity: DefectSeverity
+  status: DefectStatus
+  description: string
+  observations?: string
+  scrap_cost_sek?: number
+  resolution_notes?: string
+  reported_by?: string
+  assigned_to?: string
+  resolved_at?: string
+  expand?: {
+    order?: AssemblyOrder
+  }
 }
 
 export const STAGE_CONFIG: Record<

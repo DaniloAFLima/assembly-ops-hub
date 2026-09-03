@@ -100,3 +100,111 @@ export const workstationsService = {
     return pb.collection('workstations').delete(id)
   },
 }
+
+export const bikeModelsService = {
+  async getAll(): Promise<import('@/types/assembly').BikeModel[]> {
+    return pb.collection('bike_models').getFullList<import('@/types/assembly').BikeModel>({
+      sort: 'name',
+    })
+  },
+
+  async getById(id: string): Promise<import('@/types/assembly').BikeModel> {
+    return pb.collection('bike_models').getOne<import('@/types/assembly').BikeModel>(id)
+  },
+
+  async create(
+    data: Partial<import('@/types/assembly').BikeModel>,
+  ): Promise<import('@/types/assembly').BikeModel> {
+    return pb.collection('bike_models').create<import('@/types/assembly').BikeModel>(data)
+  },
+
+  async update(
+    id: string,
+    data: Partial<import('@/types/assembly').BikeModel>,
+  ): Promise<import('@/types/assembly').BikeModel> {
+    return pb.collection('bike_models').update<import('@/types/assembly').BikeModel>(id, data)
+  },
+
+  async delete(id: string): Promise<boolean> {
+    return pb.collection('bike_models').delete(id)
+  },
+}
+
+export const componentsBomService = {
+  async getAll(): Promise<import('@/types/assembly').ComponentBom[]> {
+    return pb.collection('components_bom').getFullList<import('@/types/assembly').ComponentBom>({
+      sort: 'category,name',
+      expand: 'bike_model',
+    })
+  },
+
+  async getByModelId(bikeModelId: string): Promise<import('@/types/assembly').ComponentBom[]> {
+    return pb.collection('components_bom').getFullList<import('@/types/assembly').ComponentBom>({
+      filter: `bike_model = "${bikeModelId}"`,
+      sort: 'category,name',
+      expand: 'bike_model',
+    })
+  },
+
+  async create(
+    data: Partial<import('@/types/assembly').ComponentBom>,
+  ): Promise<import('@/types/assembly').ComponentBom> {
+    return pb.collection('components_bom').create<import('@/types/assembly').ComponentBom>(data)
+  },
+
+  async update(
+    id: string,
+    data: Partial<import('@/types/assembly').ComponentBom>,
+  ): Promise<import('@/types/assembly').ComponentBom> {
+    return pb.collection('components_bom').update<import('@/types/assembly').ComponentBom>(id, data)
+  },
+
+  async delete(id: string): Promise<boolean> {
+    return pb.collection('components_bom').delete(id)
+  },
+}
+
+export const defectsService = {
+  async getAll(): Promise<import('@/types/assembly').DefectRecord[]> {
+    return pb.collection('defects').getFullList<import('@/types/assembly').DefectRecord>({
+      sort: '-created',
+      expand: 'order',
+    })
+  },
+
+  async getById(id: string): Promise<import('@/types/assembly').DefectRecord> {
+    return pb.collection('defects').getOne<import('@/types/assembly').DefectRecord>(id, {
+      expand: 'order',
+    })
+  },
+
+  async create(
+    data: Partial<import('@/types/assembly').DefectRecord>,
+  ): Promise<import('@/types/assembly').DefectRecord> {
+    return pb.collection('defects').create<import('@/types/assembly').DefectRecord>(data)
+  },
+
+  async update(
+    id: string,
+    data: Partial<import('@/types/assembly').DefectRecord>,
+  ): Promise<import('@/types/assembly').DefectRecord> {
+    return pb.collection('defects').update<import('@/types/assembly').DefectRecord>(id, data)
+  },
+
+  async resolveDefect(
+    id: string,
+    resolution_notes: string,
+    scrap_cost_sek?: number,
+  ): Promise<import('@/types/assembly').DefectRecord> {
+    return pb.collection('defects').update<import('@/types/assembly').DefectRecord>(id, {
+      status: 'resolved',
+      resolution_notes,
+      scrap_cost_sek: scrap_cost_sek || 0,
+      resolved_at: new Date().toISOString(),
+    })
+  },
+
+  async delete(id: string): Promise<boolean> {
+    return pb.collection('defects').delete(id)
+  },
+}

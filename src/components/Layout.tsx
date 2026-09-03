@@ -16,8 +16,12 @@ import {
   Bike,
   AlertTriangle,
   ArrowRight,
+  Layers,
+  ShieldAlert,
+  UserCheck,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
+import type { UserRole } from '@/context/AuthContext'
 import { useRealtime } from '@/hooks/use-realtime'
 import { inventoryPartsService, assemblyOrdersService } from '@/services/assembly'
 import type { InventoryPart, AssemblyOrder } from '@/types/assembly'
@@ -25,17 +29,27 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 const navItems = [
   { label: 'Dashboard', path: '/', icon: LayoutDashboard },
   { label: 'Assembly Orders', path: '/orders', icon: ClipboardList },
+  { label: 'Bike Models & BOM', path: '/bike-models', icon: Bike },
+  { label: 'Defects & QC', path: '/defects', icon: ShieldAlert },
   { label: 'Workstations', path: '/workstations', icon: Cpu },
   { label: 'Inventory', path: '/inventory', icon: Boxes },
   { label: 'Reports', path: '/reports', icon: BarChart3 },
 ]
 
 export default function Layout() {
-  const { user, logout } = useAuth()
+  const { user, logout, isLeadOrAbove, setRoleOverride } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
@@ -219,6 +233,9 @@ export default function Layout() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-white truncate">
                     {user?.name || 'Operator'}
+                  </p>
+                  <p className="text-[11px] text-emerald-400 font-semibold truncate capitalize">
+                    {user?.role || 'Supervisor'}
                   </p>
                   <p className="text-xs text-gray-400 truncate">{user?.email}</p>
                 </div>
@@ -555,20 +572,58 @@ export default function Layout() {
               </PopoverContent>
             </Popover>
 
-            {/* User status capsule */}
+            {/* User status capsule & Role Selector */}
             <div className="flex items-center gap-3 pl-3 border-l border-gray-200">
-              <Avatar className="w-8 h-8 rounded-full border border-gray-200">
-                <AvatarImage src={user?.avatar} />
-                <AvatarFallback className="bg-emerald-600 text-white text-xs font-semibold">
-                  {user?.name?.slice(0, 2).toUpperCase() || 'OP'}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col">
-                <span className="text-xs font-semibold text-gray-800 leading-tight">
-                  {user?.name || 'Operator'}
-                </span>
-                <span className="text-[11px] text-gray-500 leading-tight">Assembly Supervisor</span>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-2.5 p-1 rounded-lg hover:bg-gray-100 transition text-left">
+                    <Avatar className="w-8 h-8 rounded-full border border-gray-200">
+                      <AvatarImage src={user?.avatar} />
+                      <AvatarFallback className="bg-emerald-600 text-white text-xs font-semibold">
+                        {user?.name?.slice(0, 2).toUpperCase() || 'OP'}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col">
+                      <span className="text-xs font-semibold text-gray-800 leading-tight">
+                        {user?.name || 'Operator'}
+                      </span>
+                      <span className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider leading-tight flex items-center gap-1">
+                        <UserCheck className="w-3 h-3" />
+                        {user?.role === 'supervisor'
+                          ? 'Supervisor'
+                          : user?.role === 'team_lead'
+                            ? 'Team Lead'
+                            : 'Worker (View Only)'}
+                      </span>
+                    </div>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel className="text-xs">Django Role Switcher</DropdownMenuLabel>
+                  <p className="px-2 pb-1.5 text-[11px] text-gray-500">
+                    Switch role to test Team Lead/Supervisor edit rights vs Worker view-only
+                  </p>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => setRoleOverride && setRoleOverride('supervisor')}
+                    className="text-xs cursor-pointer font-medium"
+                  >
+                    👑 Supervisor (Full Edit & Admin)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setRoleOverride && setRoleOverride('team_lead')}
+                    className="text-xs cursor-pointer font-medium"
+                  >
+                    🛠️ Team Lead (Full Edit)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setRoleOverride && setRoleOverride('worker')}
+                    className="text-xs cursor-pointer font-medium"
+                  >
+                    👷 Worker (Read-Only)
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </header>
