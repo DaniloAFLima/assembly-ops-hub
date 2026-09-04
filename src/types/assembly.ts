@@ -20,6 +20,7 @@ export interface AssemblyOrder extends RecordModel {
   assigned_workstation?: string
   estimated_completion?: string
   notes?: string
+  is_simulation?: boolean
 }
 
 export type PartCategory =
@@ -144,9 +145,46 @@ export interface DefectRecord extends RecordModel {
   reported_by?: string
   assigned_to?: string
   resolved_at?: string
+  is_simulation?: boolean
   expand?: {
     order?: AssemblyOrder
   }
+}
+
+export interface SimulationParams {
+  days_count: number
+  standard_avg_daily: number
+  loader_min_daily: number
+  loader_max_daily: number
+  defect_rate_pct: number
+  monthly_salary_sek: number
+  hourly_rate_sek: number
+  working_hours_month: number
+  rework_hours_by_severity: {
+    low: number
+    medium: number
+    high: number
+    critical: number
+  }
+  severity_distribution: {
+    low: number
+    medium: number
+    high: number
+    critical: number
+  }
+  critical_scrap_chance: number
+}
+
+export interface SimulationRunRecord extends RecordModel {
+  params: SimulationParams
+  total_units: number
+  total_defects: number
+  total_rework_hours: number
+  total_cost_sek: number
+  standard_units: number
+  loader_units: number
+  start_date: string
+  end_date: string
 }
 
 export const STAGE_CONFIG: Record<

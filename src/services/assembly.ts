@@ -208,3 +208,41 @@ export const defectsService = {
     return pb.collection('defects').delete(id)
   },
 }
+
+export const simulationRunsService = {
+  async getLatest(): Promise<import('@/types/assembly').SimulationRunRecord | null> {
+    try {
+      const records = await pb
+        .collection('simulation_runs')
+        .getList<import('@/types/assembly').SimulationRunRecord>(1, 1, {
+          sort: '-created',
+        })
+      return records.items[0] || null
+    } catch (_) {
+      return null
+    }
+  },
+
+  async getAll(): Promise<import('@/types/assembly').SimulationRunRecord[]> {
+    return pb
+      .collection('simulation_runs')
+      .getFullList<import('@/types/assembly').SimulationRunRecord>({
+        sort: '-created',
+      })
+  },
+
+  async create(
+    data: Partial<import('@/types/assembly').SimulationRunRecord>,
+  ): Promise<import('@/types/assembly').SimulationRunRecord> {
+    return pb
+      .collection('simulation_runs')
+      .create<import('@/types/assembly').SimulationRunRecord>(data)
+  },
+
+  async clearAllSimulationRuns(): Promise<void> {
+    const list = await pb.collection('simulation_runs').getFullList()
+    for (const item of list) {
+      await pb.collection('simulation_runs').delete(item.id)
+    }
+  },
+}

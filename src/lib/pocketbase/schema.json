@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-03T19:01:21.764Z",
+  "generatedAt": "2026-09-04T14:26:57.855Z",
   "collections": [
     {
       "name": "users",
@@ -156,6 +156,12 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "is_simulation",
+          "type": "bool",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [
@@ -163,7 +169,8 @@
         "CREATE INDEX idx_assembly_orders_status ON assembly_orders (status)",
         "CREATE INDEX idx_assembly_orders_stage ON assembly_orders (stage)",
         "CREATE INDEX idx_assembly_orders_priority ON assembly_orders (priority)",
-        "CREATE INDEX idx_assembly_orders_created ON assembly_orders (created)"
+        "CREATE INDEX idx_assembly_orders_created ON assembly_orders (created)",
+        "CREATE INDEX `idx_assembly_orders_is_simulation` ON `assembly_orders` (is_simulation)"
       ]
     },
     {
@@ -619,14 +626,103 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "is_simulation",
+          "type": "bool",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [
         "CREATE INDEX idx_defects_severity ON defects (severity)",
         "CREATE INDEX idx_defects_status ON defects (status)",
         "CREATE INDEX idx_defects_component ON defects (component)",
-        "CREATE INDEX idx_defects_defect_type ON defects (defect_type)"
+        "CREATE INDEX idx_defects_defect_type ON defects (defect_type)",
+        "CREATE INDEX `idx_defects_is_simulation` ON `defects` (is_simulation)"
       ]
+    },
+    {
+      "name": "simulation_runs",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != ''",
+        "view": "@request.auth.id != ''",
+        "create": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')",
+        "update": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')",
+        "delete": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')"
+      },
+      "fields": [
+        {
+          "name": "params",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "total_units",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "total_defects",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "total_rework_hours",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "total_cost_sek",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "standard_units",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "loader_units",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "start_date",
+          "type": "date",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "end_date",
+          "type": "date",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": ["CREATE INDEX idx_simulation_runs_created ON simulation_runs (created)"]
     }
   ]
 }

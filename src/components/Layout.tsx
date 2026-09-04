@@ -20,6 +20,7 @@ import {
   ShieldAlert,
   UserCheck,
   Leaf,
+  Sparkles,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import type { UserRole } from '@/context/AuthContext'
@@ -44,6 +45,7 @@ const navItems = [
   { label: 'Assembly Orders', path: '/orders', icon: ClipboardList },
   { label: 'Bike Models & BOM', path: '/bike-models', icon: Bike },
   { label: 'Defects & QC', path: '/defects', icon: ShieldAlert },
+  { label: 'Production Sim', path: '/simulation', icon: Sparkles },
   { label: 'Workstations', path: '/workstations', icon: Cpu },
   { label: 'Inventory', path: '/inventory', icon: Boxes },
   { label: 'Reports', path: '/reports', icon: BarChart3 },
