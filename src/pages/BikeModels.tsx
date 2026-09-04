@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Filter,
 } from 'lucide-react'
+import { ProductImage } from '@/components/ProductImage'
 import { bikeModelsService, componentsBomService } from '@/services/assembly'
 import type { BikeModel, ComponentBom, BomCategory, BikeModelSwatch } from '@/types/assembly'
 import { useAuth } from '@/context/AuthContext'
@@ -454,17 +455,15 @@ export function BikeModelsPage() {
                   )}
 
                   {/* Product Image Box */}
-                  <div className="w-24 h-24 rounded-lg bg-gray-50 overflow-hidden shrink-0 border border-gray-100 flex items-center justify-center p-1 relative">
-                    {m.image_url ? (
-                      <img
-                        src={m.image_url}
-                        alt={m.name}
-                        className="w-full h-full object-contain mix-blend-multiply transition-transform group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <Bike className="w-8 h-8 text-gray-300" />
-                    )}
+                  <div className="w-24 h-24 rounded-lg bg-gray-50/80 overflow-hidden shrink-0 border border-gray-100 flex items-center justify-center p-1.5 relative shadow-2xs">
+                    <ProductImage
+                      src={m.image_url}
+                      alt={m.name}
+                      containerClassName="rounded-md"
+                      className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-105"
+                      fallbackIconClassName="w-8 h-8"
+                      neutralBackdrop={false}
+                    />
                   </div>
 
                   {/* Product Details */}
@@ -576,15 +575,18 @@ export function BikeModelsPage() {
                   </div>
 
                   {/* Large Product Image */}
-                  <div className="w-full max-w-md h-56 flex items-center justify-center my-2">
-                    <img
+                  <div className="w-full max-w-md h-64 flex items-center justify-center my-2 relative">
+                    <ProductImage
+                      key={activeImageOverride || selectedModel.image_url || selectedModel.id}
                       src={
                         activeImageOverride ||
                         selectedModel.image_url ||
                         'https://images.ecoride.com/product-images/4_d392196ed3-501_black_1-original.jpg'
                       }
                       alt={selectedModel.name}
-                      className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-md transition-all duration-200"
+                      containerClassName="w-full h-full"
+                      className="max-h-60 max-w-full object-contain drop-shadow-sm transition-all duration-300"
+                      fallbackIconClassName="w-16 h-16"
                     />
                   </div>
 
