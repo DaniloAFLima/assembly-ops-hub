@@ -305,12 +305,12 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
         {/* ------------------------------------------------------------- */}
         {/* DESKTOP BICYCLE DRIVETRAIN TRANSMISSION CANVAS (5 Gears Flow) */}
         {/* ------------------------------------------------------------- */}
-        <div className="hidden lg:block relative w-full rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50/90 via-white to-emerald-50/20 p-5 shadow-xs">
-          {/* Bicycle Drivetrain SVG Canvas with continuous chain */}
-          <div className="relative w-full h-[470px]">
+        <div className="hidden lg:block relative w-full rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50/90 via-white to-emerald-50/20 p-6 shadow-xs">
+          {/* Bicycle Drivetrain SVG Canvas with continuous chain - visualização expandida permanente */}
+          <div className="relative w-full h-[70vh] min-h-[540px]">
             <svg
               className="w-full h-full"
-              viewBox="0 0 1000 470"
+              viewBox="0 0 1000 520"
               preserveAspectRatio="xMidYMid meet"
               aria-hidden="true"
             >
@@ -619,11 +619,11 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                 return (
                   <div
                     key={cfg.type}
-                    className="flex flex-col items-center justify-between h-full py-1 px-2 pointer-events-auto"
+                    className="flex flex-col items-center justify-between h-full py-2 px-2.5 pointer-events-auto"
                   >
                     {/* Top Station Tag & Icon inside Center Hub click zone */}
                     <div className="w-full flex flex-col items-center">
-                      <span className="font-mono text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full shadow-2xs">
+                      <span className="font-mono text-xs font-bold text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full shadow-2xs">
                         EST {cfg.stationNumber}
                       </span>
                     </div>
@@ -633,13 +633,13 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                       type="button"
                       onClick={() => station && onSelectStation(station)}
                       title={`Open ${station?.name || cfg.defaultName} monitoring`}
-                      className={`h-9 w-9 -mt-16 rounded-full flex items-center justify-center transition-transform hover:scale-110 shadow-xs focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                      className={`h-10 w-10 -mt-16 rounded-full flex items-center justify-center transition-transform hover:scale-115 shadow-sm cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                         isSelected
                           ? 'bg-emerald-600 text-white ring-4 ring-emerald-200'
                           : 'bg-white text-emerald-700 hover:bg-emerald-50'
                       }`}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-4.5 w-4.5" />
                     </button>
 
                     {/* Bottom Station Details Card */}
@@ -647,41 +647,41 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                       type="button"
                       onClick={() => station && onSelectStation(station)}
                       disabled={!station}
-                      className={`text-left w-full rounded-xl border p-3 flex flex-col justify-between transition-all duration-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                      className={`text-left w-full rounded-xl border p-3.5 flex flex-col justify-between transition-all duration-200 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                         isSelected
-                          ? 'bg-emerald-50/90 border-emerald-500 shadow-md ring-2 ring-emerald-300 -translate-y-1'
+                          ? 'bg-emerald-50/95 border-emerald-500 shadow-md ring-2 ring-emerald-300 -translate-y-1'
                           : hasOrders
-                            ? 'bg-white hover:bg-slate-50/80 border-slate-200 hover:border-emerald-300 shadow-xs hover:-translate-y-0.5'
-                            : 'bg-white/80 hover:bg-white border-slate-200/80 opacity-90'
+                            ? 'bg-white hover:bg-slate-50 border-slate-200 hover:border-emerald-300 shadow-xs hover:-translate-y-0.5'
+                            : 'bg-white/90 hover:bg-white border-slate-200/90 opacity-95'
                       }`}
                     >
                       {/* Name + Status */}
-                      <div className="flex items-start justify-between gap-1 border-b border-slate-100 pb-1.5">
+                      <div className="flex items-start justify-between gap-1 border-b border-slate-100 pb-2">
                         <div className="min-w-0">
                           <h4
-                            className="font-bold text-xs text-slate-900 truncate"
+                            className="font-bold text-xs sm:text-sm text-slate-900 truncate"
                             title={station?.name || cfg.defaultName}
                           >
                             {station?.name || cfg.defaultName}
                           </h4>
-                          <p className="text-[10px] text-slate-400 truncate">{cfg.descriptionEn}</p>
+                          <p className="text-[11px] text-slate-400 truncate">{cfg.descriptionEn}</p>
                         </div>
                         <div className="shrink-0">
                           {isOperational && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-1.5 py-0.2 text-[9px] font-bold">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
                               Active
                             </span>
                           )}
                           {isMaintenance && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 px-1.5 py-0.2 text-[9px] font-bold">
-                              <AlertTriangle className="h-2 w-2" />
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 text-[10px] font-bold">
+                              <AlertTriangle className="h-2.5 w-2.5" />
                               Maint.
                             </span>
                           )}
                           {isOffline && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 px-1.5 py-0.2 text-[9px] font-bold">
-                              <XCircle className="h-2 w-2" />
+                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 px-2 py-0.5 text-[10px] font-bold">
+                              <XCircle className="h-2.5 w-2.5" />
                               Off
                             </span>
                           )}
@@ -689,7 +689,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                       </div>
 
                       {/* Orders by Line (Standard vs Loader) */}
-                      <div className="my-1.5 space-y-1 rounded-md bg-slate-50/80 p-1.5 border border-slate-100 text-[10px]">
+                      <div className="my-2 space-y-1 rounded-lg bg-slate-50/90 p-2 border border-slate-100 text-[11px]">
                         <div className="flex items-center justify-between">
                           <span className="flex items-center gap-1 text-slate-500">
                             <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
@@ -711,10 +711,10 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                       </div>
 
                       {/* Capacity Bar + Operator */}
-                      <div className="space-y-1 pt-1 border-t border-slate-100 text-[10px]">
+                      <div className="space-y-1.5 pt-1.5 border-t border-slate-100 text-[11px]">
                         <div className="flex items-center justify-between text-slate-500">
                           <span className="flex items-center gap-1">
-                            <Gauge className="h-3 w-3 text-emerald-600" />
+                            <Gauge className="h-3.5 w-3.5 text-emerald-600" />
                             Load:
                           </span>
                           <span className="font-mono font-semibold text-slate-800">
@@ -722,7 +722,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                           </span>
                         </div>
 
-                        <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
                             className={`h-full transition-all duration-300 ${
                               capacity > 85
@@ -736,11 +736,11 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                         </div>
 
                         <div className="flex items-center justify-between pt-0.5 text-slate-400">
-                          <span className="truncate max-w-[100px] flex items-center gap-0.5 text-[9px]">
-                            <User className="h-2.5 w-2.5" />
+                          <span className="truncate max-w-[110px] flex items-center gap-1 text-[10px]">
+                            <User className="h-3 w-3" />
                             {station?.operator_name || 'Unassigned'}
                           </span>
-                          <span className="text-emerald-700 font-semibold text-[9px] flex items-center">
+                          <span className="text-emerald-700 font-semibold text-[10px] flex items-center">
                             Inspect &rarr;
                           </span>
                         </div>
@@ -1027,10 +1027,10 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                 </div>
 
                 {/* Scaled-up SVG Transmission Canvas */}
-                <div className="relative w-full h-[65vh] min-h-[460px]">
+                <div className="relative w-full h-[70vh] min-h-[520px]">
                   <svg
                     className="w-full h-full"
-                    viewBox="0 0 1000 470"
+                    viewBox="0 0 1000 520"
                     preserveAspectRatio="xMidYMid meet"
                     aria-hidden="true"
                   >
