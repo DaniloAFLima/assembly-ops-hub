@@ -12,6 +12,9 @@ import {
   Gauge,
   User,
   ArrowRight,
+  Maximize2,
+  Minimize2,
+  X,
 } from 'lucide-react'
 import type { Workstation, AssemblyOrder, StationType } from '@/types/assembly'
 
@@ -146,6 +149,29 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
   selectedStationId,
   onSelectStation,
 }) => {
+  const [isFullscreen, setIsFullscreen] = React.useState(false)
+
+  // Listen to Escape key to close fullscreen
+  React.useEffect(() => {
+    if (!isFullscreen) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsFullscreen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    // Prevent background scrolling while in fullscreen overlay
+    const originalOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = originalOverflow
+    }
+  }, [isFullscreen])
+
   // Helpers to lookup workstation by station_type
   const findStation = (type: StationType) => {
     return workstations.find((ws) => ws.station_type === type)
@@ -236,6 +262,18 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
             <span className="text-[11px] text-slate-400 hidden sm:inline">
               Click any gear to inspect bench
             </span>
+
+            {/* Desktop Fullscreen trigger button */}
+            <div className="h-3 w-px bg-slate-200 mx-1 hidden lg:block" />
+            <button
+              type="button"
+              onClick={() => setIsFullscreen(true)}
+              className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 bg-white hover:bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200 shadow-2xs transition-all hover:scale-105 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500"
+              title="Expand to Fullscreen View"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+              <span>Fullscreen</span>
+            </button>
           </div>
         </div>
 
@@ -874,6 +912,562 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
             )
           })}
         </div>
+
+        {/* Fullscreen Overlay */}
+        {isFullscreen && (
+          <div
+            className="fixed inset-0 z-50 flex flex-col bg-slate-50/95 backdrop-blur-md p-4 sm:p-6 lg:p-8 overflow-y-auto animate-in fade-in duration-200"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Fullscreen Factory Gear View"
+          >
+            {/* Subtle engineering blueprint dot background */}
+            <div
+              className="pointer-events-none absolute inset-0 opacity-[0.35]"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 1px 1px, #10b981 1px, transparent 0), linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)',
+                backgroundSize: '24px 24px, 48px 48px, 48px 48px',
+              }}
+            />
+
+            {/* Fullscreen Header */}
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white/90 backdrop-blur-xs px-5 py-3.5 rounded-2xl shadow-xs">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 shadow-xs">
+                  <RotateCw className="h-6 w-6 animate-spin" style={{ animationDuration: '12s' }} />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-base font-bold tracking-tight text-slate-900">
+                      Bike Drivetrain Floor — Factory Gear View (Fullscreen)
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Live Transmission Feed
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Full viewport view • Click any gear station to inspect details in the monitoring
+                    panel (closes overlay)
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                {/* Legend badges */}
+                <div className="hidden sm:flex items-center gap-3 text-xs bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    Operational
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    Maintenance
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700">
+                    <span className="h-2 w-2 rounded-full bg-rose-500" />
+                    Offline
+                  </span>
+                </div>
+
+                {/* Close fullscreen buttons */}
+                <button
+                  type="button"
+                  onClick={() => setIsFullscreen(false)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                  title="Close Fullscreen (Esc)"
+                >
+                  <Minimize2 className="h-4 w-4" />
+                  <span className="hidden sm:inline">Exit Fullscreen</span>
+                  <kbd className="hidden md:inline-block rounded-sm bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10px] text-slate-500 font-mono">
+                    Esc
+                  </kbd>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsFullscreen(false)}
+                  className="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-slate-500 transition-colors cursor-pointer"
+                  title="Close"
+                  aria-label="Close Fullscreen"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Fullscreen Body: Expanded Canvas */}
+            <div className="relative z-10 flex-1 flex flex-col justify-center my-4 min-h-[500px]">
+              <div className="relative w-full rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50/90 via-white to-emerald-50/20 p-6 sm:p-8 shadow-md flex-1 flex flex-col justify-center">
+                {/* Dual Production Line Ribbon Indicator in Fullscreen */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 text-xs font-medium">
+                  <div className="flex items-center justify-between rounded-xl bg-sky-50/80 border border-sky-100 px-4 py-2 text-sky-900">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
+                      <span className="font-semibold">Line A — Standard Models</span>
+                      <span className="text-[11px] text-sky-700 font-mono">(401, 802, 806)</span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-sky-700 font-mono tracking-wider flex items-center gap-1">
+                      CONTINUOUS FLOW <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl bg-amber-50/80 border border-amber-100 px-4 py-2 text-amber-900">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+                      <span className="font-semibold">Line B — Heavy Cargo Loader</span>
+                      <span className="text-[11px] text-amber-700 font-mono">
+                        (401 Cargo, 802, 806)
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-amber-700 font-mono tracking-wider flex items-center gap-1">
+                      REINFORCED BENCH <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </div>
+
+                {/* Scaled-up SVG Transmission Canvas */}
+                <div className="relative w-full h-[65vh] min-h-[460px]">
+                  <svg
+                    className="w-full h-full"
+                    viewBox="0 0 1000 470"
+                    preserveAspectRatio="xMidYMid meet"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <radialGradient id="gearGradientEmeraldFS" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor="#ecfdf5" />
+                        <stop offset="70%" stopColor="#a7f3d0" />
+                        <stop offset="100%" stopColor="#34d399" />
+                      </radialGradient>
+
+                      <radialGradient id="gearGradientAmberFS" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor="#fffbeb" />
+                        <stop offset="70%" stopColor="#fde68a" />
+                        <stop offset="100%" stopColor="#fbbf24" />
+                      </radialGradient>
+
+                      <radialGradient id="gearGradientRoseFS" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor="#fff1f2" />
+                        <stop offset="70%" stopColor="#fecdd3" />
+                        <stop offset="100%" stopColor="#fb7185" />
+                      </radialGradient>
+
+                      <radialGradient id="gearGradientMutedFS" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor="#f8fafc" />
+                        <stop offset="70%" stopColor="#e2e8f0" />
+                        <stop offset="100%" stopColor="#cbd5e1" />
+                      </radialGradient>
+
+                      <marker
+                        id="flowArrowFS"
+                        viewBox="0 0 10 10"
+                        refX="6"
+                        refY="5"
+                        markerWidth="6"
+                        markerHeight="6"
+                        orient="auto-start-reverse"
+                      >
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                      </marker>
+                    </defs>
+
+                    {/* Chain */}
+                    <g className="opacity-90">
+                      <path
+                        d="M 100 120 L 900 120"
+                        fill="none"
+                        stroke="#cbd5e1"
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M 100 120 L 900 120"
+                        fill="none"
+                        stroke="#059669"
+                        strokeWidth="2.5"
+                        strokeDasharray="6 6"
+                        className="animate-chain-flow"
+                      />
+
+                      <path
+                        d="M 900 260 L 100 260"
+                        fill="none"
+                        stroke="#cbd5e1"
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M 900 260 L 100 260"
+                        fill="none"
+                        stroke="#059669"
+                        strokeWidth="2.5"
+                        strokeDasharray="6 6"
+                        style={{ animation: 'chain-flow 1.5s linear infinite reverse' }}
+                      />
+
+                      <path
+                        d="M 100 120 A 70 70 0 0 0 100 260"
+                        fill="none"
+                        stroke="#cbd5e1"
+                        strokeWidth="8"
+                      />
+                      <path
+                        d="M 900 120 A 70 70 0 0 1 900 260"
+                        fill="none"
+                        stroke="#cbd5e1"
+                        strokeWidth="8"
+                      />
+
+                      <path
+                        d="M 90 120 L 910 120 M 910 260 L 90 260"
+                        fill="none"
+                        stroke="#64748b"
+                        strokeWidth="3"
+                        strokeDasharray="2 10"
+                      />
+                    </g>
+
+                    {/* Inter-gear flow indicators */}
+                    {[
+                      { x1: 175, x2: 225, y: 190 },
+                      { x1: 375, x2: 425, y: 190 },
+                      { x1: 575, x2: 625, y: 190 },
+                      { x1: 775, x2: 825, y: 190 },
+                    ].map((conn, idx) => (
+                      <g key={idx}>
+                        <line
+                          x1={conn.x1}
+                          y1={conn.y}
+                          x2={conn.x2}
+                          y2={conn.y}
+                          stroke="#10b981"
+                          strokeWidth="2"
+                          strokeDasharray="3 3"
+                          markerEnd="url(#flowArrowFS)"
+                        />
+                        <circle cx={(conn.x1 + conn.x2) / 2} cy={conn.y} r="3" fill="#059669" />
+                      </g>
+                    ))}
+
+                    {/* Dynamic Gears rendered per station */}
+                    {STATION_FLOW.map((cfg, index) => {
+                      const station = findStation(cfg.type)
+                      const activeOrders = getStationOrders(station, cfg.type)
+                      const isOperational = station ? station.status === 'operational' : true
+                      const isMaintenance = station ? station.status === 'maintenance' : false
+                      const isOffline = station ? station.status === 'offline' : false
+                      const capacity = station ? station.capacity_percentage : 0
+                      const hasOrders = activeOrders.length > 0
+
+                      const cx = 100 + index * 200
+                      const cy = 190
+
+                      const loadFactor = Math.min(
+                        Math.max((activeOrders.length * 10 + capacity * 0.4) / 100, 0),
+                        1,
+                      )
+                      const outerR = 56 + loadFactor * 16
+                      const innerR = outerR - 10
+                      const teeth = 12 + Math.round(loadFactor * 6)
+
+                      const effectiveCap = Math.max(capacity, 10)
+                      const spinDurationSec = Math.max(
+                        4,
+                        Math.round(36 - (effectiveCap / 100) * 28),
+                      )
+                      const spinDirectionClass = index % 2 === 0 ? 'spin-cw' : 'spin-ccw'
+
+                      let gearStroke = '#059669'
+                      let gearFill = 'url(#gearGradientEmeraldFS)'
+                      let pulseColor = '#10b981'
+
+                      if (isMaintenance) {
+                        gearStroke = '#d97706'
+                        gearFill = 'url(#gearGradientAmberFS)'
+                        pulseColor = '#f59e0b'
+                      } else if (isOffline) {
+                        gearStroke = '#e11d48'
+                        gearFill = 'url(#gearGradientRoseFS)'
+                        pulseColor = '#f43f5e'
+                      } else if (!hasOrders) {
+                        gearStroke = '#94a3b8'
+                        gearFill = 'url(#gearGradientMutedFS)'
+                        pulseColor = '#cbd5e1'
+                      }
+
+                      const gearPathD = generateGearPath(cx, cy, outerR, innerR, teeth)
+
+                      return (
+                        <g key={cfg.type} className="transition-all duration-300">
+                          <circle
+                            cx={cx}
+                            cy={cy}
+                            r={outerR + 4}
+                            fill="none"
+                            stroke={pulseColor}
+                            strokeWidth={isOperational && hasOrders ? 3 : 1}
+                            strokeOpacity={isOperational && hasOrders ? 0.35 : 0.15}
+                            className={isOperational && hasOrders ? 'animate-pulse' : ''}
+                          />
+
+                          <g
+                            style={{
+                              transformOrigin: `${cx}px ${cy}px`,
+                              animation: `${spinDirectionClass} ${spinDurationSec}s linear infinite`,
+                            }}
+                          >
+                            <path
+                              d={gearPathD}
+                              fill={gearFill}
+                              stroke={gearStroke}
+                              strokeWidth="2.5"
+                              strokeLinejoin="round"
+                            />
+
+                            {[0, 60, 120, 180, 240, 300].map((deg) => {
+                              const rad = (deg * Math.PI) / 180
+                              const sx1 = cx + (innerR - 16) * Math.cos(rad)
+                              const sy1 = cy + (innerR - 16) * Math.sin(rad)
+                              const sx2 = cx + (innerR - 6) * Math.cos(rad)
+                              const sy2 = cy + (innerR - 6) * Math.sin(rad)
+                              return (
+                                <line
+                                  key={deg}
+                                  x1={sx1}
+                                  y1={sy1}
+                                  x2={sx2}
+                                  y2={sy2}
+                                  stroke={gearStroke}
+                                  strokeWidth="3.5"
+                                  strokeLinecap="round"
+                                  opacity={0.7}
+                                />
+                              )
+                            })}
+
+                            {[30, 90, 150, 210, 270, 330].map((deg) => {
+                              const rad = (deg * Math.PI) / 180
+                              const hx = cx + (innerR - 11) * Math.cos(rad)
+                              const hy = cy + (innerR - 11) * Math.sin(rad)
+                              return (
+                                <circle
+                                  key={deg}
+                                  cx={hx}
+                                  cy={hy}
+                                  r="3.5"
+                                  fill="#ffffff"
+                                  stroke={gearStroke}
+                                  strokeWidth="1.5"
+                                  opacity={0.8}
+                                />
+                              )
+                            })}
+                          </g>
+
+                          <circle
+                            cx={cx}
+                            cy={cy}
+                            r="26"
+                            fill="#ffffff"
+                            stroke={gearStroke}
+                            strokeWidth="2.5"
+                            className="shadow-md"
+                          />
+
+                          <circle
+                            cx={cx}
+                            cy={cy}
+                            r="21"
+                            fill="#f8fafc"
+                            stroke="#e2e8f0"
+                            strokeWidth="1"
+                          />
+                          <circle cx={cx} cy={cy} r="6" fill={gearStroke} />
+                        </g>
+                      )
+                    })}
+                  </svg>
+
+                  {/* Overlaid Interactive Cards in Fullscreen */}
+                  <div className="absolute inset-0 grid grid-cols-5 pointer-events-none">
+                    {STATION_FLOW.map((cfg) => {
+                      const station = findStation(cfg.type)
+                      const activeOrders = getStationOrders(station, cfg.type)
+                      const standardOrdersCount = getLineCount(activeOrders, false)
+                      const loaderOrdersCount = getLineCount(activeOrders, true)
+                      const isSelected = station ? selectedStationId === station.id : false
+                      const isOperational = station ? station.status === 'operational' : true
+                      const isMaintenance = station ? station.status === 'maintenance' : false
+                      const isOffline = station ? station.status === 'offline' : false
+                      const capacity = station ? station.capacity_percentage : 0
+                      const hasOrders = activeOrders.length > 0
+
+                      const Icon = cfg.icon
+
+                      const handleCardClick = () => {
+                        if (station) {
+                          onSelectStation(station)
+                          setIsFullscreen(false)
+                        }
+                      }
+
+                      return (
+                        <div
+                          key={cfg.type}
+                          className="flex flex-col items-center justify-between h-full py-2 px-2.5 pointer-events-auto"
+                        >
+                          <div className="w-full flex flex-col items-center">
+                            <span className="font-mono text-xs font-bold text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full shadow-2xs">
+                              EST {cfg.stationNumber}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={handleCardClick}
+                            title={`Inspect ${station?.name || cfg.defaultName}`}
+                            className={`h-11 w-11 -mt-16 rounded-full flex items-center justify-center transition-transform hover:scale-115 shadow-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer ${
+                              isSelected
+                                ? 'bg-emerald-600 text-white ring-4 ring-emerald-200'
+                                : 'bg-white text-emerald-700 hover:bg-emerald-50'
+                            }`}
+                          >
+                            <Icon className="h-5 w-5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={handleCardClick}
+                            disabled={!station}
+                            className={`text-left w-full rounded-xl border p-3.5 flex flex-col justify-between transition-all duration-200 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                              isSelected
+                                ? 'bg-emerald-50/90 border-emerald-500 shadow-md ring-2 ring-emerald-300 -translate-y-1'
+                                : hasOrders
+                                  ? 'bg-white hover:bg-slate-50 border-slate-200 hover:border-emerald-300 shadow-xs hover:-translate-y-0.5'
+                                  : 'bg-white/85 hover:bg-white border-slate-200/80 opacity-95'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-1 border-b border-slate-100 pb-2">
+                              <div className="min-w-0">
+                                <h4
+                                  className="font-bold text-xs sm:text-sm text-slate-900 truncate"
+                                  title={station?.name || cfg.defaultName}
+                                >
+                                  {station?.name || cfg.defaultName}
+                                </h4>
+                                <p className="text-[11px] text-slate-400 truncate">
+                                  {cfg.descriptionEn}
+                                </p>
+                              </div>
+                              <div className="shrink-0">
+                                {isOperational && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                                    Active
+                                  </span>
+                                )}
+                                {isMaintenance && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 text-[10px] font-bold">
+                                    <AlertTriangle className="h-2.5 w-2.5" />
+                                    Maint.
+                                  </span>
+                                )}
+                                {isOffline && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 px-2 py-0.5 text-[10px] font-bold">
+                                    <XCircle className="h-2.5 w-2.5" />
+                                    Off
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="my-2 space-y-1 rounded-lg bg-slate-50/90 p-2 border border-slate-100 text-[11px]">
+                              <div className="flex items-center justify-between">
+                                <span className="flex items-center gap-1 text-slate-500">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                                  Standard:
+                                </span>
+                                <span className="font-mono font-bold text-slate-700">
+                                  {standardOrdersCount} ord.
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <span className="flex items-center gap-1 text-amber-700">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                                  Loader:
+                                </span>
+                                <span className="font-mono font-bold text-amber-700">
+                                  {loaderOrdersCount} ord.
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5 pt-1.5 border-t border-slate-100 text-[11px]">
+                              <div className="flex items-center justify-between text-slate-500">
+                                <span className="flex items-center gap-1">
+                                  <Gauge className="h-3.5 w-3.5 text-emerald-600" />
+                                  Load:
+                                </span>
+                                <span className="font-mono font-semibold text-slate-800">
+                                  {activeOrders.length} ord. ({capacity}%)
+                                </span>
+                              </div>
+
+                              <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                <div
+                                  className={`h-full transition-all duration-300 ${
+                                    capacity > 85
+                                      ? 'bg-rose-500'
+                                      : capacity > 65
+                                        ? 'bg-amber-400'
+                                        : 'bg-emerald-500'
+                                  }`}
+                                  style={{ width: `${Math.min(capacity, 100)}%` }}
+                                />
+                              </div>
+
+                              <div className="flex items-center justify-between pt-0.5 text-slate-400">
+                                <span className="truncate max-w-[110px] flex items-center gap-1 text-[10px]">
+                                  <User className="h-3 w-3" />
+                                  {station?.operator_name || 'Unassigned'}
+                                </span>
+                                <span className="text-emerald-700 font-semibold text-[10px] flex items-center">
+                                  Inspect &rarr;
+                                </span>
+                              </div>
+                            </div>
+                          </button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Fullscreen Diagnostic Footer */}
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/90 border border-slate-200 px-5 py-3 text-xs text-slate-600 shadow-xs">
+              <div className="flex items-center gap-2">
+                <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-xs font-medium text-slate-700">
+                  Drivetrain Sincronizado:{' '}
+                  <strong className="text-slate-900 font-semibold">
+                    {totalActiveOrders} ordens ativas em esteira
+                  </strong>
+                </span>
+              </div>
+              <div className="flex items-center gap-4 text-xs">
+                <span className="flex items-center gap-1 text-slate-600">
+                  <TrendingUp className="h-4 w-4 text-emerald-600" />
+                  Gargalo:{' '}
+                  <strong className="text-emerald-700 ml-1">Linha fluindo perfeitamente</strong>
+                </span>
+                <span className="text-slate-400">EcoRide Assembly Standard Lean 4.0</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Transmission Diagnostic Footer Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50/90 border border-slate-200/80 px-3.5 py-2.5 text-xs text-slate-600 shadow-2xs">
