@@ -659,7 +659,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                       <div className="flex items-start justify-between gap-1.5 border-b border-slate-100 pb-2">
                         <div className="min-w-0 flex-1">
                           <h4
-                            className="font-extrabold text-xs sm:text-sm text-slate-950 tracking-tight truncate leading-snug"
+                            className="font-extrabold text-[13px] sm:text-sm text-slate-950 tracking-tight leading-snug line-clamp-2"
                             title={station?.name || cfg.defaultName}
                           >
                             {station?.name || cfg.defaultName}
@@ -670,19 +670,19 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                         </div>
                         <div className="shrink-0 pt-0.5">
                           {isOperational && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50/90 text-emerald-700 border border-emerald-200/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-tight">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50/80 text-emerald-700 border border-emerald-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/80" />
                               Active
                             </span>
                           )}
                           {isMaintenance && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50/90 text-amber-700 border border-amber-200/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-tight">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50/80 text-amber-700 border border-amber-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
                               <AlertTriangle className="h-2.5 w-2.5 text-amber-600/80" />
                               Maint.
                             </span>
                           )}
                           {isOffline && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50/90 text-rose-700 border border-rose-200/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-tight">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50/80 text-rose-700 border border-rose-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
                               <XCircle className="h-2.5 w-2.5 text-rose-600/80" />
                               Off
                             </span>
@@ -851,11 +851,14 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-start justify-between gap-1.5">
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-baseline gap-1.5 flex-wrap">
                           <span className="font-mono text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded-sm shrink-0">
                             EST {cfg.stationNumber}
                           </span>
-                          <h4 className="font-extrabold text-xs text-slate-950 tracking-tight truncate">
+                          <h4
+                            className="font-extrabold text-[13px] sm:text-sm text-slate-950 tracking-tight leading-snug line-clamp-2"
+                            title={station?.name || cfg.defaultName}
+                          >
                             {station?.name || cfg.defaultName}
                           </h4>
                         </div>
@@ -866,19 +869,19 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
 
                       <div className="shrink-0 pt-0.5">
                         {isOperational && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50/90 text-emerald-700 border border-emerald-200/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-tight">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50/80 text-emerald-700 border border-emerald-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/80" />
                             Active
                           </span>
                         )}
                         {isMaintenance && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50/90 text-amber-700 border border-amber-200/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-tight">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50/80 text-amber-700 border border-amber-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
                             <AlertTriangle className="h-2.5 w-2.5 text-amber-600/80" />
                             Maint.
                           </span>
                         )}
                         {isOffline && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50/90 text-rose-700 border border-rose-200/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-tight">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50/80 text-rose-700 border border-rose-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
                             <XCircle className="h-2.5 w-2.5 text-rose-600/80" />
                             Off
                           </span>
@@ -1358,7 +1361,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                             <div className="flex items-start justify-between gap-1.5 border-b border-slate-100 pb-2">
                               <div className="min-w-0 flex-1">
                                 <h4
-                                  className="font-extrabold text-xs sm:text-sm text-slate-950 tracking-tight truncate leading-snug"
+                                  className="font-extrabold text-[13px] sm:text-sm text-slate-950 tracking-tight leading-snug line-clamp-2"
                                   title={station?.name || cfg.defaultName}
                                 >
                                   {station?.name || cfg.defaultName}
@@ -1369,19 +1372,19 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                               </div>
                               <div className="shrink-0 pt-0.5">
                                 {isOperational && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50/90 text-emerald-700 border border-emerald-200/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-tight">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50/80 text-emerald-700 border border-emerald-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
                                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/80" />
                                     Active
                                   </span>
                                 )}
                                 {isMaintenance && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50/90 text-amber-700 border border-amber-200/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-tight">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50/80 text-amber-700 border border-amber-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
                                     <AlertTriangle className="h-2.5 w-2.5 text-amber-600/80" />
                                     Maint.
                                   </span>
                                 )}
                                 {isOffline && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-50/90 text-rose-700 border border-rose-200/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-tight">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-50/80 text-rose-700 border border-rose-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
                                     <XCircle className="h-2.5 w-2.5 text-rose-600/80" />
                                     Off
                                   </span>
