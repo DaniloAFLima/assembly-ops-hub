@@ -263,12 +263,12 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
               Click any gear to inspect bench
             </span>
 
-            {/* Desktop Fullscreen trigger button */}
-            <div className="h-3 w-px bg-slate-200 mx-1 hidden lg:block" />
+            {/* Fullscreen trigger button */}
+            <div className="h-3 w-px bg-slate-200 mx-1" />
             <button
               type="button"
               onClick={() => setIsFullscreen(true)}
-              className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 bg-white hover:bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200 shadow-2xs transition-all hover:scale-105 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 bg-white hover:bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200 shadow-2xs transition-all hover:scale-105 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500"
               title="Expand to Fullscreen View"
             >
               <Maximize2 className="h-3.5 w-3.5" />
@@ -926,118 +926,124 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
         {/* Fullscreen Overlay */}
         {isFullscreen && (
           <div
-            className="fixed inset-0 z-50 flex flex-col bg-slate-50/95 backdrop-blur-md p-4 sm:p-6 lg:p-8 overflow-y-auto animate-in fade-in duration-200"
+            className="fixed inset-0 z-50 flex flex-col bg-white p-3 sm:p-5 lg:p-6 overflow-y-auto animate-in fade-in duration-200 text-slate-900"
             role="dialog"
             aria-modal="true"
             aria-label="Fullscreen Factory Gear View"
           >
-            {/* Subtle engineering blueprint dot background */}
+            {/* Subtle engineering blueprint dot background consistent with main floor map */}
             <div
               className="pointer-events-none absolute inset-0 opacity-[0.35]"
               style={{
                 backgroundImage:
-                  'radial-gradient(circle at 1px 1px, #10b981 1px, transparent 0), linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)',
+                  'radial-gradient(circle at 1px 1px, #10b981 1px, transparent 0), linear-gradient(to right, #f1f5f9 1px, transparent 1px), linear-gradient(to bottom, #f1f5f9 1px, transparent 1px)',
                 backgroundSize: '24px 24px, 48px 48px, 48px 48px',
               }}
             />
 
-            {/* Fullscreen Header */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white/90 backdrop-blur-xs px-5 py-3.5 rounded-2xl shadow-xs">
+            {/* Fullscreen Header: consistent with EcoRide white & emerald theme */}
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-100 bg-white/95 backdrop-blur-xs p-4 sm:p-5 shadow-xs shrink-0">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 shadow-xs">
-                  <RotateCw className="h-6 w-6 animate-spin" style={{ animationDuration: '12s' }} />
+                <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 shadow-xs">
+                  <RotateCw
+                    className="h-5 w-5 sm:h-6 sm:w-6 animate-spin"
+                    style={{ animationDuration: '12s' }}
+                  />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-base font-bold tracking-tight text-slate-900">
-                      Bike Drivetrain Floor — Factory Gear View (Fullscreen)
+                    <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900">
+                      Bike Drivetrain Floor — Factory Gear View
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-emerald-700 border border-emerald-200">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      Live Transmission Feed
+                      Fullscreen Live Feed
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Full viewport view • Click any gear station to inspect details in the monitoring
-                    panel (closes overlay)
+                    5 interconnected station gears driven in synchrony • Click any gear station to
+                    inspect bench
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                {/* Legend badges */}
-                <div className="hidden sm:flex items-center gap-3 text-xs bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                {/* Status Legend matching the main floor map */}
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs bg-slate-50/90 px-3 py-1.5 rounded-lg border border-slate-200/80 shadow-2xs">
+                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider hidden sm:inline">
+                    Status:
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-xs" />
                     Operational
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
-                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-700">
+                    <span className="h-2 w-2 rounded-full bg-amber-500 shadow-xs" />
                     Maintenance
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700">
-                    <span className="h-2 w-2 rounded-full bg-rose-500" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-700">
+                    <span className="h-2 w-2 rounded-full bg-rose-500 shadow-xs" />
                     Offline
                   </span>
                 </div>
 
-                {/* Close fullscreen buttons */}
+                {/* Exit Fullscreen Action */}
                 <button
                   type="button"
                   onClick={() => setIsFullscreen(false)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-200 bg-white hover:bg-emerald-50 text-emerald-700 text-xs font-semibold shadow-2xs transition-all hover:scale-105 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500"
                   title="Close Fullscreen (Esc)"
                 >
-                  <Minimize2 className="h-4 w-4" />
+                  <Minimize2 className="h-3.5 w-3.5 text-emerald-700" />
                   <span className="hidden sm:inline">Exit Fullscreen</span>
-                  <kbd className="hidden md:inline-block rounded-sm bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10px] text-slate-500 font-mono">
+                  <kbd className="hidden md:inline-block rounded-xs bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] text-emerald-700 font-mono">
                     Esc
                   </kbd>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsFullscreen(false)}
-                  className="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-slate-500 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-slate-500 transition-colors cursor-pointer"
                   title="Close"
                   aria-label="Close Fullscreen"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            {/* Fullscreen Body: Expanded Canvas */}
-            <div className="relative z-10 flex-1 flex flex-col justify-center my-4 min-h-[500px]">
-              <div className="relative w-full rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50/90 via-white to-emerald-50/20 p-6 sm:p-8 shadow-md flex-1 flex flex-col justify-center">
-                {/* Dual Production Line Ribbon Indicator in Fullscreen */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 text-xs font-medium">
-                  <div className="flex items-center justify-between rounded-xl bg-sky-50/80 border border-sky-100 px-4 py-2 text-sky-900">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
-                      <span className="font-semibold">Line A — Standard Models</span>
-                      <span className="text-[11px] text-sky-700 font-mono">(401, 802, 806)</span>
-                    </div>
-                    <span className="text-[11px] font-semibold text-sky-700 font-mono tracking-wider flex items-center gap-1">
-                      CONTINUOUS FLOW <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-xl bg-amber-50/80 border border-amber-100 px-4 py-2 text-amber-900">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-                      <span className="font-semibold">Line B — Heavy Cargo Loader</span>
-                      <span className="text-[11px] text-amber-700 font-mono">
-                        (401 Cargo, 802, 806)
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-semibold text-amber-700 font-mono tracking-wider flex items-center gap-1">
-                      REINFORCED BENCH <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
+            {/* Dual Production Line Ribbon Indicator in Fullscreen */}
+            <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-medium my-3 shrink-0">
+              <div className="flex items-center justify-between rounded-lg bg-sky-50/70 border border-sky-100 px-3.5 py-2 text-sky-900 shadow-2xs">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-sky-500" />
+                  <span className="font-semibold">Line A — Standard Models</span>
+                  <span className="text-[10px] text-sky-700 font-mono">(401, 802, 806)</span>
                 </div>
+                <span className="text-[10px] font-semibold text-sky-700 font-mono tracking-wider flex items-center gap-1">
+                  CONTINUOUS FLOW <ArrowRight className="h-3 w-3" />
+                </span>
+              </div>
 
-                {/* Scaled-up SVG Transmission Canvas */}
-                <div className="relative w-full h-[70vh] min-h-[520px]">
+              <div className="flex items-center justify-between rounded-lg bg-amber-50/70 border border-amber-100 px-3.5 py-2 text-amber-900 shadow-2xs">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  <span className="font-semibold">Line B — Heavy Cargo Loader</span>
+                  <span className="text-[10px] text-amber-700 font-mono">
+                    (401 Cargo, 802, 806)
+                  </span>
+                </div>
+                <span className="text-[10px] font-semibold text-amber-700 font-mono tracking-wider flex items-center gap-1">
+                  REINFORCED BENCH <ArrowRight className="h-3 w-3" />
+                </span>
+              </div>
+            </div>
+
+            {/* Fullscreen Body */}
+            <div className="relative z-10 flex-1 flex flex-col justify-start mb-3">
+              {/* Desktop view (5 gears along transmission chain) */}
+              <div className="hidden lg:flex relative w-full flex-1 min-h-[560px] flex-col justify-center rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50/90 via-white to-emerald-50/20 p-5 shadow-xs overflow-x-auto">
+                <div className="relative w-full h-[66vh] min-h-[520px] max-h-[760px]">
                   <svg
                     className="w-full h-full"
                     viewBox="0 0 1000 520"
@@ -1337,13 +1343,13 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                             type="button"
                             onClick={handleCardClick}
                             title={`Inspect ${station?.name || cfg.defaultName}`}
-                            className={`h-11 w-11 -mt-16 rounded-full flex items-center justify-center transition-transform hover:scale-115 shadow-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer ${
+                            className={`h-10 w-10 -mt-16 rounded-full flex items-center justify-center transition-transform hover:scale-115 shadow-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer ${
                               isSelected
                                 ? 'bg-emerald-600 text-white ring-4 ring-emerald-200'
                                 : 'bg-white text-emerald-700 hover:bg-emerald-50'
                             }`}
                           >
-                            <Icon className="h-5 w-5" />
+                            <Icon className="h-4.5 w-4.5" />
                           </button>
 
                           <button
@@ -1352,10 +1358,10 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                             disabled={!station}
                             className={`text-left w-full rounded-xl border p-3.5 flex flex-col justify-between transition-all duration-200 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                               isSelected
-                                ? 'bg-emerald-50/90 border-emerald-500 shadow-md ring-2 ring-emerald-300 -translate-y-1'
+                                ? 'bg-emerald-50/95 border-emerald-500 shadow-md ring-2 ring-emerald-300 -translate-y-1'
                                 : hasOrders
                                   ? 'bg-white hover:bg-slate-50 border-slate-200 hover:border-emerald-300 shadow-xs hover:-translate-y-0.5'
-                                  : 'bg-white/85 hover:bg-white border-slate-200/80 opacity-95'
+                                  : 'bg-white/90 hover:bg-white border-slate-200/90 opacity-95'
                             }`}
                           >
                             <div className="flex items-start justify-between gap-1.5 border-b border-slate-100 pb-2">
@@ -1454,26 +1460,202 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                   </div>
                 </div>
               </div>
+
+              {/* Responsive Mobile / Tablet Cascade in Fullscreen */}
+              <div className="block lg:hidden space-y-3 pb-2">
+                {STATION_FLOW.map((cfg, index) => {
+                  const station = findStation(cfg.type)
+                  const activeOrders = getStationOrders(station, cfg.type)
+                  const standardOrdersCount = getLineCount(activeOrders, false)
+                  const loaderOrdersCount = getLineCount(activeOrders, true)
+                  const isSelected = station ? selectedStationId === station.id : false
+                  const isOperational = station ? station.status === 'operational' : true
+                  const isMaintenance = station ? station.status === 'maintenance' : false
+                  const isOffline = station ? station.status === 'offline' : false
+                  const capacity = station ? station.capacity_percentage : 0
+                  const hasOrders = activeOrders.length > 0
+
+                  const Icon = cfg.icon
+
+                  const effectiveCap = Math.max(capacity, 10)
+                  const spinDurationSec = Math.max(4, Math.round(36 - (effectiveCap / 100) * 28))
+                  const spinDirectionClass = index % 2 === 0 ? 'spin-cw' : 'spin-ccw'
+
+                  let gearStroke = '#059669'
+                  let gearFill = 'url(#gearGradientEmeraldMobileFS)'
+                  if (isMaintenance) gearStroke = '#d97706'
+                  if (isOffline) gearStroke = '#e11d48'
+                  if (!hasOrders) gearStroke = '#94a3b8'
+
+                  const handleMobileStationClick = () => {
+                    if (station) {
+                      onSelectStation(station)
+                      setIsFullscreen(false)
+                    }
+                  }
+
+                  return (
+                    <div key={cfg.type} className="relative">
+                      {index < STATION_FLOW.length - 1 && (
+                        <div className="flex items-center justify-center py-1">
+                          <div className="flex flex-col items-center">
+                            <div className="w-1 h-3 bg-emerald-400/80 rounded-full" />
+                            <div className="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-700 flex items-center justify-center my-0.5 shadow-2xs">
+                              <ArrowRight className="h-3 w-3 rotate-90" />
+                            </div>
+                            <div className="w-1 h-3 bg-emerald-400/80 rounded-full" />
+                          </div>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={handleMobileStationClick}
+                        disabled={!station}
+                        className={`w-full text-left rounded-xl border p-3.5 transition-all flex items-center gap-3.5 cursor-pointer ${
+                          isSelected
+                            ? 'bg-emerald-50/80 border-emerald-500 shadow-md ring-2 ring-emerald-300'
+                            : 'bg-white hover:bg-slate-50/90 border-slate-200 shadow-xs'
+                        }`}
+                      >
+                        <div className="relative shrink-0 w-16 h-16 flex items-center justify-center">
+                          <svg className="w-full h-full" viewBox="0 0 100 100">
+                            <defs>
+                              <radialGradient
+                                id="gearGradientEmeraldMobileFS"
+                                cx="50%"
+                                cy="50%"
+                                r="50%"
+                              >
+                                <stop offset="0%" stopColor="#ecfdf5" />
+                                <stop offset="70%" stopColor="#a7f3d0" />
+                                <stop offset="100%" stopColor="#34d399" />
+                              </radialGradient>
+                            </defs>
+                            <g
+                              style={{
+                                transformOrigin: '50px 50px',
+                                animation: `${spinDirectionClass} ${spinDurationSec}s linear infinite`,
+                              }}
+                            >
+                              <path
+                                d={generateGearPath(50, 50, 44, 34, 12)}
+                                fill={gearFill}
+                                stroke={gearStroke}
+                                strokeWidth="2"
+                              />
+                            </g>
+                            <circle
+                              cx="50"
+                              cy="50"
+                              r="16"
+                              fill="#ffffff"
+                              stroke={gearStroke}
+                              strokeWidth="2"
+                            />
+                          </svg>
+
+                          <div className="absolute inset-0 flex items-center justify-center text-emerald-700">
+                            <Icon className="h-4 w-4" />
+                          </div>
+                        </div>
+
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex items-start justify-between gap-1.5">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-baseline gap-1.5 flex-wrap">
+                                <span className="font-mono text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded-xs shrink-0">
+                                  EST {cfg.stationNumber}
+                                </span>
+                                <h4
+                                  className="font-extrabold text-[13px] sm:text-sm text-slate-950 tracking-tight leading-snug line-clamp-2"
+                                  title={station?.name || cfg.defaultName}
+                                >
+                                  {station?.name || cfg.defaultName}
+                                </h4>
+                              </div>
+                              <p className="text-[10px] text-slate-400 font-normal line-clamp-1 mt-0.5">
+                                {cfg.descriptionEn}
+                              </p>
+                            </div>
+
+                            <div className="shrink-0 pt-0.5">
+                              {isOperational && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50/80 text-emerald-700 border border-emerald-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/80" />
+                                  Active
+                                </span>
+                              )}
+                              {isMaintenance && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50/80 text-amber-700 border border-amber-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
+                                  <AlertTriangle className="h-2.5 w-2.5 text-amber-600/80" />
+                                  Maint.
+                                </span>
+                              )}
+                              {isOffline && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-rose-50/80 text-rose-700 border border-rose-200/60 px-1.5 py-0.5 text-[9px] font-medium tracking-tight">
+                                  <XCircle className="h-2.5 w-2.5 text-rose-600/80" />
+                                  Off
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3 text-[10px] text-slate-600 bg-slate-50 rounded-md p-1 border border-slate-100">
+                            <span className="flex items-center gap-1">
+                              <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                              Std: <strong className="font-mono">{standardOrdersCount}</strong>
+                            </span>
+                            <span>•</span>
+                            <span className="flex items-center gap-1 text-amber-800">
+                              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                              Loader: <strong className="font-mono">{loaderOrdersCount}</strong>
+                            </span>
+                            <span>•</span>
+                            <span className="truncate">
+                              Op: {station?.operator_name || 'Unassigned'}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                              <div
+                                className="h-full bg-emerald-500 rounded-full"
+                                style={{ width: `${Math.min(capacity, 100)}%` }}
+                              />
+                            </div>
+                            <span className="font-mono text-[10px] font-bold text-slate-700 shrink-0">
+                              {capacity}%
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
 
-            {/* Fullscreen Diagnostic Footer */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/90 border border-slate-200 px-5 py-3 text-xs text-slate-600 shadow-xs">
+            {/* Fullscreen Diagnostic Footer Strip: identical in styling to main map footer */}
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50/90 border border-slate-200/80 px-3.5 py-2.5 text-xs text-slate-600 shadow-2xs shrink-0">
               <div className="flex items-center gap-2">
-                <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs font-medium text-slate-700">
+                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[11px] font-medium text-slate-700">
                   Drivetrain Sincronizado:{' '}
                   <strong className="text-slate-900 font-semibold">
                     {totalActiveOrders} ordens ativas em esteira
                   </strong>
                 </span>
               </div>
-              <div className="flex items-center gap-4 text-xs">
+              <div className="flex items-center gap-4 text-[11px]">
                 <span className="flex items-center gap-1 text-slate-600">
-                  <TrendingUp className="h-4 w-4 text-emerald-600" />
+                  <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
                   Gargalo:{' '}
                   <strong className="text-emerald-700 ml-1">Linha fluindo perfeitamente</strong>
                 </span>
-                <span className="text-slate-400">EcoRide Assembly Standard Lean 4.0</span>
+                <span className="text-slate-400 hidden sm:inline">
+                  EcoRide Assembly Standard Lean 4.0
+                </span>
               </div>
             </div>
           </div>
