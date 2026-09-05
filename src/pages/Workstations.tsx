@@ -8,10 +8,9 @@ import {
   ArrowRight,
   Boxes,
   ClipboardList,
-  Map as MapIcon,
+  RotateCw,
   LayoutGrid,
   Activity,
-  Layers,
 } from 'lucide-react'
 import { useRealtime } from '@/hooks/use-realtime'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -252,7 +251,7 @@ export default function Workstations() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Toggle Mapa vs Cards */}
+          {/* Toggle Factory Gear View vs Card View */}
           <div className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 p-1 shadow-xs">
             <button
               type="button"
@@ -263,8 +262,8 @@ export default function Workstations() {
                   : 'text-gray-500 hover:text-gray-900'
               }`}
             >
-              <MapIcon className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Mapa da Fábrica</span>
+              <RotateCw className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Factory Gear View</span>
             </button>
             <button
               type="button"
@@ -276,7 +275,7 @@ export default function Workstations() {
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5 text-blue-600" />
-              <span>Vista em Cards</span>
+              <span>Card View</span>
             </button>
           </div>
 
@@ -367,7 +366,7 @@ export default function Workstations() {
                   <Activity className="h-8 w-8 mx-auto text-gray-400" />
                   <p className="text-sm font-semibold text-gray-700">Nenhuma estação selecionada</p>
                   <p className="text-xs text-gray-500">
-                    Clique em qualquer uma das 5 estações no mapa esquemático para inspecionar
+                    Clique em qualquer uma das 5 engrenagens da transmissão para inspecionar
                     operador, ordens ativas e peças alocadas.
                   </p>
                 </div>
