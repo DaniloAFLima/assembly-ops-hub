@@ -10,7 +10,6 @@ import {
   ClipboardList,
   RotateCw,
   LayoutGrid,
-  Activity,
 } from 'lucide-react'
 import { useRealtime } from '@/hooks/use-realtime'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -98,11 +97,6 @@ export default function Workstations() {
       setOrders(ord)
       setParts(prt)
       setDefects(df)
-
-      // Seleciona a primeira estação por padrão se nenhuma selecionada
-      if (ws.length > 0 && !selectedStation) {
-        setSelectedStation(ws[0])
-      }
     } catch (err) {
       console.error('Falha ao carregar postos de trabalho:', err)
     } finally {
@@ -341,7 +335,7 @@ export default function Workstations() {
       {viewMode === 'map' ? (
         <div className="space-y-6">
           <div className="flex flex-col lg:flex-row items-start gap-6">
-            {/* Mapa esquemático interativo da fábrica */}
+            {/* Mapa esquemático interativo da fábrica: ocupa 100% da largura quando nenhuma estação selecionada */}
             <div className="flex-1 w-full min-w-0">
               <FactoryFloorMap
                 workstations={workstations}
@@ -351,9 +345,9 @@ export default function Workstations() {
               />
             </div>
 
-            {/* Painel lateral de monitoramento (desktop) */}
-            <div className="hidden lg:block">
-              {selectedStation ? (
+            {/* Painel lateral de monitoramento (desktop) - renderizado apenas quando uma estação está selecionada */}
+            {selectedStation && (
+              <div className="hidden lg:block shrink-0">
                 <StationMonitoringPanel
                   station={selectedStation}
                   orders={orders}
@@ -361,17 +355,8 @@ export default function Workstations() {
                   defects={defects}
                   onClose={() => setSelectedStation(null)}
                 />
-              ) : (
-                <div className="w-[380px] rounded-2xl border border-dashed border-gray-200 bg-gray-50/70 p-8 text-center text-gray-500 space-y-3">
-                  <Activity className="h-8 w-8 mx-auto text-gray-400" />
-                  <p className="text-sm font-semibold text-gray-700">Nenhuma estação selecionada</p>
-                  <p className="text-xs text-gray-500">
-                    Clique em qualquer uma das 5 engrenagens da transmissão para inspecionar
-                    operador, ordens ativas e peças alocadas.
-                  </p>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       ) : (
