@@ -117,7 +117,6 @@ export default function Layout() {
       (o) =>
         o.order_id.toLowerCase().includes(q) ||
         o.bike_model.toLowerCase().includes(q) ||
-        (o.customer_name && o.customer_name.toLowerCase().includes(q)) ||
         (o.assigned_workstation && o.assigned_workstation.toLowerCase().includes(q)),
     )
     const filteredDefects = allDefects.filter(

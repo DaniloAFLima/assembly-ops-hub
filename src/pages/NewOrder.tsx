@@ -25,7 +25,6 @@ export default function NewOrder() {
   const [orderId, setOrderId] = useState(`ECO-${Math.floor(2050 + Math.random() * 500)}`)
   const [bikeModel, setBikeModel] = useState('Ambassador 3')
   const [availableModels, setAvailableModels] = useState<string[]>([])
-  const [customerName, setCustomerName] = useState('')
   const [quantity, setQuantity] = useState(1)
   const [priority, setPriority] = useState<OrderPriority>('medium')
   const [status, setStatus] = useState<OrderStatus>('pending')
@@ -63,7 +62,6 @@ export default function NewOrder() {
       const created = await assemblyOrdersService.create({
         order_id: orderId.trim(),
         bike_model: bikeModel.trim(),
-        customer_name: customerName.trim() || undefined,
         quantity: Number(quantity),
         priority,
         status,
@@ -181,20 +179,6 @@ export default function NewOrder() {
                 )}
               </div>
 
-              {/* Customer / Client Name */}
-              <div className="space-y-1.5">
-                <Label htmlFor="customer_name" className="text-xs font-semibold text-gray-700">
-                  Customer / Client Name
-                </Label>
-                <Input
-                  id="customer_name"
-                  placeholder="e.g. Nordic Mobility Solutions"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  className="h-9 text-xs"
-                />
-              </div>
-
               {/* Quantity */}
               <div className="space-y-1.5">
                 <Label htmlFor="quantity" className="text-xs font-semibold text-gray-700">
@@ -289,7 +273,7 @@ export default function NewOrder() {
               <Textarea
                 id="notes"
                 rows={3}
-                placeholder="Include custom customer specifications, component batches or torque instructions..."
+                placeholder="Include custom production specifications, component batches or torque instructions..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="text-xs"

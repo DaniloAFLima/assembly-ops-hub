@@ -642,7 +642,7 @@ export default function Index() {
                             {order.bike_model}
                           </div>
                           <div className="text-[11px] text-gray-400">
-                            {order.customer_name || 'Standard Production'} • Qty: {order.quantity}
+                            Qty: {order.quantity} units
                           </div>
                         </td>
                         <td className="py-3.5 px-4">

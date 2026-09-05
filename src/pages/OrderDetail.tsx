@@ -488,13 +488,6 @@ export default function OrderDetail() {
               </div>
 
               <div>
-                <label className="text-gray-400 font-medium block mb-1">Customer / Fleet</label>
-                <p className="font-semibold text-gray-800">
-                  {order.customer_name || 'Stock Build (No direct customer)'}
-                </p>
-              </div>
-
-              <div>
                 <label className="text-gray-400 font-medium block mb-1">
                   Target Completion Date
                 </label>

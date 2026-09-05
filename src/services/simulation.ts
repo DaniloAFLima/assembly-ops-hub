@@ -438,7 +438,6 @@ export const productionSimulationService = {
         const stdOrderPayload: Partial<AssemblyOrder> = {
           order_id: stdOrderId,
           bike_model: stdModel,
-          customer_name: `Scandinavian Fleet Batch #${day + 1}`,
           quantity: dayStdUnits,
           priority: stdPriority,
           status: defaultStatus,
@@ -550,7 +549,6 @@ export const productionSimulationService = {
           const ldrOrderPayload: Partial<AssemblyOrder> = {
             order_id: ldrOrderId,
             bike_model: ldrModel,
-            customer_name: `Cargo Logistics Order #${orderSeq}`,
             quantity: orderQty,
             priority: 'high',
             status: defaultStatus,

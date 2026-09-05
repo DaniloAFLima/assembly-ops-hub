@@ -72,10 +72,7 @@ export default function OrdersList() {
   const filteredOrders = orders.filter((order) => {
     const q = search.trim().toLowerCase()
     const matchesSearch =
-      !q ||
-      order.order_id.toLowerCase().includes(q) ||
-      order.bike_model.toLowerCase().includes(q) ||
-      (order.customer_name && order.customer_name.toLowerCase().includes(q))
+      !q || order.order_id.toLowerCase().includes(q) || order.bike_model.toLowerCase().includes(q)
 
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter
     const matchesPriority = priorityFilter === 'all' || order.priority === priorityFilter
@@ -193,7 +190,7 @@ export default function OrdersList() {
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <Input
               type="text"
-              placeholder="Search ID, model, client..."
+              placeholder="Search ID, model..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9 text-xs h-9 bg-gray-50 border-gray-200 focus-visible:ring-1 focus-visible:ring-[#16A34A]"
@@ -269,7 +266,6 @@ export default function OrdersList() {
             <tr>
               <th className="py-3 px-4 font-semibold">Order ID</th>
               <th className="py-3 px-4 font-semibold">Bike Model</th>
-              <th className="py-3 px-4 font-semibold">Customer</th>
               <th className="py-3 px-4 font-semibold">Stage</th>
               <th className="py-3 px-4 font-semibold">Priority</th>
               <th className="py-3 px-4 font-semibold">Progress</th>
@@ -280,7 +276,7 @@ export default function OrdersList() {
           <tbody className="divide-y divide-gray-100">
             {paginatedOrders.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-xs text-gray-500">
+                <td colSpan={7} className="py-12 text-center text-xs text-gray-500">
                   No assembly orders match your selected filters.
                 </td>
               </tr>
@@ -301,9 +297,6 @@ export default function OrdersList() {
                       <span className="text-gray-400 font-normal text-xs ml-1.5">
                         ×{order.quantity}
                       </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-xs text-gray-600">
-                      {order.customer_name || 'Standard Batch'}
                     </td>
                     <td className="py-3.5 px-4">
                       <span
@@ -359,9 +352,7 @@ export default function OrdersList() {
 
                   <div>
                     <h3 className="font-semibold text-gray-900 text-sm">{order.bike_model}</h3>
-                    <p className="text-xs text-gray-500">
-                      {order.customer_name || 'Standard Batch'} • Quantity: {order.quantity}
-                    </p>
+                    <p className="text-xs text-gray-500">Quantity: {order.quantity} units</p>
                   </div>
 
                   <div className="space-y-1 pt-1">
