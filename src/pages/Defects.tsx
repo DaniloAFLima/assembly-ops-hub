@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
+import { useSearchParams, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   Plus,
@@ -18,6 +19,7 @@ import {
   Eye,
   Loader2,
   Wrench,
+  ExternalLink,
 } from 'lucide-react'
 import {
   defectsService,
@@ -77,6 +79,10 @@ interface LightboxItem {
 export default function DefectsPage() {
   const { isLeadOrAbove, user } = useAuth()
   const { toast } = useToast()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
+
+  const targetDefectId = searchParams.get('defect')
 
   const [activeTab, setActiveTab] = useState<'defects' | 'scrap'>('defects')
   const [defects, setDefects] = useState<DefectRecord[]>([])
@@ -84,6 +90,7 @@ export default function DefectsPage() {
   const [orders, setOrders] = useState<AssemblyOrder[]>([])
   const [photosByDefect, setPhotosByDefect] = useState<Record<string, DefectPhoto[]>>({})
   const [loading, setLoading] = useState(true)
+  const [highlightedDefectId, setHighlightedDefectId] = useState<string | null>(null)
 
   // Defects Filters
   const [search, setSearch] = useState('')
@@ -217,6 +224,52 @@ export default function DefectsPage() {
   useEffect(() => {
     loadData()
   }, [])
+
+  // When a ?defect=<id> parameter is present in URL, activate the defects tab,
+  // find the defect, open its detail dialog, and highlight the card.
+  useEffect(() => {
+    if (!targetDefectId) {
+      return
+    }
+    setActiveTab('defects')
+    setHighlightedDefectId(targetDefectId)
+
+    // Clear filters if the targeted defect would otherwise be hidden
+    setSeverityFilter('all')
+    setStatusFilter('all')
+    setComponentFilter('all')
+    setSearch('')
+
+    // Check if defect is in current loaded list
+    const found = defects.find((d) => d.id === targetDefectId)
+    if (found) {
+      setDetailDefect(found)
+      setTimeout(() => {
+        const el = document.getElementById(`defect-row-${targetDefectId}`)
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+      }, 200)
+    } else if (!loading) {
+      // If not found in current loaded list (or direct fetch fallback)
+      defectsService
+        .getById(targetDefectId)
+        .then((fetched) => {
+          setDetailDefect(fetched)
+          // Also append to defects list if not present so it renders in the table
+          setDefects((prev) => (prev.some((p) => p.id === fetched.id) ? prev : [fetched, ...prev]))
+          setTimeout(() => {
+            const el = document.getElementById(`defect-row-${targetDefectId}`)
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+            }
+          }, 200)
+        })
+        .catch((err) => {
+          console.error('Defect from URL param not found:', err)
+        })
+    }
+  }, [targetDefectId, defects, loading])
 
   // Calculate resolution hours helper
   const calculateHoursFromDates = (startIso: string, endIso: string): number => {
@@ -1112,10 +1165,17 @@ export default function DefectsPage() {
                       ? defect.rework_cost_sek
                       : Math.round(reworkHrs * HOURLY_RATE_SEK)
 
+                  const isHighlighted = highlightedDefectId === defect.id
+
                   return (
                     <div
                       key={defect.id}
-                      className="p-4 sm:p-5 hover:bg-gray-50/80 transition flex flex-col md:flex-row md:items-start justify-between gap-4"
+                      id={`defect-row-${defect.id}`}
+                      className={`p-4 sm:p-5 transition flex flex-col md:flex-row md:items-start justify-between gap-4 ${
+                        isHighlighted
+                          ? 'bg-amber-50/90 ring-2 ring-amber-400 rounded-lg shadow-xs'
+                          : 'hover:bg-gray-50/80'
+                      }`}
                     >
                       <div className="space-y-2 flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
@@ -2027,7 +2087,19 @@ export default function DefectsPage() {
 
       {/* Detail Modal with Photo Gallery & Attach After */}
       {detailDefect && (
-        <Dialog open={Boolean(detailDefect)} onOpenChange={() => setDetailDefect(null)}>
+        <Dialog
+          open={Boolean(detailDefect)}
+          onOpenChange={(open) => {
+            if (!open) {
+              setDetailDefect(null)
+              if (searchParams.has('defect')) {
+                const nextParams = new URLSearchParams(searchParams)
+                nextParams.delete('defect')
+                setSearchParams(nextParams, { replace: true })
+              }
+            }
+          }}
+        >
           <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <div className="flex items-center gap-2">
@@ -2242,6 +2314,51 @@ export default function DefectsPage() {
                   </span>
                 </div>
               </div>
+
+              {/* Linked Assembly Order Info & Direct Link */}
+              {(() => {
+                const linkedOrderId = detailDefect.order
+                const linkedOrder = linkedOrderId
+                  ? orders.find((o) => o.id === linkedOrderId) || detailDefect.expand?.order
+                  : null
+
+                if (!linkedOrderId && !linkedOrder) return null
+
+                const orderCode = linkedOrder?.order_id || linkedOrderId
+                const orderModel = linkedOrder?.bike_model
+                const orderStage = linkedOrder?.stage?.replace('_', ' ')
+
+                return (
+                  <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-lg flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-emerald-800 uppercase font-bold tracking-wider block">
+                        Linked Assembly Order
+                      </span>
+                      <p className="font-semibold text-emerald-950 text-xs truncate">
+                        {orderCode} {orderModel ? `• ${orderModel}` : ''}
+                      </p>
+                      {orderStage && (
+                        <span className="text-[10px] text-emerald-700 capitalize">
+                          Stage: {orderStage}
+                        </span>
+                      )}
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const targetId = linkedOrder?.id || linkedOrderId
+                        setDetailDefect(null)
+                        navigate(`/orders/${targetId}`)
+                      }}
+                      className="text-xs h-7 border-emerald-300 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900 shrink-0 flex items-center gap-1.5 font-medium"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" /> View Order
+                    </Button>
+                  </div>
+                )
+              })()}
             </div>
 
             <DialogFooter className="flex items-center justify-between">
@@ -2251,6 +2368,11 @@ export default function DefectsPage() {
                   onClick={() => {
                     const d = detailDefect
                     setDetailDefect(null)
+                    if (searchParams.has('defect')) {
+                      const nextParams = new URLSearchParams(searchParams)
+                      nextParams.delete('defect')
+                      setSearchParams(nextParams, { replace: true })
+                    }
                     handleOpenResolveDialog(d)
                   }}
                   className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs mr-auto"
@@ -2258,7 +2380,18 @@ export default function DefectsPage() {
                   <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Resolve Defect
                 </Button>
               )}
-              <Button size="sm" variant="outline" onClick={() => setDetailDefect(null)}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setDetailDefect(null)
+                  if (searchParams.has('defect')) {
+                    const nextParams = new URLSearchParams(searchParams)
+                    nextParams.delete('defect')
+                    setSearchParams(nextParams, { replace: true })
+                  }
+                }}
+              >
                 Close
               </Button>
             </DialogFooter>

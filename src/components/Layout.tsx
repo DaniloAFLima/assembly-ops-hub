@@ -66,6 +66,8 @@ export default function Layout() {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResultsOpen, setSearchResultsOpen] = useState(false)
+  const [desktopAlertsOpen, setDesktopAlertsOpen] = useState(false)
+  const [mobileAlertsOpen, setMobileAlertsOpen] = useState(false)
   const [openDefects, setOpenDefects] = useState<DefectRecord[]>([])
   const [matchingOrders, setMatchingOrders] = useState<AssemblyOrder[]>([])
   const [matchingDefects, setMatchingDefects] = useState<DefectRecord[]>([])
@@ -274,7 +276,7 @@ export default function Layout() {
         </div>
         <div className="flex items-center gap-2">
           {/* Notifications bell */}
-          <Popover>
+          <Popover open={mobileAlertsOpen} onOpenChange={setMobileAlertsOpen}>
             <PopoverTrigger asChild>
               <button
                 aria-label="Notifications"
@@ -304,7 +306,10 @@ export default function Layout() {
                   openDefects.slice(0, 5).map((defect) => (
                     <div
                       key={defect.id}
-                      onClick={() => navigate('/defects')}
+                      onClick={() => {
+                        setMobileAlertsOpen(false)
+                        navigate(`/defects?defect=${encodeURIComponent(defect.id)}`)
+                      }}
                       className="p-2.5 text-xs hover:bg-gray-50 rounded cursor-pointer transition flex items-start gap-2"
                     >
                       <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
@@ -479,7 +484,7 @@ export default function Layout() {
                               onClick={() => {
                                 setSearchResultsOpen(false)
                                 setSearchQuery('')
-                                navigate('/defects')
+                                navigate(`/defects?defect=${encodeURIComponent(d.id)}`)
                               }}
                               className="px-2 py-1.5 hover:bg-amber-50 rounded text-xs cursor-pointer flex items-center justify-between"
                             >
@@ -510,7 +515,7 @@ export default function Layout() {
             </span>
 
             {/* Notification Popover */}
-            <Popover>
+            <Popover open={desktopAlertsOpen} onOpenChange={setDesktopAlertsOpen}>
               <PopoverTrigger asChild>
                 <button
                   aria-label="Pending alerts and notifications"
@@ -545,7 +550,10 @@ export default function Layout() {
                     openDefects.slice(0, 6).map((item) => (
                       <div
                         key={item.id}
-                        onClick={() => navigate('/defects')}
+                        onClick={() => {
+                          setDesktopAlertsOpen(false)
+                          navigate(`/defects?defect=${encodeURIComponent(item.id)}`)
+                        }}
                         className="p-2.5 text-xs hover:bg-amber-50/50 rounded cursor-pointer transition flex items-center justify-between group"
                       >
                         <div>
@@ -566,7 +574,10 @@ export default function Layout() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => navigate('/defects')}
+                      onClick={() => {
+                        setDesktopAlertsOpen(false)
+                        navigate('/defects')
+                      }}
                       className="w-full text-xs text-[#16A34A] font-semibold hover:text-[#15803D]"
                     >
                       View All in Defects & QC →
