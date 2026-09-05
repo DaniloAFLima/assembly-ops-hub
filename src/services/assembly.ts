@@ -195,17 +195,70 @@ export const defectsService = {
     id: string,
     resolution_notes: string,
     scrap_cost_sek?: number,
+    rework_data?: {
+      resolution_started_at?: string
+      resolution_ended_at?: string
+      rework_hours?: number
+      rework_cost_sek?: number
+    },
   ): Promise<import('@/types/assembly').DefectRecord> {
-    return pb.collection('defects').update<import('@/types/assembly').DefectRecord>(id, {
+    const payload: Record<string, unknown> = {
       status: 'resolved',
       resolution_notes,
       scrap_cost_sek: scrap_cost_sek || 0,
       resolved_at: new Date().toISOString(),
-    })
+    }
+    if (rework_data) {
+      if (rework_data.resolution_started_at) {
+        payload.resolution_started_at = rework_data.resolution_started_at
+      }
+      if (rework_data.resolution_ended_at) {
+        payload.resolution_ended_at = rework_data.resolution_ended_at
+      }
+      if (typeof rework_data.rework_hours === 'number') {
+        payload.rework_hours = rework_data.rework_hours
+      }
+      if (typeof rework_data.rework_cost_sek === 'number') {
+        payload.rework_cost_sek = rework_data.rework_cost_sek
+      }
+    }
+    return pb.collection('defects').update<import('@/types/assembly').DefectRecord>(id, payload)
   },
 
   async delete(id: string): Promise<boolean> {
     return pb.collection('defects').delete(id)
+  },
+}
+
+export const scrapRecordsService = {
+  async getAll(): Promise<import('@/types/assembly').ScrapRecord[]> {
+    return pb.collection('scrap_records').getFullList<import('@/types/assembly').ScrapRecord>({
+      sort: '-created',
+      expand: 'assembly_order,defect',
+    })
+  },
+
+  async getById(id: string): Promise<import('@/types/assembly').ScrapRecord> {
+    return pb.collection('scrap_records').getOne<import('@/types/assembly').ScrapRecord>(id, {
+      expand: 'assembly_order,defect',
+    })
+  },
+
+  async create(
+    data: Partial<import('@/types/assembly').ScrapRecord>,
+  ): Promise<import('@/types/assembly').ScrapRecord> {
+    return pb.collection('scrap_records').create<import('@/types/assembly').ScrapRecord>(data)
+  },
+
+  async update(
+    id: string,
+    data: Partial<import('@/types/assembly').ScrapRecord>,
+  ): Promise<import('@/types/assembly').ScrapRecord> {
+    return pb.collection('scrap_records').update<import('@/types/assembly').ScrapRecord>(id, data)
+  },
+
+  async delete(id: string): Promise<boolean> {
+    return pb.collection('scrap_records').delete(id)
   },
 }
 

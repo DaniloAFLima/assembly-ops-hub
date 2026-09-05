@@ -6,25 +6,40 @@ import {
   Package,
   AlertTriangle,
   ArrowRight,
-  Boxes,
   Plus,
   RefreshCw,
   Clock,
   Layers,
+  Wrench,
+  ShieldAlert,
+  Cpu,
+  Bike,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useRealtime } from '@/hooks/use-realtime'
 import {
   assemblyOrdersService,
-  inventoryPartsService,
+  defectsService,
   workstationsService,
+  scrapRecordsService,
+  bikeModelsService,
 } from '@/services/assembly'
-import type { AssemblyOrder, InventoryPart, Workstation, AssemblyStage } from '@/types/assembly'
+import type {
+  AssemblyOrder,
+  DefectRecord,
+  Workstation,
+  AssemblyStage,
+  BikeModel,
+  ScrapRecord,
+} from '@/types/assembly'
 import { STAGE_CONFIG, STAGES_ORDERED } from '@/types/assembly'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
+
+// Hourly labor cost constant for rework (29,000 SEK / 168h)
+const HOURLY_RATE_SEK = 172.6
 
 // Animated count-up hook
 function useCountUp(target: number, duration: number = 600) {
@@ -58,20 +73,26 @@ export default function Index() {
   const navigate = useNavigate()
 
   const [orders, setOrders] = useState<AssemblyOrder[]>([])
-  const [parts, setParts] = useState<InventoryPart[]>([])
+  const [defects, setDefects] = useState<DefectRecord[]>([])
   const [workstations, setWorkstations] = useState<Workstation[]>([])
+  const [scrapRecords, setScrapRecords] = useState<ScrapRecord[]>([])
+  const [bikeModels, setBikeModels] = useState<BikeModel[]>([])
   const [loading, setLoading] = useState(true)
 
   const fetchData = async () => {
     try {
-      const [allOrders, allParts, allStations] = await Promise.all([
+      const [allOrders, allDefects, allStations, allScraps, allModels] = await Promise.all([
         assemblyOrdersService.getAll(),
-        inventoryPartsService.getAll(),
+        defectsService.getAll(),
         workstationsService.getAll(),
+        scrapRecordsService.getAll(),
+        bikeModelsService.getAll(),
       ])
       setOrders(allOrders)
-      setParts(allParts)
+      setDefects(allDefects)
       setWorkstations(allStations)
+      setScrapRecords(allScraps)
+      setBikeModels(allModels)
     } catch (err) {
       console.error('Error fetching dashboard data:', err)
     } finally {
@@ -83,11 +104,11 @@ export default function Index() {
     fetchData()
   }, [])
 
-  // Real-time synchronization
+  // Real-time synchronization for orders, defects and workstations
   useRealtime<AssemblyOrder>('assembly_orders', () => {
     fetchData()
   })
-  useRealtime<InventoryPart>('inventory_parts', () => {
+  useRealtime<DefectRecord>('defects', () => {
     fetchData()
   })
   useRealtime<Workstation>('workstations', () => {
@@ -105,8 +126,37 @@ export default function Index() {
     (acc, curr) => acc + (curr.quantity || 1),
     0,
   )
-  const totalPartsInStock = parts.reduce((acc, curr) => acc + (curr.quantity || 0), 0)
-  const lowStockParts = parts.filter((p) => p.quantity <= p.min_threshold)
+
+  // Total Rework Hours and Non-Quality Costs from defects & scrap
+  const totalReworkHours = defects.reduce((sum, d) => {
+    if (typeof d.rework_hours === 'number' && d.rework_hours > 0) {
+      return sum + d.rework_hours
+    }
+    if (d.resolution_started_at && d.resolution_ended_at) {
+      const s = new Date(d.resolution_started_at).getTime()
+      const e = new Date(d.resolution_ended_at).getTime()
+      if (e > s) return sum + (e - s) / (1000 * 60 * 60)
+    }
+    return sum
+  }, 0)
+
+  const totalReworkCost = defects.reduce((sum, d) => {
+    if (typeof d.rework_cost_sek === 'number' && d.rework_cost_sek > 0) {
+      return sum + d.rework_cost_sek
+    }
+    if (typeof d.rework_hours === 'number' && d.rework_hours > 0) {
+      return sum + Math.round(d.rework_hours * HOURLY_RATE_SEK)
+    }
+    return sum
+  }, 0)
+
+  const totalScrapCost =
+    defects.reduce((sum, d) => sum + (d.scrap_cost_sek || 0), 0) +
+    scrapRecords.reduce((sum, s) => sum + (s.material_cost_sek || 0), 0)
+
+  const activeDefectsCount = defects.filter(
+    (d) => d.status === 'open' || d.status === 'in_review',
+  ).length
 
   // Stage distribution counts
   const stageCounts: Record<AssemblyStage, number> = {
@@ -128,8 +178,8 @@ export default function Index() {
   // Animated counters
   const animatedActive = useCountUp(activeOrdersList.length)
   const animatedCompleted = useCountUp(completedBikesCount)
-  const animatedParts = useCountUp(totalPartsInStock)
-  const animatedLowStock = useCountUp(lowStockParts.length)
+  const animatedReworkHours = useCountUp(Math.round(totalReworkHours))
+  const animatedActiveDefects = useCountUp(activeDefectsCount)
 
   // 5 most recent in-progress / pending orders
   const recentActiveOrders = orders
@@ -213,116 +263,189 @@ export default function Index() {
         </div>
       </div>
 
-      {/* 4 Stat Cards Row */}
+      {/* 4 Stat Cards Row (All Clickable) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Active Orders */}
-        <Card className="relative overflow-hidden border-gray-200 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Active Orders
-                </p>
-                <div className="flex items-baseline gap-2 mt-2">
-                  <span className="text-3xl font-bold text-gray-900">{animatedActive}</span>
-                  <span className="text-xs font-medium text-emerald-600 flex items-center">
-                    <TrendingUp className="w-3 h-3 mr-0.5" />
-                    +3 today
-                  </span>
-                </div>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-[#16A34A]">
-                <Layers className="w-6 h-6" />
-              </div>
-            </div>
-            {/* Background watermark */}
-            <Layers className="w-24 h-24 absolute -right-4 -bottom-4 text-emerald-950/[0.03] pointer-events-none" />
-          </CardContent>
-        </Card>
-
-        {/* Card 2: Units Completed */}
-        <Card className="relative overflow-hidden border-gray-200 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Units Completed
-                </p>
-                <div className="flex items-baseline gap-2 mt-2">
-                  <span className="text-3xl font-bold text-gray-900">{animatedCompleted}</span>
-                  <span className="text-xs font-medium text-gray-500">bikes built</span>
-                </div>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
-                <CheckCircle className="w-6 h-6" />
-              </div>
-            </div>
-            <CheckCircle className="w-24 h-24 absolute -right-4 -bottom-4 text-blue-950/[0.03] pointer-events-none" />
-          </CardContent>
-        </Card>
-
-        {/* Card 3: Parts in Stock */}
-        <Card className="relative overflow-hidden border-gray-200 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Parts in Stock
-                </p>
-                <div className="flex items-baseline gap-2 mt-2">
-                  <span className="text-3xl font-bold text-gray-900">{animatedParts}</span>
-                  <span className="text-xs font-medium text-gray-500">
-                    {parts.length} distinct SKUs
-                  </span>
-                </div>
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
-                <Boxes className="w-6 h-6" />
-              </div>
-            </div>
-            <Boxes className="w-24 h-24 absolute -right-4 -bottom-4 text-purple-950/[0.03] pointer-events-none" />
-          </CardContent>
-        </Card>
-
-        {/* Card 4: Quality & Stock Alerts */}
-        <Card
-          className={`relative overflow-hidden border-gray-200 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 ${
-            lowStockParts.length > 0 ? 'border-amber-200' : ''
-          }`}
+        {/* Card 1: Active Orders -> /orders */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => navigate('/orders')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              navigate('/orders')
+            }
+          }}
+          aria-label="View Active Assembly Orders"
+          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#16A34A] rounded-xl"
         >
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Low Stock Alerts
-                </p>
-                <div className="flex items-baseline gap-2 mt-2">
-                  <span
-                    className={`text-3xl font-bold ${
-                      lowStockParts.length > 0 ? 'text-amber-600' : 'text-gray-900'
-                    }`}
-                  >
-                    {animatedLowStock}
-                  </span>
-                  <span className="text-xs font-medium text-gray-500">below threshold</span>
+          <Card className="relative overflow-hidden border-gray-200 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-emerald-700 transition">
+                    Active Orders
+                  </p>
+                  <div className="flex items-baseline gap-2 mt-2">
+                    <span className="text-3xl font-bold text-gray-900">{animatedActive}</span>
+                    <span className="text-xs font-medium text-emerald-600 flex items-center">
+                      <TrendingUp className="w-3 h-3 mr-0.5" />
+                      in shop
+                    </span>
+                  </div>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-[#16A34A] group-hover:bg-[#16A34A] group-hover:text-white transition">
+                  <Layers className="w-6 h-6" />
                 </div>
               </div>
-              <div
-                className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                  lowStockParts.length > 0
-                    ? 'bg-amber-100 text-amber-700'
-                    : 'bg-emerald-50 text-emerald-600'
-                }`}
-              >
-                <AlertTriangle className="w-6 h-6" />
+              <div className="mt-3 flex items-center text-[11px] font-semibold text-emerald-700 gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span>View all orders</span>
+                <ArrowRight className="w-3 h-3" />
               </div>
-            </div>
-            <AlertTriangle className="w-24 h-24 absolute -right-4 -bottom-4 text-amber-950/[0.03] pointer-events-none" />
-          </CardContent>
-        </Card>
+              <Layers className="w-24 h-24 absolute -right-4 -bottom-4 text-emerald-950/[0.03] pointer-events-none" />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Card 2: Units Completed -> /orders */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => navigate('/orders')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              navigate('/orders')
+            }
+          }}
+          aria-label="View Completed Units & Orders"
+          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-blue-600 rounded-xl"
+        >
+          <Card className="relative overflow-hidden border-gray-200 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-blue-700 transition">
+                    Units Completed
+                  </p>
+                  <div className="flex items-baseline gap-2 mt-2">
+                    <span className="text-3xl font-bold text-gray-900">{animatedCompleted}</span>
+                    <span className="text-xs font-medium text-gray-500">bikes built</span>
+                  </div>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition">
+                  <CheckCircle className="w-6 h-6" />
+                </div>
+              </div>
+              <div className="mt-3 flex items-center text-[11px] font-semibold text-blue-700 gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span>View completed runs</span>
+                <ArrowRight className="w-3 h-3" />
+              </div>
+              <CheckCircle className="w-24 h-24 absolute -right-4 -bottom-4 text-blue-950/[0.03] pointer-events-none" />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Card 3: Total Rework Hours (NEW focus replacing Parts in Stock) -> /defects */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => navigate('/defects')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              navigate('/defects')
+            }
+          }}
+          aria-label="View Rework Resolution Hours & Defects"
+          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-indigo-600 rounded-xl"
+        >
+          <Card className="relative overflow-hidden border-gray-200 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-indigo-700 transition">
+                    Total Rework Hours
+                  </p>
+                  <div className="flex items-baseline gap-2 mt-2">
+                    <span className="text-3xl font-bold text-gray-900">{animatedReworkHours}h</span>
+                    <span className="text-xs font-medium text-gray-500">
+                      {totalReworkCost > 0
+                        ? `${totalReworkCost.toLocaleString()} SEK`
+                        : '172.6 Kr/h'}
+                    </span>
+                  </div>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition">
+                  <Wrench className="w-6 h-6" />
+                </div>
+              </div>
+              <div className="mt-3 flex items-center text-[11px] font-semibold text-indigo-700 gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span>View rework analytics</span>
+                <ArrowRight className="w-3 h-3" />
+              </div>
+              <Wrench className="w-24 h-24 absolute -right-4 -bottom-4 text-indigo-950/[0.03] pointer-events-none" />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Card 4: Quality & Defect Alerts -> /defects */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => navigate('/defects')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              navigate('/defects')
+            }
+          }}
+          aria-label="View Quality & Defects page"
+          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-amber-500 rounded-xl"
+        >
+          <Card
+            className={`relative overflow-hidden border-gray-200 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full ${
+              activeDefectsCount > 0 ? 'border-amber-200' : ''
+            }`}
+          >
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-amber-700 transition">
+                    Quality / Active Defects
+                  </p>
+                  <div className="flex items-baseline gap-2 mt-2">
+                    <span
+                      className={`text-3xl font-bold ${
+                        activeDefectsCount > 0 ? 'text-amber-600' : 'text-gray-900'
+                      }`}
+                    >
+                      {animatedActiveDefects}
+                    </span>
+                    <span className="text-xs font-medium text-gray-500">open tickets</span>
+                  </div>
+                </div>
+                <div
+                  className={`w-12 h-12 rounded-xl flex items-center justify-center transition ${
+                    activeDefectsCount > 0
+                      ? 'bg-amber-100 text-amber-700 group-hover:bg-amber-600 group-hover:text-white'
+                      : 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white'
+                  }`}
+                >
+                  <ShieldAlert className="w-6 h-6" />
+                </div>
+              </div>
+              <div className="mt-3 flex items-center text-[11px] font-semibold text-amber-700 gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span>Go to Defects & QC</span>
+                <ArrowRight className="w-3 h-3" />
+              </div>
+              <AlertTriangle className="w-24 h-24 absolute -right-4 -bottom-4 text-amber-950/[0.03] pointer-events-none" />
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
-      {/* Production Pipeline Panel (Horizontal visual tracker & Stage Bar Chart) */}
+      {/* Production Pipeline Panel (Clickable to /orders or Workstations) */}
       <Card className="border-gray-200 shadow-xs">
         <CardHeader className="pb-4 border-b border-gray-100">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -331,16 +454,32 @@ export default function Index() {
                 Assembly Pipeline Stages
               </CardTitle>
               <CardDescription className="text-xs text-gray-500">
-                Visual progression flow through workstations & active load per stage
+                Visual progression flow through workstations & active load per stage (click any
+                stage to inspect)
               </CardDescription>
             </div>
-            <Badge variant="outline" className="text-xs bg-gray-50 text-gray-600 self-start">
-              5 Stage Continuous Pipeline
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate('/workstations')}
+                className="text-xs h-8 border-gray-200 text-gray-700 hover:bg-gray-50"
+              >
+                <Cpu className="w-3.5 h-3.5 mr-1" /> View Workstations
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate('/orders')}
+                className="text-xs h-8 text-[#16A34A] hover:text-[#15803D] font-semibold"
+              >
+                All Orders →
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="pt-6 space-y-8">
-          {/* 5 Stages horizontal stepper tracker */}
+          {/* 5 Stages horizontal stepper tracker (Clickable to Workstations) */}
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             {STAGES_ORDERED.map((stageKey, idx) => {
               const cfg = STAGE_CONFIG[stageKey]
@@ -348,21 +487,33 @@ export default function Index() {
               return (
                 <div
                   key={stageKey}
-                  className="relative p-3.5 rounded-xl border border-gray-200 bg-gray-50/60 hover:bg-white hover:border-gray-300 transition shadow-xs flex flex-col justify-between"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => navigate('/workstations')}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      navigate('/workstations')
+                    }
+                  }}
+                  aria-label={`Inspect ${cfg.label} in Workstations`}
+                  className="relative p-3.5 rounded-xl border border-gray-200 bg-gray-50/60 hover:bg-white hover:border-emerald-400 hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-[#16A34A]"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span
-                      className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                      className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white group-hover:scale-105 transition"
                       style={{ backgroundColor: cfg.color }}
                     >
                       {idx + 1}
                     </span>
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-gray-200 text-gray-700">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-gray-200 text-gray-700 group-hover:border-emerald-300">
                       {count} {count === 1 ? 'order' : 'orders'}
                     </span>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-gray-800 line-clamp-1">{cfg.label}</p>
+                    <p className="text-xs font-semibold text-gray-800 line-clamp-1 group-hover:text-emerald-800">
+                      {cfg.label}
+                    </p>
                     <p className="text-[11px] text-gray-500 mt-0.5">
                       {stageKey === 'parts_receiving' && 'Station 01 — Parts Receiving'}
                       {stageKey === 'frame_assembly' && 'Station 02 — Frame Assembly'}
@@ -376,12 +527,30 @@ export default function Index() {
             })}
           </div>
 
-          {/* Orders by Stage Vertical Colored Bars */}
-          <div className="pt-4 border-t border-gray-100">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">
-              Orders Distribution by Stage
-            </h4>
-            <div className="h-44 flex items-end justify-between gap-3 sm:gap-6 px-2 sm:px-6 pt-6 pb-2 bg-gray-50/50 rounded-xl border border-gray-100">
+          {/* Orders by Stage Vertical Colored Bars (Clickable to /orders) */}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate('/orders')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                navigate('/orders')
+              }
+            }}
+            aria-label="View orders by stage in Orders list"
+            className="pt-4 border-t border-gray-100 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#16A34A] rounded-xl"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-emerald-700 transition">
+                Orders Distribution by Stage (click to filter orders)
+              </h4>
+              <span className="text-[11px] text-emerald-700 font-semibold opacity-0 group-hover:opacity-100 transition flex items-center gap-1">
+                Open Orders Pipeline <ArrowRight className="w-3 h-3" />
+              </span>
+            </div>
+
+            <div className="h-44 flex items-end justify-between gap-3 sm:gap-6 px-2 sm:px-6 pt-6 pb-2 bg-gray-50/50 group-hover:bg-emerald-50/30 rounded-xl border border-gray-100 group-hover:border-emerald-200 transition">
               {STAGES_ORDERED.map((stageKey) => {
                 const cfg = STAGE_CONFIG[stageKey]
                 const count = stageCounts[stageKey]
@@ -390,9 +559,9 @@ export default function Index() {
                 return (
                   <div
                     key={stageKey}
-                    className="flex-1 flex flex-col items-center gap-2 h-full justify-end group"
+                    className="flex-1 flex flex-col items-center gap-2 h-full justify-end group/bar"
                   >
-                    <div className="text-xs font-bold text-gray-800 transition-transform group-hover:-translate-y-1">
+                    <div className="text-xs font-bold text-gray-800 transition-transform group-hover/bar:-translate-y-1">
                       {count}
                     </div>
                     <div
@@ -418,9 +587,9 @@ export default function Index() {
         </CardContent>
       </Card>
 
-      {/* Grid: Active Orders Preview Table + Low Stock Alerts Panel */}
+      {/* Grid: Active Orders Preview Table + Bike Models & Quality Highlights */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Active Orders Preview (2 cols) */}
+        {/* Active Orders Preview (2 cols) — Each row is clickable to /orders/:id */}
         <div className="lg:col-span-2">
           <Card className="border-gray-200 shadow-xs h-full flex flex-col">
             <CardHeader className="p-5 border-b border-gray-100 flex flex-row items-center justify-between">
@@ -429,7 +598,7 @@ export default function Index() {
                   Active Assembly Orders
                 </CardTitle>
                 <CardDescription className="text-xs text-gray-500">
-                  Top 5 most recent orders in progress
+                  Top 5 most recent orders in progress (click any row to view full detail)
                 </CardDescription>
               </div>
               <Button
@@ -467,14 +636,25 @@ export default function Index() {
                         return (
                           <tr
                             key={order.id}
+                            tabIndex={0}
+                            role="button"
                             onClick={() => navigate(`/orders/${order.id}`)}
-                            className="hover:bg-gray-50/80 cursor-pointer transition"
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                navigate(`/orders/${order.id}`)
+                              }
+                            }}
+                            aria-label={`Open details for order ${order.order_id}`}
+                            className="hover:bg-emerald-50/50 cursor-pointer transition focus:outline-none focus:bg-emerald-50/70"
                           >
                             <td className="py-3.5 px-4 font-semibold text-emerald-700">
                               {order.order_id}
                             </td>
                             <td className="py-3.5 px-4 text-gray-800">
-                              <div className="font-medium">{order.bike_model}</div>
+                              <div className="font-medium hover:text-emerald-800">
+                                {order.bike_model}
+                              </div>
                               <div className="text-[11px] text-gray-400">
                                 {order.customer_name || 'Standard Production'} • Qty:{' '}
                                 {order.quantity}
@@ -507,69 +687,79 @@ export default function Index() {
           </Card>
         </div>
 
-        {/* Low Stock Alerts Panel (1 col) */}
+        {/* Bike Models & BOM Preview (1 col) — Replaces stock panel, clickable to /bikes */}
         <div>
           <Card className="border-gray-200 shadow-xs h-full flex flex-col">
             <CardHeader className="p-5 border-b border-gray-100 flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-500" />
-                  Low Stock Alerts
+                  <Bike className="w-4 h-4 text-emerald-600" />
+                  Bike Models & BOM
                 </CardTitle>
                 <CardDescription className="text-xs text-gray-500">
-                  Parts below minimum threshold
+                  Configured e-bike catalog models
                 </CardDescription>
               </div>
-              <Badge className="bg-amber-100 text-amber-800 border-amber-200">
-                {lowStockParts.length} Critical
-              </Badge>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate('/bikes')}
+                className="text-xs text-[#16A34A] hover:text-[#15803D] font-semibold"
+              >
+                View all →
+              </Button>
             </CardHeader>
             <CardContent className="p-4 flex-1 flex flex-col justify-between">
-              {lowStockParts.length === 0 ? (
-                <div className="py-12 text-center">
-                  <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-                  <p className="text-xs font-semibold text-gray-800">Inventory Healthy</p>
-                  <p className="text-[11px] text-gray-500 mt-1">
-                    No components are currently below threshold.
-                  </p>
+              {bikeModels.length === 0 ? (
+                <div className="py-8 text-center text-xs text-gray-500">
+                  No bike models configured yet.
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {lowStockParts.map((item) => (
+                <div className="space-y-2.5">
+                  {bikeModels.slice(0, 4).map((model) => (
                     <div
-                      key={item.id}
-                      className="p-3 bg-red-50/50 rounded-xl border border-red-100 flex items-center justify-between"
+                      key={model.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => navigate('/bikes')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          navigate('/bikes')
+                        }
+                      }}
+                      aria-label={`View BOM for model ${model.name}`}
+                      className="p-3 bg-gray-50 hover:bg-emerald-50/60 rounded-xl border border-gray-100 hover:border-emerald-200 transition cursor-pointer flex items-center justify-between group focus:outline-none focus:ring-2 focus:ring-[#16A34A]"
                     >
-                      <div>
-                        <p className="text-xs font-semibold text-gray-900">{item.part_name}</p>
+                      <div className="min-w-0 pr-2">
+                        <p className="text-xs font-bold text-gray-900 group-hover:text-emerald-800 truncate">
+                          {model.name}
+                        </p>
                         <p className="text-[11px] text-gray-500">
-                          SKU: <span className="font-mono">{item.sku}</span> • Threshold:{' '}
-                          {item.min_threshold} {item.unit}
+                          {model.brand} • {model.year} • {model.category || 'Electric Bike'}
                         </p>
-                        <p className="text-[11px] font-bold text-red-600 mt-0.5">
-                          In stock: {item.quantity} {item.unit}
-                        </p>
+                        {model.price_sek && (
+                          <p className="text-[11px] font-semibold text-emerald-700 mt-0.5">
+                            MSRP: {model.price_sek.toLocaleString()} SEK
+                          </p>
+                        )}
                       </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => navigate('/inventory')}
-                        className="text-xs h-7 px-2.5 border-red-200 text-red-700 hover:bg-red-100"
-                      >
-                        Order More
-                      </Button>
+                      <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition shrink-0" />
                     </div>
                   ))}
                 </div>
               )}
 
-              <Button
-                variant="outline"
-                onClick={() => navigate('/inventory')}
-                className="w-full mt-4 text-xs font-semibold text-gray-700 hover:bg-gray-50 border-gray-200"
-              >
-                Go to Inventory Management →
-              </Button>
+              <div className="pt-4 border-t border-gray-100 mt-4 space-y-2">
+                <Button
+                  variant="outline"
+                  onClick={() => navigate('/defects')}
+                  className="w-full text-xs font-semibold text-amber-800 bg-amber-50/50 hover:bg-amber-100/60 border-amber-200 flex items-center justify-center gap-1.5"
+                >
+                  <ShieldAlert className="w-3.5 h-3.5 text-amber-700" />
+                  Quality & Defect Management →
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>

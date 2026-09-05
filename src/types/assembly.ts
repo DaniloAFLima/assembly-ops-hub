@@ -145,9 +145,31 @@ export interface DefectRecord extends RecordModel {
   reported_by?: string
   assigned_to?: string
   resolved_at?: string
+  resolution_started_at?: string
+  resolution_ended_at?: string
+  rework_hours?: number
+  rework_cost_sek?: number
   is_simulation?: boolean
   expand?: {
     order?: AssemblyOrder
+  }
+}
+
+export type ScrapReason = 'damaged' | 'obsolete' | 'received_damaged' | 'production_scrap' | 'other'
+
+export interface ScrapRecord extends RecordModel {
+  component: DefectComponent
+  quantity: number
+  reason: ScrapReason
+  material_cost_sek: number
+  notes?: string
+  assembly_order?: string
+  defect?: string
+  recorded_by?: string
+  is_simulation?: boolean
+  expand?: {
+    assembly_order?: AssemblyOrder
+    defect?: DefectRecord
   }
 }
 

@@ -1,5 +1,10 @@
 import pb from '@/lib/pocketbase/client'
-import { assemblyOrdersService, defectsService, simulationRunsService } from './assembly'
+import {
+  assemblyOrdersService,
+  defectsService,
+  simulationRunsService,
+  scrapRecordsService,
+} from './assembly'
 import type {
   AssemblyOrder,
   DefectRecord,
@@ -208,7 +213,28 @@ export const productionSimulationService = {
   async clearSimulationData(onProgress?: (msg: string) => void): Promise<{
     deletedOrders: number
     deletedDefects: number
+    deletedScraps?: number
   }> {
+    onProgress?.('Fetching simulated scrap records...')
+    let deletedScraps = 0
+    try {
+      const scraps = await pb.collection('scrap_records').getFullList({
+        filter: 'is_simulation = true',
+        fields: 'id',
+      })
+      onProgress?.(`Deleting ${scraps.length} simulated scrap records...`)
+      for (const s of scraps) {
+        try {
+          await pb.collection('scrap_records').delete(s.id)
+          deletedScraps++
+        } catch (err) {
+          console.warn('Could not delete scrap record', s.id, err)
+        }
+      }
+    } catch (err) {
+      console.warn('Could not fetch simulated scrap records:', err)
+    }
+
     onProgress?.('Fetching simulated defects...')
     const defects = await pb.collection('defects').getFullList({
       filter: 'is_simulation = true',
@@ -246,7 +272,7 @@ export const productionSimulationService = {
     onProgress?.('Clearing simulation run logs...')
     await simulationRunsService.clearAllSimulationRuns()
 
-    return { deletedOrders, deletedDefects }
+    return { deletedOrders, deletedDefects, deletedScraps }
   },
 
   /**
