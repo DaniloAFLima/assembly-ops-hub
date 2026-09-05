@@ -230,6 +230,53 @@ export const defectsService = {
   },
 }
 
+export const defectPhotosService = {
+  async getByDefectId(defectId: string): Promise<import('@/types/assembly').DefectPhoto[]> {
+    return pb.collection('defect_photos').getFullList<import('@/types/assembly').DefectPhoto>({
+      filter: `defect = "${defectId}"`,
+      sort: '-created',
+    })
+  },
+
+  async getAll(): Promise<import('@/types/assembly').DefectPhoto[]> {
+    return pb.collection('defect_photos').getFullList<import('@/types/assembly').DefectPhoto>({
+      sort: '-created',
+    })
+  },
+
+  async uploadPhoto(
+    defectId: string,
+    file: File,
+    options?: { caption?: string; recorded_by?: string; is_simulation?: boolean },
+  ): Promise<import('@/types/assembly').DefectPhoto> {
+    const formData = new FormData()
+    formData.append('defect', defectId)
+    formData.append('photo', file)
+    if (options?.caption) {
+      formData.append('caption', options.caption)
+    }
+    if (options?.recorded_by) {
+      formData.append('recorded_by', options.recorded_by)
+    }
+    if (typeof options?.is_simulation === 'boolean') {
+      formData.append('is_simulation', String(options.is_simulation))
+    }
+    return pb.collection('defect_photos').create<import('@/types/assembly').DefectPhoto>(formData)
+  },
+
+  async delete(id: string): Promise<boolean> {
+    return pb.collection('defect_photos').delete(id)
+  },
+
+  getPhotoUrl(
+    record: { id: string; collectionId?: string; collectionName?: string; photo?: string },
+    thumb?: string,
+  ): string {
+    if (!record.photo) return ''
+    return pb.files.getURL(record, record.photo, thumb ? { thumb } : undefined)
+  },
+}
+
 export const scrapRecordsService = {
   async getAll(): Promise<import('@/types/assembly').ScrapRecord[]> {
     return pb.collection('scrap_records').getFullList<import('@/types/assembly').ScrapRecord>({
@@ -245,20 +292,28 @@ export const scrapRecordsService = {
   },
 
   async create(
-    data: Partial<import('@/types/assembly').ScrapRecord>,
+    data: Partial<import('@/types/assembly').ScrapRecord> | FormData,
   ): Promise<import('@/types/assembly').ScrapRecord> {
     return pb.collection('scrap_records').create<import('@/types/assembly').ScrapRecord>(data)
   },
 
   async update(
     id: string,
-    data: Partial<import('@/types/assembly').ScrapRecord>,
+    data: Partial<import('@/types/assembly').ScrapRecord> | FormData,
   ): Promise<import('@/types/assembly').ScrapRecord> {
     return pb.collection('scrap_records').update<import('@/types/assembly').ScrapRecord>(id, data)
   },
 
   async delete(id: string): Promise<boolean> {
     return pb.collection('scrap_records').delete(id)
+  },
+
+  getPhotoUrl(
+    record: { id: string; collectionId?: string; collectionName?: string; photo?: string },
+    thumb?: string,
+  ): string {
+    if (!record.photo) return ''
+    return pb.files.getURL(record, record.photo, thumb ? { thumb } : undefined)
   },
 }
 

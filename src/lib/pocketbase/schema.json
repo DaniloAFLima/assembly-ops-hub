@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-05T09:52:40.441Z",
+  "generatedAt": "2026-09-05T10:04:42.014Z",
   "collections": [
     {
       "name": "users",
@@ -839,6 +839,12 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "photo",
+          "type": "file",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [
@@ -846,6 +852,68 @@
         "CREATE INDEX idx_scrap_reason ON scrap_records (reason)",
         "CREATE INDEX idx_scrap_is_simulation ON scrap_records (is_simulation)",
         "CREATE INDEX idx_scrap_created ON scrap_records (created)"
+      ]
+    },
+    {
+      "name": "defect_photos",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != ''",
+        "view": "@request.auth.id != ''",
+        "create": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead' || @request.auth.role = 'worker')",
+        "update": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')",
+        "delete": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')"
+      },
+      "fields": [
+        {
+          "name": "defect",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "defects"
+        },
+        {
+          "name": "photo",
+          "type": "file",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "caption",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "recorded_by",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "is_simulation",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_defect_photos_defect ON defect_photos (defect)",
+        "CREATE INDEX idx_defect_photos_created ON defect_photos (created)"
       ]
     }
   ]

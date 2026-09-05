@@ -155,6 +155,17 @@ export interface DefectRecord extends RecordModel {
   }
 }
 
+export interface DefectPhoto extends RecordModel {
+  defect: string
+  photo: string
+  caption?: string
+  recorded_by?: string
+  is_simulation?: boolean
+  expand?: {
+    defect?: DefectRecord
+  }
+}
+
 export type ScrapReason = 'damaged' | 'obsolete' | 'received_damaged' | 'production_scrap' | 'other'
 
 export interface ScrapRecord extends RecordModel {
@@ -167,6 +178,7 @@ export interface ScrapRecord extends RecordModel {
   defect?: string
   recorded_by?: string
   is_simulation?: boolean
+  photo?: string
   expand?: {
     assembly_order?: AssemblyOrder
     defect?: DefectRecord
