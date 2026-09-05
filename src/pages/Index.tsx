@@ -3,17 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import {
   TrendingUp,
   CheckCircle,
-  Package,
   AlertTriangle,
   ArrowRight,
   Plus,
   RefreshCw,
-  Clock,
   Layers,
   Wrench,
   ShieldAlert,
   Cpu,
-  Bike,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useRealtime } from '@/hooks/use-realtime'
@@ -22,14 +19,12 @@ import {
   defectsService,
   workstationsService,
   scrapRecordsService,
-  bikeModelsService,
 } from '@/services/assembly'
 import type {
   AssemblyOrder,
   DefectRecord,
   Workstation,
   AssemblyStage,
-  BikeModel,
   ScrapRecord,
 } from '@/types/assembly'
 import { STAGE_CONFIG, STAGES_ORDERED } from '@/types/assembly'
@@ -76,27 +71,21 @@ export default function Index() {
   const [defects, setDefects] = useState<DefectRecord[]>([])
   const [workstations, setWorkstations] = useState<Workstation[]>([])
   const [scrapRecords, setScrapRecords] = useState<ScrapRecord[]>([])
-  const [bikeModels, setBikeModels] = useState<BikeModel[]>([])
-  const [loading, setLoading] = useState(true)
 
   const fetchData = async () => {
     try {
-      const [allOrders, allDefects, allStations, allScraps, allModels] = await Promise.all([
+      const [allOrders, allDefects, allStations, allScraps] = await Promise.all([
         assemblyOrdersService.getAll(),
         defectsService.getAll(),
         workstationsService.getAll(),
         scrapRecordsService.getAll(),
-        bikeModelsService.getAll(),
       ])
       setOrders(allOrders)
       setDefects(allDefects)
       setWorkstations(allStations)
       setScrapRecords(allScraps)
-      setBikeModels(allModels)
     } catch (err) {
       console.error('Error fetching dashboard data:', err)
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -587,183 +576,100 @@ export default function Index() {
         </CardContent>
       </Card>
 
-      {/* Grid: Active Orders Preview Table + Bike Models & Quality Highlights */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Active Orders Preview (2 cols) — Each row is clickable to /orders/:id */}
-        <div className="lg:col-span-2">
-          <Card className="border-gray-200 shadow-xs h-full flex flex-col">
-            <CardHeader className="p-5 border-b border-gray-100 flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="text-base font-bold text-gray-900">
-                  Active Assembly Orders
-                </CardTitle>
-                <CardDescription className="text-xs text-gray-500">
-                  Top 5 most recent orders in progress (click any row to view full detail)
-                </CardDescription>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/orders')}
-                className="text-xs text-[#16A34A] hover:text-[#15803D] font-semibold flex items-center gap-1"
-              >
-                <span>View all ({orders.length})</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Button>
-            </CardHeader>
-            <CardContent className="p-0 flex-1">
-              {recentActiveOrders.length === 0 ? (
-                <div className="p-8 text-center text-xs text-gray-500">
-                  No orders currently in progress. Create an order to begin.
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-gray-50/80 text-[11px] uppercase tracking-wider text-gray-500 border-b border-gray-100">
-                      <tr>
-                        <th className="py-3 px-4 font-semibold">Order ID</th>
-                        <th className="py-3 px-4 font-semibold">Bike Model</th>
-                        <th className="py-3 px-4 font-semibold">Stage</th>
-                        <th className="py-3 px-4 font-semibold">Progress</th>
-                        <th className="py-3 px-4 font-semibold">Priority</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {recentActiveOrders.map((order) => {
-                        const stageInfo = STAGE_CONFIG[order.stage]
-                        const progressPct = getStageProgressPct(order.stage, order.status)
+      {/* Active Assembly Orders Table — Each row is clickable to /orders/:id */}
+      <Card className="border-gray-200 shadow-xs">
+        <CardHeader className="p-5 border-b border-gray-100 flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="text-base font-bold text-gray-900">
+              Active Assembly Orders
+            </CardTitle>
+            <CardDescription className="text-xs text-gray-500">
+              Top 5 most recent orders in progress (click any row to view full detail)
+            </CardDescription>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/orders')}
+            className="text-xs text-[#16A34A] hover:text-[#15803D] font-semibold flex items-center gap-1"
+          >
+            <span>View all ({orders.length})</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Button>
+        </CardHeader>
+        <CardContent className="p-0">
+          {recentActiveOrders.length === 0 ? (
+            <div className="p-8 text-center text-xs text-gray-500">
+              No orders currently in progress. Create an order to begin.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-gray-50/80 text-[11px] uppercase tracking-wider text-gray-500 border-b border-gray-100">
+                  <tr>
+                    <th className="py-3 px-4 font-semibold">Order ID</th>
+                    <th className="py-3 px-4 font-semibold">Bike Model</th>
+                    <th className="py-3 px-4 font-semibold">Stage</th>
+                    <th className="py-3 px-4 font-semibold">Progress</th>
+                    <th className="py-3 px-4 font-semibold">Priority</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {recentActiveOrders.map((order) => {
+                    const stageInfo = STAGE_CONFIG[order.stage]
+                    const progressPct = getStageProgressPct(order.stage, order.status)
 
-                        return (
-                          <tr
-                            key={order.id}
-                            tabIndex={0}
-                            role="button"
-                            onClick={() => navigate(`/orders/${order.id}`)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault()
-                                navigate(`/orders/${order.id}`)
-                              }
-                            }}
-                            aria-label={`Open details for order ${order.order_id}`}
-                            className="hover:bg-emerald-50/50 cursor-pointer transition focus:outline-none focus:bg-emerald-50/70"
+                    return (
+                      <tr
+                        key={order.id}
+                        tabIndex={0}
+                        role="button"
+                        onClick={() => navigate(`/orders/${order.id}`)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            navigate(`/orders/${order.id}`)
+                          }
+                        }}
+                        aria-label={`Open details for order ${order.order_id}`}
+                        className="hover:bg-emerald-50/50 cursor-pointer transition focus:outline-none focus:bg-emerald-50/70"
+                      >
+                        <td className="py-3.5 px-4 font-semibold text-emerald-700">
+                          {order.order_id}
+                        </td>
+                        <td className="py-3.5 px-4 text-gray-800">
+                          <div className="font-medium hover:text-emerald-800">
+                            {order.bike_model}
+                          </div>
+                          <div className="text-[11px] text-gray-400">
+                            {order.customer_name || 'Standard Production'} • Qty: {order.quantity}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${stageInfo?.bgLight || 'bg-gray-100 text-gray-700'}`}
                           >
-                            <td className="py-3.5 px-4 font-semibold text-emerald-700">
-                              {order.order_id}
-                            </td>
-                            <td className="py-3.5 px-4 text-gray-800">
-                              <div className="font-medium hover:text-emerald-800">
-                                {order.bike_model}
-                              </div>
-                              <div className="text-[11px] text-gray-400">
-                                {order.customer_name || 'Standard Production'} • Qty:{' '}
-                                {order.quantity}
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <span
-                                className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${stageInfo?.bgLight || 'bg-gray-100 text-gray-700'}`}
-                              >
-                                {stageInfo?.label || order.stage}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4 w-32">
-                              <div className="space-y-1">
-                                <div className="text-[11px] text-gray-500 font-medium">
-                                  {progressPct}%
-                                </div>
-                                <Progress value={progressPct} className="h-1.5 bg-gray-100" />
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4">{getPriorityBadge(order.priority)}</td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Bike Models & BOM Preview (1 col) — Replaces stock panel, clickable to /bikes */}
-        <div>
-          <Card className="border-gray-200 shadow-xs h-full flex flex-col">
-            <CardHeader className="p-5 border-b border-gray-100 flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
-                  <Bike className="w-4 h-4 text-emerald-600" />
-                  Bike Models & BOM
-                </CardTitle>
-                <CardDescription className="text-xs text-gray-500">
-                  Configured e-bike catalog models
-                </CardDescription>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/bikes')}
-                className="text-xs text-[#16A34A] hover:text-[#15803D] font-semibold"
-              >
-                View all →
-              </Button>
-            </CardHeader>
-            <CardContent className="p-4 flex-1 flex flex-col justify-between">
-              {bikeModels.length === 0 ? (
-                <div className="py-8 text-center text-xs text-gray-500">
-                  No bike models configured yet.
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {bikeModels.slice(0, 4).map((model) => (
-                    <div
-                      key={model.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => navigate('/bikes')}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          navigate('/bikes')
-                        }
-                      }}
-                      aria-label={`View BOM for model ${model.name}`}
-                      className="p-3 bg-gray-50 hover:bg-emerald-50/60 rounded-xl border border-gray-100 hover:border-emerald-200 transition cursor-pointer flex items-center justify-between group focus:outline-none focus:ring-2 focus:ring-[#16A34A]"
-                    >
-                      <div className="min-w-0 pr-2">
-                        <p className="text-xs font-bold text-gray-900 group-hover:text-emerald-800 truncate">
-                          {model.name}
-                        </p>
-                        <p className="text-[11px] text-gray-500">
-                          {model.brand} • {model.year} • {model.category || 'Electric Bike'}
-                        </p>
-                        {model.price_sek && (
-                          <p className="text-[11px] font-semibold text-emerald-700 mt-0.5">
-                            MSRP: {model.price_sek.toLocaleString()} SEK
-                          </p>
-                        )}
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition shrink-0" />
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="pt-4 border-t border-gray-100 mt-4 space-y-2">
-                <Button
-                  variant="outline"
-                  onClick={() => navigate('/defects')}
-                  className="w-full text-xs font-semibold text-amber-800 bg-amber-50/50 hover:bg-amber-100/60 border-amber-200 flex items-center justify-center gap-1.5"
-                >
-                  <ShieldAlert className="w-3.5 h-3.5 text-amber-700" />
-                  Quality & Defect Management →
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+                            {stageInfo?.label || order.stage}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 w-32">
+                          <div className="space-y-1">
+                            <div className="text-[11px] text-gray-500 font-medium">
+                              {progressPct}%
+                            </div>
+                            <Progress value={progressPct} className="h-1.5 bg-gray-100" />
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4">{getPriorityBadge(order.priority)}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }
