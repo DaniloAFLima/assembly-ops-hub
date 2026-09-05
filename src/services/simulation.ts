@@ -491,6 +491,12 @@ export const productionSimulationService = {
           dayReworkCost += reworkCost
           dayScrapCost += scrapCost
 
+          const isResolved = defectStatus === 'resolved'
+          const resolutionEndedAt = isResolved ? dayDate.toISOString() : undefined
+          const resolutionStartedAt = isResolved
+            ? new Date(dayDate.getTime() - reworkHrs * 60 * 60 * 1000).toISOString()
+            : undefined
+
           defectsToCreate.push({
             orderIdPlaceholder: stdOrderId,
             defectData: {
@@ -502,6 +508,10 @@ export const productionSimulationService = {
               status: defectStatus,
               description: `Defect identified during simulation day ${day + 1} (${comp} inspection). Required ${reworkHrs}h rework.`,
               observations: `Calculated labor rework cost: ${reworkCost.toFixed(0)} SEK (${reworkHrs}h @ ${params.hourly_rate_sek.toFixed(2)} SEK/h).`,
+              rework_hours: reworkHrs,
+              rework_cost_sek: reworkCost,
+              resolution_started_at: resolutionStartedAt,
+              resolution_ended_at: resolutionEndedAt,
               scrap_cost_sek: Math.round(scrapCost),
               resolution_notes:
                 defectStatus === 'scrapped'
@@ -509,7 +519,7 @@ export const productionSimulationService = {
                   : `Rework performed successfully in ${reworkHrs}h.`,
               reported_by: randomChoice(QC_INSPECTORS),
               assigned_to: randomChoice(ASSIGNED_WORKERS),
-              resolved_at: defectStatus === 'resolved' ? dayDate.toISOString() : undefined,
+              resolved_at: isResolved ? dayDate.toISOString() : undefined,
               is_simulation: true,
             },
           })
@@ -584,6 +594,12 @@ export const productionSimulationService = {
             dayReworkCost += reworkCost
             dayScrapCost += scrapCost
 
+            const isLdrResolved = defectStatus === 'resolved'
+            const ldrResolutionEndedAt = isLdrResolved ? dayDate.toISOString() : undefined
+            const ldrResolutionStartedAt = isLdrResolved
+              ? new Date(dayDate.getTime() - reworkHrs * 60 * 60 * 1000).toISOString()
+              : undefined
+
             defectsToCreate.push({
               orderIdPlaceholder: ldrOrderId,
               defectData: {
@@ -595,12 +611,16 @@ export const productionSimulationService = {
                 status: defectStatus,
                 description: `Cargo line QC finding on ${ldrModel}. ${reworkHrs}h rework logged.`,
                 observations: `Labor cost: ${reworkCost.toFixed(0)} SEK (${reworkHrs}h @ ${params.hourly_rate_sek.toFixed(2)} SEK/h).`,
+                rework_hours: reworkHrs,
+                rework_cost_sek: reworkCost,
+                resolution_started_at: ldrResolutionStartedAt,
+                resolution_ended_at: ldrResolutionEndedAt,
                 scrap_cost_sek: Math.round(scrapCost),
                 resolution_notes:
                   defectStatus === 'scrapped' ? 'Loader part scrapped.' : 'Rework complete.',
                 reported_by: randomChoice(QC_INSPECTORS),
                 assigned_to: randomChoice(ASSIGNED_WORKERS),
-                resolved_at: defectStatus === 'resolved' ? dayDate.toISOString() : undefined,
+                resolved_at: isLdrResolved ? dayDate.toISOString() : undefined,
                 is_simulation: true,
               },
             })
