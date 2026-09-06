@@ -214,12 +214,35 @@ export const productionSimulationService = {
     deletedOrders: number
     deletedDefects: number
     deletedScraps?: number
+    deletedPhotos?: number
   }> {
+    onProgress?.('Fetching simulated defect photos...')
+    let deletedPhotos = 0
+    try {
+      // Find photos explicitly marked as simulation or linked to simulated defects
+      const photos = await pb.collection('defect_photos').getFullList({
+        filter: 'is_simulation = true || defect.is_simulation = true',
+        fields: 'id',
+      })
+      onProgress?.(`Deleting ${photos.length} simulated defect photos...`)
+      for (const p of photos) {
+        try {
+          await pb.collection('defect_photos').delete(p.id)
+          deletedPhotos++
+        } catch (err) {
+          console.warn('Could not delete defect photo', p.id, err)
+        }
+      }
+    } catch (err) {
+      console.warn('Could not fetch simulated defect photos:', err)
+    }
+
     onProgress?.('Fetching simulated scrap records...')
     let deletedScraps = 0
     try {
       const scraps = await pb.collection('scrap_records').getFullList({
-        filter: 'is_simulation = true',
+        filter:
+          'is_simulation = true || defect.is_simulation = true || assembly_order.is_simulation = true',
         fields: 'id',
       })
       onProgress?.(`Deleting ${scraps.length} simulated scrap records...`)
@@ -272,7 +295,7 @@ export const productionSimulationService = {
     onProgress?.('Clearing simulation run logs...')
     await simulationRunsService.clearAllSimulationRuns()
 
-    return { deletedOrders, deletedDefects, deletedScraps }
+    return { deletedOrders, deletedDefects, deletedScraps, deletedPhotos }
   },
 
   /**

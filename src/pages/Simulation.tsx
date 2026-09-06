@@ -164,14 +164,23 @@ export default function ProductionSimulationPage() {
     setClearDialogOpen(false)
 
     try {
-      const { deletedOrders, deletedDefects } =
+      const { deletedOrders, deletedDefects, deletedScraps, deletedPhotos } =
         await productionSimulationService.clearSimulationData((msg) => {
           setProgressStatus(msg)
         })
 
+      const details = [
+        `${deletedOrders} simulated orders`,
+        `${deletedDefects} defects`,
+        deletedScraps ? `${deletedScraps} scrap records` : null,
+        deletedPhotos ? `${deletedPhotos} photos` : null,
+      ]
+        .filter(Boolean)
+        .join(', ')
+
       toast({
         title: 'Simulation Data Cleared',
-        description: `Successfully wiped ${deletedOrders} simulated orders and ${deletedDefects} defects.`,
+        description: `Successfully wiped ${details}.`,
       })
 
       await loadSimulationState()
