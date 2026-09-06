@@ -111,8 +111,8 @@ export default function NewOrder() {
         </CardHeader>
         <CardContent className="pt-6">
           {generalError && (
-            <div className="mb-6 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+            <div className="mb-6 p-3 bg-neutral-100 border border-neutral-400 rounded-lg flex items-center gap-2 text-xs text-neutral-900 font-mono">
+              <AlertCircle className="w-4 h-4 shrink-0 text-black" />
               <span>{generalError}</span>
             </div>
           )}
@@ -129,10 +129,12 @@ export default function NewOrder() {
                   required
                   value={orderId}
                   onChange={(e) => setOrderId(e.target.value)}
-                  className={`h-9 text-xs ${fieldErrors.order_id ? 'border-red-500' : ''}`}
+                  className={`h-9 text-xs ${fieldErrors.order_id ? 'border-black ring-1 ring-black' : ''}`}
                 />
                 {fieldErrors.order_id && (
-                  <p className="text-[11px] text-red-600 font-medium">{fieldErrors.order_id}</p>
+                  <p className="text-[11px] text-neutral-900 font-medium font-mono">
+                    {fieldErrors.order_id}
+                  </p>
                 )}
               </div>
 
@@ -175,7 +177,9 @@ export default function NewOrder() {
                   </SelectContent>
                 </Select>
                 {fieldErrors.bike_model && (
-                  <p className="text-[11px] text-red-600 font-medium">{fieldErrors.bike_model}</p>
+                  <p className="text-[11px] text-neutral-900 font-medium font-mono">
+                    {fieldErrors.bike_model}
+                  </p>
                 )}
               </div>
 
@@ -191,10 +195,12 @@ export default function NewOrder() {
                   required
                   value={quantity}
                   onChange={(e) => setQuantity(Number(e.target.value))}
-                  className={`h-9 text-xs ${fieldErrors.quantity ? 'border-red-500' : ''}`}
+                  className={`h-9 text-xs ${fieldErrors.quantity ? 'border-black ring-1 ring-black' : ''}`}
                 />
                 {fieldErrors.quantity && (
-                  <p className="text-[11px] text-red-600 font-medium">{fieldErrors.quantity}</p>
+                  <p className="text-[11px] text-neutral-900 font-medium font-mono">
+                    {fieldErrors.quantity}
+                  </p>
                 )}
               </div>
 

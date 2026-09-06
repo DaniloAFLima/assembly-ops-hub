@@ -258,7 +258,7 @@ export default function Layout() {
               onClick={handleSignOut}
               title="Sign Out"
               aria-label="Sign Out"
-              className="text-gray-400 hover:text-red-400 p-1.5 rounded-md hover:bg-gray-800 transition shrink-0"
+              className="text-neutral-400 hover:text-white p-1.5 rounded-md hover:bg-neutral-800 transition shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -402,7 +402,7 @@ export default function Layout() {
                     setMobileDrawerOpen(false)
                     handleSignOut()
                   }}
-                  className="text-red-400 hover:text-red-300 hover:bg-gray-800 text-xs"
+                  className="text-neutral-300 hover:text-white hover:bg-neutral-800 text-xs"
                 >
                   Sign Out
                 </Button>

@@ -276,7 +276,9 @@ export default function Index() {
                     Active Orders
                   </p>
                   <div className="flex items-baseline gap-2 mt-2">
-                    <span className="text-3xl font-bold font-mono text-neutral-900">{animatedActive}</span>
+                    <span className="text-3xl font-bold font-mono text-neutral-900">
+                      {animatedActive}
+                    </span>
                     <span className="text-xs font-mono font-medium text-neutral-600 flex items-center">
                       <TrendingUp className="w-3 h-3 mr-0.5 text-black" />
                       in shop
@@ -318,8 +320,12 @@ export default function Index() {
                     Units Completed
                   </p>
                   <div className="flex items-baseline gap-2 mt-2">
-                    <span className="text-3xl font-bold font-mono text-neutral-900">{animatedCompleted}</span>
-                    <span className="text-xs font-mono font-medium text-neutral-500">bikes built</span>
+                    <span className="text-3xl font-bold font-mono text-neutral-900">
+                      {animatedCompleted}
+                    </span>
+                    <span className="text-xs font-mono font-medium text-neutral-500">
+                      bikes built
+                    </span>
                   </div>
                 </div>
                 <div className="w-12 h-12 rounded-xl bg-neutral-100 border border-neutral-300 flex items-center justify-center text-black group-hover:bg-black group-hover:text-white transition">
@@ -357,7 +363,9 @@ export default function Index() {
                     Total Rework Hours
                   </p>
                   <div className="flex items-baseline gap-2 mt-2">
-                    <span className="text-3xl font-bold font-mono text-neutral-900">{animatedReworkHours}h</span>
+                    <span className="text-3xl font-bold font-mono text-neutral-900">
+                      {animatedReworkHours}h
+                    </span>
                     <span className="text-xs font-mono font-medium text-neutral-500">
                       {totalReworkCost > 0
                         ? `${totalReworkCost.toLocaleString()} SEK`
@@ -407,12 +415,12 @@ export default function Index() {
                     <span className="text-3xl font-bold font-mono text-neutral-900">
                       {animatedActiveDefects}
                     </span>
-                    <span className="text-xs font-mono font-medium text-neutral-500">open tickets</span>
+                    <span className="text-xs font-mono font-medium text-neutral-500">
+                      open tickets
+                    </span>
                   </div>
                 </div>
-                <div
-                  className="w-12 h-12 rounded-xl border border-neutral-300 flex items-center justify-center transition bg-neutral-100 text-black group-hover:bg-black group-hover:text-white"
-                >
+                <div className="w-12 h-12 rounded-xl border border-neutral-300 flex items-center justify-center transition bg-neutral-100 text-black group-hover:bg-black group-hover:text-white">
                   <ShieldAlert className="w-6 h-6" />
                 </div>
               </div>
@@ -481,9 +489,7 @@ export default function Index() {
                   className="relative p-3.5 rounded-xl border border-neutral-300 bg-neutral-100 hover:bg-white hover:border-black hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-black font-mono"
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span
-                      className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white group-hover:scale-105 transition bg-black"
-                    >
+                    <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white group-hover:scale-105 transition bg-black">
                       {idx + 1}
                     </span>
                     <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-neutral-300 text-neutral-800 group-hover:border-black">
@@ -625,9 +631,7 @@ export default function Index() {
                         aria-label={`Open details for order ${order.order_id}`}
                         className="hover:bg-neutral-100 cursor-pointer transition focus:outline-none focus:bg-neutral-100"
                       >
-                        <td className="py-3.5 px-4 font-bold text-black">
-                          {order.order_id}
-                        </td>
+                        <td className="py-3.5 px-4 font-bold text-black">{order.order_id}</td>
                         <td className="py-3.5 px-4 text-neutral-800">
                           <div className="font-semibold text-black font-sans">
                             {order.bike_model}
@@ -648,32 +652,10 @@ export default function Index() {
                             <div className="text-[11px] text-neutral-600 font-medium">
                               {progressPct}%
                             </div>
-                            <Progress value={progressPct} className="h-1.5 bg-neutral-200 [&>div]:bg-black" />
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4">{getPriorityBadge(order.priority)}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${stageInfo?.bgLight || 'bg-gray-100 text-gray-700'}`}
-                          >
-                            {stageInfo?.label || order.stage}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 w-32">
-                          <div className="space-y-1">
-                            <div className="text-[11px] text-gray-500 font-medium">
-                              {progressPct}%
-                            </div>
-                            <Progress value={progressPct} className="h-1.5 bg-gray-100" />
+                            <Progress
+                              value={progressPct}
+                              className="h-1.5 bg-neutral-200 [&>div]:bg-black"
+                            />
                           </div>
                         </td>
                         <td className="py-3.5 px-4">{getPriorityBadge(order.priority)}</td>

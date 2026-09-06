@@ -517,8 +517,8 @@ export default function Workstations() {
 
                 {/* Peças estocadas nesta estação */}
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2 flex items-center gap-1.5">
-                    <Boxes className="w-4 h-4 text-purple-600" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-800 mb-2 flex items-center gap-1.5 font-mono">
+                    <Boxes className="w-4 h-4 text-black" />
                     Peças Alocadas / Estocadas nesta Estação ({modalStationParts.length})
                   </h4>
                   {modalStationParts.length === 0 ? (
@@ -538,13 +538,17 @@ export default function Workstations() {
                           </div>
                           <div className="text-right">
                             <span
-                              className={`font-bold ${
-                                p.quantity <= p.min_threshold ? 'text-red-600' : 'text-gray-800'
+                              className={`font-bold font-mono ${
+                                p.quantity <= p.min_threshold
+                                  ? 'text-black underline'
+                                  : 'text-neutral-800'
                               }`}
                             >
                               {p.quantity} {p.unit}
                             </span>
-                            <p className="text-[10px] text-gray-400">Mín: {p.min_threshold}</p>
+                            <p className="text-[10px] text-gray-400 font-mono">
+                              Mín: {p.min_threshold}
+                            </p>
                           </div>
                         </div>
                       ))}

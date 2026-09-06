@@ -279,25 +279,25 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
               <defs>
                 {/* Chain Link Marker */}
                 <pattern id="chainRoller" width="16" height="8" patternUnits="userSpaceOnUse">
-                  <rect x="1" y="2" width="14" height="4" rx="2" fill="#94a3b8" />
-                  <circle cx="4" cy="4" r="1.5" fill="#475569" />
-                  <circle cx="12" cy="4" r="1.5" fill="#475569" />
+                  <rect x="1" y="2" width="14" height="4" rx="2" fill="#737373" />
+                  <circle cx="4" cy="4" r="1.5" fill="#262626" />
+                  <circle cx="12" cy="4" r="1.5" fill="#262626" />
                 </pattern>
 
                 {/* Monochromatic Gradients for Gears (Black & White style) */}
-                <radialGradient id="gearGradientEmerald" cx="50%" cy="50%" r="50%">
+                <radialGradient id="gearGradientActive" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stopColor="#ffffff" />
                   <stop offset="70%" stopColor="#e5e5e5" />
                   <stop offset="100%" stopColor="#a3a3a3" />
                 </radialGradient>
 
-                <radialGradient id="gearGradientAmber" cx="50%" cy="50%" r="50%">
+                <radialGradient id="gearGradientMaintenance" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stopColor="#f5f5f5" />
                   <stop offset="70%" stopColor="#d4d4d4" />
                   <stop offset="100%" stopColor="#737373" />
                 </radialGradient>
 
-                <radialGradient id="gearGradientRose" cx="50%" cy="50%" r="50%">
+                <radialGradient id="gearGradientOffline" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stopColor="#e5e5e5" />
                   <stop offset="70%" stopColor="#a3a3a3" />
                   <stop offset="100%" stopColor="#404040" />
@@ -445,16 +445,16 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
 
                 // Monochrome stroke & fill
                 let gearStroke = '#000000'
-                let gearFill = 'url(#gearGradientEmerald)'
+                let gearFill = 'url(#gearGradientActive)'
                 let pulseColor = '#000000'
 
                 if (isMaintenance) {
                   gearStroke = '#525252'
-                  gearFill = 'url(#gearGradientAmber)'
+                  gearFill = 'url(#gearGradientMaintenance)'
                   pulseColor = '#737373'
                 } else if (isOffline) {
                   gearStroke = '#262626'
-                  gearFill = 'url(#gearGradientRose)'
+                  gearFill = 'url(#gearGradientOffline)'
                   pulseColor = '#404040'
                 } else if (!hasOrders) {
                   gearStroke = '#a3a3a3'
@@ -552,8 +552,8 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                       cx={cx}
                       cy={cy}
                       r="21"
-                      fill="#f8fafc"
-                      stroke="#e2e8f0"
+                      fill="#f5f5f5"
+                      stroke="#e5e5e5"
                       strokeWidth="1"
                     />
                     <circle cx={cx} cy={cy} r="6" fill={gearStroke} />
@@ -585,7 +585,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                   >
                     {/* Top Station Tag & Icon inside Center Hub click zone */}
                     <div className="w-full flex flex-col items-center">
-                      <span className="font-mono text-xs font-bold text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full shadow-2xs">
+                      <span className="font-mono text-xs font-bold text-neutral-700 bg-white border border-neutral-300 px-2.5 py-0.5 rounded-full shadow-2xs">
                         EST {cfg.stationNumber}
                       </span>
                     </div>
@@ -740,7 +740,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
             const spinDirectionClass = index % 2 === 0 ? 'spin-cw' : 'spin-ccw'
 
             let gearStroke = '#000000'
-            let gearFill = 'url(#gearGradientEmeraldMobile)'
+            let gearFill = 'url(#gearGradientMobile)'
             if (isMaintenance) gearStroke = '#525252'
             if (isOffline) gearStroke = '#262626'
             if (!hasOrders) gearStroke = '#a3a3a3'
@@ -775,7 +775,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                   <div className="relative shrink-0 w-16 h-16 flex items-center justify-center">
                     <svg className="w-full h-full" viewBox="0 0 100 100">
                       <defs>
-                        <radialGradient id="gearGradientEmeraldMobile" cx="50%" cy="50%" r="50%">
+                        <radialGradient id="gearGradientMobile" cx="50%" cy="50%" r="50%">
                           <stop offset="0%" stopColor="#ffffff" />
                           <stop offset="70%" stopColor="#d4d4d4" />
                           <stop offset="100%" stopColor="#737373" />

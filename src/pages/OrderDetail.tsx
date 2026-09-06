@@ -528,17 +528,17 @@ export default function OrderDetail() {
           </Card>
 
           {/* Danger zone actions */}
-          <Card className="border-red-100 bg-red-50/30">
+          <Card className="border-neutral-300 bg-neutral-100 font-mono">
             <CardContent className="p-4 flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-red-900">Cancel or Delete Order</p>
-                <p className="text-[11px] text-red-600">Remove from production line</p>
+                <p className="text-xs font-semibold text-black font-bold">Cancel or Delete Order</p>
+                <p className="text-[11px] text-neutral-600">Remove from production line</p>
               </div>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setCancelModalOpen(true)}
-                className="text-xs border-red-300 text-red-700 hover:bg-red-100 h-8"
+                className="text-xs border-neutral-400 text-neutral-900 hover:bg-neutral-200 h-8 font-mono font-bold"
               >
                 Cancel Order
               </Button>
@@ -727,13 +727,13 @@ export default function OrderDetail() {
 
       {/* Cancel Order Confirmation Modal */}
       <Dialog open={cancelModalOpen} onOpenChange={setCancelModalOpen}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm font-mono">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-red-600 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-red-600" />
+            <DialogTitle className="text-base font-bold text-black flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-black" />
               Cancel Assembly Order?
             </DialogTitle>
-            <DialogDescription className="text-xs text-gray-500 pt-2">
+            <DialogDescription className="text-xs text-neutral-600 pt-2 font-mono">
               Are you sure you want to cancel and remove Order <strong>#{order.order_id}</strong>?
               This action cannot be undone.
             </DialogDescription>
@@ -743,7 +743,7 @@ export default function OrderDetail() {
               variant="outline"
               size="sm"
               onClick={() => setCancelModalOpen(false)}
-              className="text-xs"
+              className="text-xs font-mono"
             >
               Go Back
             </Button>
@@ -751,7 +751,7 @@ export default function OrderDetail() {
               variant="destructive"
               size="sm"
               onClick={handleCancelOrder}
-              className="text-xs bg-red-600 hover:bg-red-700 text-white"
+              className="text-xs bg-black hover:bg-neutral-800 text-white font-mono font-bold"
             >
               Confirm Cancel
             </Button>

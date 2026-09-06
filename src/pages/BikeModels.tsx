@@ -703,7 +703,7 @@ export function BikeModelsPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDeleteModel(selectedModel.id, selectedModel.name)}
-                        className="text-xs h-8 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                        className="text-xs h-8 text-neutral-600 hover:bg-neutral-100 hover:text-black font-mono font-bold"
                       >
                         <Trash2 className="w-3.5 h-3.5 mr-1" /> Delete
                       </Button>
@@ -857,7 +857,7 @@ export function BikeModelsPage() {
                                     </button>
                                     <button
                                       onClick={() => handleDeleteBomItem(item.id, item.name)}
-                                      className="p-1 hover:text-rose-600 text-gray-400 transition"
+                                      className="p-1 hover:text-black text-neutral-400 transition"
                                       title="Delete"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />

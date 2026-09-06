@@ -986,7 +986,7 @@ export default function DefectsPage() {
                 <span className="text-xs text-gray-500">defects</span>
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
+            <div className="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-300 flex items-center justify-center text-neutral-900">
               <Clock className="w-5 h-5" />
             </div>
           </CardContent>
@@ -1000,11 +1000,11 @@ export default function DefectsPage() {
                 Critical Alerts
               </p>
               <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-2xl font-bold text-rose-600">{totalCritical}</span>
-                <span className="text-xs text-rose-700 font-medium">requires lead</span>
+                <span className="text-2xl font-bold text-black">{totalCritical}</span>
+                <span className="text-xs text-neutral-600 font-medium">requires lead</span>
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600">
+            <div className="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-300 flex items-center justify-center text-black">
               <AlertTriangle className="w-5 h-5" />
             </div>
           </CardContent>
@@ -1024,7 +1024,7 @@ export default function DefectsPage() {
                 <span className="text-xs text-gray-500">logged rework</span>
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+            <div className="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-300 flex items-center justify-center text-neutral-900">
               <Wrench className="w-5 h-5" />
             </div>
           </CardContent>
@@ -1173,7 +1173,7 @@ export default function DefectsPage() {
                       id={`defect-row-${defect.id}`}
                       className={`p-4 sm:p-5 transition flex flex-col md:flex-row md:items-start justify-between gap-4 ${
                         isHighlighted
-                          ? 'bg-amber-50/90 ring-2 ring-amber-400 rounded-lg shadow-xs'
+                          ? 'bg-neutral-100 ring-2 ring-black rounded-lg shadow-xs'
                           : 'hover:bg-gray-50/80'
                       }`}
                     >
@@ -1249,12 +1249,12 @@ export default function DefectsPage() {
                             </span>
                           )}
                           {reworkHrs > 0 && (
-                            <span className="text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
+                            <span className="text-neutral-900 font-semibold bg-neutral-100 px-2 py-0.5 rounded border border-neutral-300 font-mono">
                               Rework: {reworkHrs}h ({reworkCost.toLocaleString()} SEK)
                             </span>
                           )}
                           {defect.scrap_cost_sek ? (
-                            <span className="text-rose-600 font-semibold bg-rose-50 px-2 py-0.5 rounded border border-rose-100">
+                            <span className="text-black font-semibold bg-neutral-200 px-2 py-0.5 rounded border border-neutral-400 font-mono">
                               Scrap: {defect.scrap_cost_sek.toLocaleString()} SEK
                             </span>
                           ) : null}
@@ -1374,7 +1374,7 @@ export default function DefectsPage() {
                               <button
                                 type="button"
                                 onClick={() => openScrapLightbox(scrap)}
-                                className="group relative w-10 h-10 rounded-md overflow-hidden border border-gray-200 hover:border-amber-500 transition block bg-gray-100"
+                                className="group relative w-10 h-10 rounded-md overflow-hidden border border-neutral-300 hover:border-black transition block bg-neutral-100"
                                 title="Click to view scrap photo"
                               >
                                 <img
@@ -1404,11 +1404,11 @@ export default function DefectsPage() {
                           </td>
                           <td className="py-3 px-4 font-bold text-gray-900">{scrap.quantity}x</td>
                           <td className="py-3 px-4">
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-neutral-100 text-neutral-800 border border-neutral-300 font-mono">
                               {getScrapReasonLabel(scrap.reason)}
                             </span>
                           </td>
-                          <td className="py-3 px-4 font-mono font-bold text-rose-700">
+                          <td className="py-3 px-4 font-mono font-bold text-neutral-900">
                             {scrap.material_cost_sek.toLocaleString()} SEK
                           </td>
                           <td className="py-3 px-4 text-gray-600">
@@ -1589,7 +1589,7 @@ export default function DefectsPage() {
                   onClick={() => createFileInputRef.current?.click()}
                   className="text-xs h-8 border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
                 >
-                  <UploadCloud className="w-3.5 h-3.5 text-blue-600" /> Choose Files
+                  <UploadCloud className="w-3.5 h-3.5 text-black" /> Choose Files
                 </Button>
               </div>
 
@@ -1638,7 +1638,7 @@ export default function DefectsPage() {
               }
               className="bg-black hover:bg-neutral-800 text-white font-mono font-bold"
             >
-              {isSubmitting ? (
+              {isSubmittingDefect ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...
                 </>
@@ -1673,12 +1673,14 @@ export default function DefectsPage() {
             </div>
 
             {/* Rework Time Inputs: manual direct hours OR start/end dates */}
-            <div className="p-3.5 bg-blue-50/70 rounded-xl border border-blue-100 space-y-3">
+            <div className="p-3.5 bg-neutral-100 rounded-xl border border-neutral-300 space-y-3 font-mono">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-blue-900 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-blue-700" /> Rework Resolution Time Tracking
+                <span className="font-bold text-black flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-black" /> Rework Resolution Time Tracking
                 </span>
-                <span className="text-[11px] text-blue-700 font-medium">172.6 SEK/h standard</span>
+                <span className="text-[11px] text-neutral-600 font-medium">
+                  172.6 SEK/h standard
+                </span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1702,7 +1704,7 @@ export default function DefectsPage() {
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-blue-200/60 flex items-center justify-between gap-3">
+              <div className="pt-2 border-t border-neutral-300 flex items-center justify-between gap-3 font-mono">
                 <div className="space-y-1 flex-1">
                   <Label className="text-[11px]">Or direct total hours (e.g. 1.5):</Label>
                   <Input
@@ -1716,14 +1718,14 @@ export default function DefectsPage() {
                   />
                 </div>
 
-                <div className="text-right bg-white px-3 py-1.5 rounded-lg border border-blue-200">
-                  <span className="text-[10px] text-gray-500 uppercase block font-semibold">
+                <div className="text-right bg-white px-3 py-1.5 rounded-lg border border-neutral-300">
+                  <span className="text-[10px] text-neutral-500 uppercase block font-semibold">
                     Calculated Rework Cost
                   </span>
-                  <span className="text-sm font-bold text-blue-900">
+                  <span className="text-sm font-bold text-black font-mono">
                     {calculatedReworkCostSek.toLocaleString()} SEK
                   </span>
-                  <span className="text-[10px] text-gray-500 block">
+                  <span className="text-[10px] text-neutral-500 block">
                     ({currentResolveHours.toFixed(1)}h @ 172.6 Kr)
                   </span>
                 </div>
@@ -1817,7 +1819,7 @@ export default function DefectsPage() {
                   onClick={() => resolveFileInputRef.current?.click()}
                   className="text-xs h-8 border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
                 >
-                  <UploadCloud className="w-3.5 h-3.5 text-blue-600" /> Choose Files
+                  <UploadCloud className="w-3.5 h-3.5 text-black" /> Choose Files
                 </Button>
               </div>
 
@@ -1863,7 +1865,7 @@ export default function DefectsPage() {
               disabled={isSubmittingResolve}
               className="bg-black hover:bg-neutral-800 text-white font-mono font-bold"
             >
-              {isSubmitting ? (
+              {isSubmittingResolve ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Resolving...
                 </>
@@ -1994,10 +1996,10 @@ export default function DefectsPage() {
             <div className="space-y-2 pt-2 border-t border-gray-100">
               <div className="flex items-center justify-between">
                 <Label className="text-xs font-semibold text-gray-900 flex items-center gap-1.5">
-                  <Camera className="w-3.5 h-3.5 text-amber-600" /> Scrapped Part Photo (Optional)
+                  <Camera className="w-3.5 h-3.5 text-black" /> Scrapped Part Photo (Optional)
                 </Label>
                 {scrapPhotoFile && (
-                  <span className="text-[11px] text-amber-700 font-medium">1 photo selected</span>
+                  <span className="text-[11px] text-black font-medium">1 photo selected</span>
                 )}
               </div>
 
@@ -2025,7 +2027,7 @@ export default function DefectsPage() {
                   onClick={() => scrapCameraInputRef.current?.click()}
                   className="text-xs h-8 border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
                 >
-                  <Camera className="w-3.5 h-3.5 text-amber-600" /> Take Photo
+                  <Camera className="w-3.5 h-3.5 text-black" /> Take Photo
                 </Button>
                 <Button
                   type="button"
@@ -2034,12 +2036,12 @@ export default function DefectsPage() {
                   onClick={() => scrapFileInputRef.current?.click()}
                   className="text-xs h-8 border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
                 >
-                  <UploadCloud className="w-3.5 h-3.5 text-blue-600" /> Choose File
+                  <UploadCloud className="w-3.5 h-3.5 text-black" /> Choose File
                 </Button>
               </div>
 
               {scrapPhotoPreview && (
-                <div className="relative w-20 h-20 rounded-lg overflow-hidden border border-amber-300 mt-2 bg-gray-50">
+                <div className="relative w-20 h-20 rounded-lg overflow-hidden border border-neutral-300 mt-2 bg-gray-50">
                   <img
                     src={scrapPhotoPreview}
                     alt="Scrap preview"
@@ -2071,7 +2073,7 @@ export default function DefectsPage() {
               size="sm"
               onClick={handleCreateScrapRecord}
               disabled={isSubmittingScrap}
-              className="bg-amber-600 hover:bg-amber-700 text-white"
+              className="bg-black hover:bg-neutral-800 text-white font-mono font-bold"
             >
               {isSubmittingScrap ? (
                 <>
@@ -2212,7 +2214,7 @@ export default function DefectsPage() {
                       onClick={() => detailFileInputRef.current?.click()}
                       className="text-xs h-7 border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
                     >
-                      <UploadCloud className="w-3.5 h-3.5 text-blue-600" /> Choose Files
+                      <UploadCloud className="w-3.5 h-3.5 text-black" /> Choose Files
                     </Button>
 
                     {detailNewFiles.length > 0 && (
@@ -2225,7 +2227,7 @@ export default function DefectsPage() {
                       >
                         {isUploadingDetailPhotos ? (
                           <>
-                            <Loader2 className="w-3 h-3 mr-1 animate-spin" /> Uploading...
+                            <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> Uploading...
                           </>
                         ) : (
                           `Upload (${detailNewFiles.length})`
@@ -2401,7 +2403,7 @@ export default function DefectsPage() {
 
       {/* Lightbox Modal with Full-Screen Photo, Navigation, Caption, and Delete */}
       <Dialog open={lightboxOpen} onOpenChange={setLightboxOpen}>
-        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black/95 text-white border-zinc-800">
+        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black/95 text-white border-neutral-800">
           <div className="relative flex flex-col max-h-[92vh]">
             {/* Lightbox Header */}
             <div className="p-3.5 flex items-center justify-between border-b border-white/10 bg-black/60">
@@ -2409,7 +2411,7 @@ export default function DefectsPage() {
                 <h4 className="text-xs font-bold text-white truncate">
                   {lightboxItems[lightboxIndex]?.title || 'Photo Evidence'}
                 </h4>
-                <p className="text-[11px] text-zinc-400 truncate">
+                <p className="text-[11px] text-neutral-400 truncate font-mono">
                   {lightboxItems[lightboxIndex]?.caption || ''}
                   {lightboxItems[lightboxIndex]?.recordedBy &&
                     ` • By ${lightboxItems[lightboxIndex]?.recordedBy}`}
@@ -2426,9 +2428,10 @@ export default function DefectsPage() {
                     size="sm"
                     onClick={handleDeleteCurrentLightboxPhoto}
                     disabled={isDeletingPhoto}
-                    className="h-8 text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 text-xs flex items-center gap-1"
+                    className="h-8 text-neutral-300 hover:text-white hover:bg-neutral-800 text-xs flex items-center gap-1 font-mono"
                     title="Delete photo"
                   >
+                    {' '}
                     {isDeletingPhoto ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (

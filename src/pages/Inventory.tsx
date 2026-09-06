@@ -284,7 +284,7 @@ export default function Inventory() {
                 setCategoryFilter('all')
                 setStatusFilter('all')
               }}
-              className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 h-7 px-2"
+              className="text-xs text-neutral-800 hover:text-black hover:bg-neutral-100 h-7 px-2 font-mono"
             >
               Reset Filters
             </Button>
@@ -331,11 +331,11 @@ export default function Inventory() {
                     </td>
                     <td className="py-3.5 px-4 text-center">
                       <span
-                        className={`text-sm font-bold px-2.5 py-1 rounded-md inline-block ${
+                        className={`text-sm font-bold px-2.5 py-1 rounded-md inline-block font-mono ${
                           isOutOfStock
-                            ? 'bg-rose-100 text-rose-800'
+                            ? 'bg-black text-white'
                             : isLowStock
-                              ? 'bg-amber-100 text-amber-800'
+                              ? 'bg-neutral-300 text-black'
                               : 'bg-neutral-100 text-neutral-900 border border-neutral-300'
                         }`}
                       >
@@ -467,10 +467,12 @@ export default function Inventory() {
                   placeholder="e.g. Hydraulic Brake Lever Left"
                   value={partName}
                   onChange={(e) => setPartName(e.target.value)}
-                  className={`h-9 text-xs ${fieldErrors.part_name ? 'border-red-500' : ''}`}
+                  className={`h-9 text-xs ${fieldErrors.part_name ? 'border-black ring-1 ring-black' : ''}`}
                 />
                 {fieldErrors.part_name && (
-                  <p className="text-[11px] text-red-600 font-medium">{fieldErrors.part_name}</p>
+                  <p className="text-[11px] text-neutral-900 font-medium font-mono">
+                    {fieldErrors.part_name}
+                  </p>
                 )}
               </div>
 
@@ -485,10 +487,12 @@ export default function Inventory() {
                     placeholder="e.g. BRK-409"
                     value={sku}
                     onChange={(e) => setSku(e.target.value.toUpperCase())}
-                    className={`h-9 text-xs font-mono uppercase ${fieldErrors.sku ? 'border-red-500' : ''}`}
+                    className={`h-9 text-xs font-mono uppercase ${fieldErrors.sku ? 'border-black ring-1 ring-black' : ''}`}
                   />
                   {fieldErrors.sku && (
-                    <p className="text-[11px] text-red-600 font-medium">{fieldErrors.sku}</p>
+                    <p className="text-[11px] text-neutral-900 font-medium font-mono">
+                      {fieldErrors.sku}
+                    </p>
                   )}
                 </div>
 

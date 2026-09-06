@@ -252,7 +252,7 @@ export default function OrdersList() {
               variant="ghost"
               size="sm"
               onClick={clearFilters}
-              className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 h-7 px-2"
+              className="text-xs text-neutral-800 hover:text-black hover:bg-neutral-100 h-7 px-2 font-mono"
             >
               <X className="w-3.5 h-3.5 mr-1" />
               Clear Filters

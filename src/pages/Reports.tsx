@@ -428,23 +428,23 @@ export default function Reports() {
                   Recorded in Swedish Krona (Kr) based on scrap materials
                 </CardDescription>
               </div>
-              <Badge className="bg-amber-50 text-amber-800 border-amber-200">
+              <Badge className="bg-neutral-100 text-black border-neutral-300 font-mono">
                 {totalScrapSek.toLocaleString()} SEK Total Scrap
               </Badge>
             </div>
           </CardHeader>
           <CardContent className="pt-6 space-y-4">
-            <div className="h-36 flex items-end justify-between gap-3 px-4 pt-4 pb-2 bg-rose-50/30 rounded-xl border border-rose-100">
+            <div className="h-36 flex items-end justify-between gap-3 px-4 pt-4 pb-2 bg-neutral-100 rounded-xl border border-neutral-300">
               {qualityTrend.map((q) => {
                 const heightPct = Math.max((q.defects / maxDefects) * 100, 8)
                 return (
                   <div
                     key={q.label}
-                    className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
+                    className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end font-mono"
                   >
-                    <span className="text-[11px] font-bold text-rose-700">{q.defects}</span>
+                    <span className="text-[11px] font-bold text-black">{q.defects}</span>
                     <div
-                      className="w-full max-w-[28px] bg-rose-100 rounded-t-sm overflow-hidden flex flex-col justify-end"
+                      className="w-full max-w-[28px] bg-neutral-200 rounded-t-sm overflow-hidden flex flex-col justify-end"
                       style={{ height: '70%' }}
                     >
                       <div

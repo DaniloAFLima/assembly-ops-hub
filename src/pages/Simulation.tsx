@@ -290,8 +290,8 @@ export default function ProductionSimulationPage() {
 
       {/* RBAC notice if worker */}
       {!isLeadOrAbove && (
-        <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2.5 text-xs text-amber-800">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+        <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-xl flex items-center gap-2.5 text-xs text-neutral-800 font-mono">
+          <AlertTriangle className="w-4 h-4 text-black shrink-0" />
           <span>
             You are logged in with the <strong>Worker</strong> role (read-only). To trigger or clear
             simulations, switch to <strong>Supervisor</strong> or <strong>Team Lead</strong> using
@@ -301,13 +301,13 @@ export default function ProductionSimulationPage() {
       )}
 
       {/* Live impact warning */}
-      <div className="p-3.5 bg-blue-50/80 border border-blue-200/70 rounded-xl flex items-start gap-3 text-xs text-blue-900">
-        <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+      <div className="p-3.5 bg-neutral-100 border border-neutral-300 rounded-xl flex items-start gap-3 text-xs text-neutral-900 font-mono">
+        <Info className="w-4 h-4 text-black shrink-0 mt-0.5" />
         <div className="space-y-0.5">
           <p className="font-semibold">Simulated data appears throughout the app until cleared</p>
-          <p className="text-blue-700 leading-relaxed">
+          <p className="text-neutral-700 leading-relaxed">
             All generated orders and defects are stamped with{' '}
-            <code className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded text-[11px]">
+            <code className="bg-neutral-200 text-black px-1 py-0.5 rounded text-[11px] font-mono">
               is_simulation: true
             </code>
             . They seamlessly populate the <strong>Dashboard</strong>,{' '}
@@ -440,7 +440,9 @@ export default function ProductionSimulationPage() {
             <span className="text-[11px] font-medium text-gray-400 uppercase tracking-wider">
               Total Defects
             </span>
-            <div className="text-xl sm:text-2xl font-bold text-amber-600">{totalDefectsCount}</div>
+            <div className="text-xl sm:text-2xl font-bold text-black font-mono">
+              {totalDefectsCount}
+            </div>
             <p className="text-[11px] text-gray-500">
               {totalUnits > 0 ? ((totalDefectsCount / totalUnits) * 100).toFixed(1) : '4.0'}% avg
               defect rate
@@ -454,7 +456,9 @@ export default function ProductionSimulationPage() {
             <span className="text-[11px] font-medium text-gray-400 uppercase tracking-wider">
               Rework Labor
             </span>
-            <div className="text-xl sm:text-2xl font-bold text-gray-900">{totalReworkHours}h</div>
+            <div className="text-xl sm:text-2xl font-bold text-gray-900 font-mono">
+              {totalReworkHours}h
+            </div>
             <p className="text-[11px] text-gray-500">
               {totalDefectsCount > 0 ? (totalReworkHours / totalDefectsCount).toFixed(1) : '1.1'}h
               per defect
@@ -468,7 +472,7 @@ export default function ProductionSimulationPage() {
             <span className="text-[11px] font-medium text-gray-400 uppercase tracking-wider">
               Total Defect Cost
             </span>
-            <div className="text-xl sm:text-2xl font-bold text-rose-600">
+            <div className="text-xl sm:text-2xl font-bold text-black font-mono">
               {totalCostSek.toLocaleString()} SEK
             </div>
             <p className="text-[11px] text-gray-500">Labor + scrap losses</p>
@@ -537,11 +541,11 @@ export default function ProductionSimulationPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-amber-800">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="font-semibold text-neutral-800">
                       Medium Severity (1.0h rework)
                     </span>
-                    <span className="text-gray-600 font-medium">
+                    <span className="text-neutral-600 font-medium">
                       {severityBreakdown.medium} defects •{' '}
                       {Math.round(
                         severityBreakdown.medium * 1.0 * DEFAULT_SIMULATION_PARAMS.hourly_rate_sek,
@@ -555,16 +559,16 @@ export default function ProductionSimulationPage() {
                         ? (severityBreakdown.medium / totalDefectsCount) * 100
                         : 25
                     }
-                    className="h-2 bg-amber-50 [&>div]:bg-amber-500"
+                    className="h-2 bg-neutral-200 [&>div]:bg-neutral-700"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-orange-800">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="font-semibold text-neutral-800">
                       High Severity (2.0h rework)
                     </span>
-                    <span className="text-gray-600 font-medium">
+                    <span className="text-neutral-600 font-medium">
                       {severityBreakdown.high} defects •{' '}
                       {Math.round(
                         severityBreakdown.high * 2.0 * DEFAULT_SIMULATION_PARAMS.hourly_rate_sek,
@@ -578,16 +582,16 @@ export default function ProductionSimulationPage() {
                         ? (severityBreakdown.high / totalDefectsCount) * 100
                         : 15
                     }
-                    className="h-2 bg-orange-50 [&>div]:bg-orange-500"
+                    className="h-2 bg-neutral-200 [&>div]:bg-neutral-800"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-rose-800">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="font-semibold text-black">
                       Critical (4.0h rework + Scrap Risk)
                     </span>
-                    <span className="text-gray-600 font-medium">
+                    <span className="text-neutral-600 font-medium">
                       {severityBreakdown.critical} defects •{' '}
                       {Math.round(
                         severityBreakdown.critical *
@@ -603,7 +607,7 @@ export default function ProductionSimulationPage() {
                         ? (severityBreakdown.critical / totalDefectsCount) * 100
                         : 5
                     }
-                    className="h-2 bg-rose-50 [&>div]:bg-rose-600"
+                    className="h-2 bg-neutral-200 [&>div]:bg-black"
                   />
                 </div>
               </CardContent>
@@ -698,10 +702,10 @@ export default function ProductionSimulationPage() {
                 <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Box className="w-5 h-5 text-blue-600" />
-                      <h3 className="font-bold text-sm text-gray-900">Loader Line</h3>
+                      <Box className="w-5 h-5 text-black" />
+                      <h3 className="font-bold text-sm text-neutral-900">Loader Line</h3>
                     </div>
-                    <Badge className="bg-blue-100 text-blue-800 border-blue-200 text-xs">
+                    <Badge className="bg-neutral-200 text-neutral-900 border-neutral-400 text-xs font-mono font-bold">
                       Heavy Commercial
                     </Badge>
                   </div>
@@ -922,7 +926,7 @@ export default function ProductionSimulationPage() {
                             <td className="py-3 px-4 font-semibold text-gray-800">
                               {laborCost} SEK
                             </td>
-                            <td className="py-3 px-4 font-semibold text-rose-600">
+                            <td className="py-3 px-4 font-semibold text-black font-mono">
                               {d.scrap_cost_sek ? `${d.scrap_cost_sek.toLocaleString()} SEK` : '—'}
                             </td>
                             <td className="py-3 px-4 text-gray-500 text-[11px]">
@@ -944,20 +948,20 @@ export default function ProductionSimulationPage() {
       <Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-rose-700">
-              <AlertTriangle className="w-5 h-5 text-rose-600" />
+            <DialogTitle className="flex items-center gap-2 text-black font-mono font-bold">
+              <AlertTriangle className="w-5 h-5 text-black" />
               Clear Simulated Data?
             </DialogTitle>
-            <DialogDescription className="text-xs text-gray-600 pt-2 space-y-2">
+            <DialogDescription className="text-xs text-neutral-600 pt-2 space-y-2 font-mono">
               <p>
                 This will safely delete all simulated assembly orders, simulated defects, and run
                 analytics marked with{' '}
-                <code className="bg-gray-100 text-gray-800 px-1 py-0.5 rounded">
+                <code className="bg-neutral-200 text-black px-1 py-0.5 rounded font-mono">
                   is_simulation: true
                 </code>
                 .
               </p>
-              <p className="font-semibold text-gray-900">
+              <p className="font-semibold text-black">
                 Your original models, stock parts, workstations, and non-simulated orders will
                 remain 100% untouched.
               </p>
@@ -968,7 +972,7 @@ export default function ProductionSimulationPage() {
               variant="outline"
               size="sm"
               onClick={() => setClearDialogOpen(false)}
-              className="text-xs border-gray-200"
+              className="text-xs border-neutral-300 font-mono"
             >
               Cancel
             </Button>
@@ -976,7 +980,7 @@ export default function ProductionSimulationPage() {
               variant="destructive"
               size="sm"
               onClick={handleClearSimulationData}
-              className="text-xs bg-rose-600 hover:bg-rose-700 font-semibold"
+              className="text-xs bg-black hover:bg-neutral-800 text-white font-mono font-bold"
             >
               <Trash2 className="w-3.5 h-3.5 mr-1.5" />
               Yes, Clear Simulation Records
