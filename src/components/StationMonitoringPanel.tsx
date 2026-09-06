@@ -51,7 +51,7 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
 
   const stageConfig = STAGE_CONFIG[station.station_type]
 
-  // Ordens ativas vinculadas a esta estação
+  // Active orders linked to this station
   const activeOrders = orders.filter((o) => {
     const isAssigned =
       o.assigned_workstation?.toLowerCase().includes(station.name.toLowerCase()) ||
@@ -59,7 +59,7 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
     return isAssigned && o.status !== 'completed' && o.status !== 'delivered'
   })
 
-  // Ordens concluídas recentemente nesta estação (histórico)
+  // Recently completed orders at this station (history)
   const completedOrders = orders.filter((o) => {
     const isAssigned =
       o.assigned_workstation?.toLowerCase().includes(station.name.toLowerCase()) ||
@@ -67,7 +67,7 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
     return isAssigned && (o.status === 'completed' || o.status === 'delivered')
   })
 
-  // Peças alocadas a esta estação
+  // Parts allocated to this station
   const stationParts = parts.filter(
     (p) =>
       p.station_location?.toLowerCase().includes(station.name.toLowerCase()) ||
@@ -76,9 +76,9 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
         (p.category === 'battery' || p.category === 'motor' || p.category === 'electronics')),
   )
 
-  // Defeitos vinculados a esta estação:
-  // 1) defeitos de ordens ativas/atribuídas a esta estação OU
-  // 2) defeitos reportados/atribuídos ao operador ou com menção à estação
+  // Defects linked to this station:
+  // 1) defects of active orders assigned to this station OR
+  // 2) defects reported by/assigned to the operator or mentioning the station
   const stationOrderIds = new Set(
     orders
       .filter(
@@ -106,14 +106,14 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
         return (
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-black border border-black px-2.5 py-1 rounded-full font-mono">
             <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-            Operacional
+            Operational
           </span>
         )
       case 'maintenance':
         return (
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-900 bg-neutral-200 border border-neutral-400 px-2.5 py-1 rounded-full font-mono">
             <AlertTriangle className="w-3.5 h-3.5 text-neutral-700" />
-            Manutenção
+            Maintenance
           </span>
         )
       case 'offline':
@@ -132,25 +132,25 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
       case 'critical':
         return (
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-black text-white border border-black">
-            Crítico
+            Critical
           </span>
         )
       case 'high':
         return (
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-neutral-300 text-black border border-neutral-500">
-            Alto
+            High
           </span>
         )
       case 'medium':
         return (
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-neutral-200 text-neutral-800 border border-neutral-400">
-            Médio
+            Medium
           </span>
         )
       default:
         return (
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-neutral-100 text-neutral-700 border border-neutral-300">
-            Baixo
+            Low
           </span>
         )
     }
@@ -164,7 +164,7 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
           : 'w-full lg:w-[420px] shrink-0 sticky top-20 h-fit max-h-[calc(100vh-100px)]'
       }`}
     >
-      {/* Header do Painel */}
+      {/* Panel Header */}
       <div className="p-4 sm:p-5 border-b border-neutral-200 bg-neutral-100 flex items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -187,7 +187,7 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
           size="sm"
           onClick={onClose}
           className="h-8 w-8 p-0 text-neutral-500 hover:text-black hover:bg-neutral-200 rounded-full"
-          aria-label="Fechar painel"
+          aria-label="Close panel"
         >
           <X className="h-4 w-4" />
         </Button>
@@ -195,41 +195,41 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
 
       <ScrollArea className="flex-1 overflow-y-auto max-h-[calc(100vh-230px)]">
         <div className="p-4 sm:p-5 space-y-6 text-sm text-neutral-800">
-          {/* Card de Operador e Métricas Principais */}
+          {/* Operator and Key Metrics Card */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-neutral-300 bg-neutral-100 p-3">
               <span className="text-[11px] font-mono font-medium text-neutral-600 uppercase tracking-wider flex items-center gap-1">
                 <User className="h-3.5 w-3.5 text-black" />
-                Operador Líder
+                Lead Operator
               </span>
               <p className="mt-1 font-bold text-neutral-900 truncate font-sans">
-                {station.operator_name || 'Não alocado'}
+                {station.operator_name || 'Unassigned'}
               </p>
               <span className="text-[10px] text-neutral-600 font-mono font-medium">
-                Turno Matutino / A
+                Morning Shift / A
               </span>
             </div>
 
             <div className="rounded-xl border border-neutral-300 bg-neutral-100 p-3">
               <span className="text-[11px] font-mono font-medium text-neutral-600 uppercase tracking-wider flex items-center gap-1">
                 <Activity className="h-3.5 w-3.5 text-black" />
-                Carga Ativa
+                Active Load
               </span>
               <p className="mt-1 font-bold text-neutral-900 font-mono">
-                {activeOrders.length} {activeOrders.length === 1 ? 'ordem' : 'ordens'}
+                {activeOrders.length} {activeOrders.length === 1 ? 'order' : 'orders'}
               </p>
               <span className="text-[10px] text-neutral-500 font-mono">
-                {completedOrders.length} concluídas hoje
+                {completedOrders.length} completed today
               </span>
             </div>
           </div>
 
-          {/* Barra de Utilização de Capacidade */}
+          {/* Capacity Utilization Progress Bar */}
           <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs space-y-2">
             <div className="flex items-center justify-between text-xs font-mono">
               <span className="font-semibold text-neutral-900 flex items-center gap-1.5">
                 <TrendingUp className="h-3.5 w-3.5 text-black" />
-                Utilização da Capacidade
+                Capacity Utilization
               </span>
               <span className="font-bold text-neutral-900 font-mono text-sm">
                 {station.capacity_percentage}%
@@ -237,25 +237,25 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
             </div>
             <Progress value={station.capacity_percentage} className="h-2.5 [&>div]:bg-black" />
             <div className="flex justify-between text-[11px] text-neutral-500 pt-0.5 font-mono">
-              <span>0% Ocioso</span>
-              <span>Alvo: 75%</span>
-              <span>100% Saturado</span>
+              <span>0% Idle</span>
+              <span>Target: 75%</span>
+              <span>100% Saturated</span>
             </div>
           </div>
 
-          {/* Seção 1: Ordens Ativas Atribuídas */}
+          {/* Section 1: Assigned Active Orders */}
           <div className="space-y-2.5 font-mono">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-1.5">
                 <ClipboardList className="h-4 w-4 text-black" />
-                Ordens em Execução / Fila ({activeOrders.length})
+                Active Orders & Queue ({activeOrders.length})
               </h3>
-              <span className="text-[11px] text-neutral-500">Clique para abrir</span>
+              <span className="text-[11px] text-neutral-500">Click to view order</span>
             </div>
 
             {activeOrders.length === 0 ? (
               <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-100 p-4 text-center text-xs text-neutral-500">
-                Nenhuma ordem ativa na fila desta estação.
+                No active orders currently queued for this station.
               </div>
             ) : (
               <div className="space-y-2">
@@ -278,11 +278,11 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
                           </span>
                           {isLoader ? (
                             <span className="rounded-xs bg-black text-white px-1.5 py-0.2 text-[10px] font-mono font-semibold">
-                              Linha Loader
+                              Loader Line
                             </span>
                           ) : (
                             <span className="rounded-xs bg-neutral-200 text-black px-1.5 py-0.2 text-[10px] font-mono font-semibold">
-                              Linha Standard
+                              Standard Line
                             </span>
                           )}
                           <Badge
@@ -296,9 +296,9 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
                           {order.bike_model}
                         </p>
                         <p className="text-[11px] text-neutral-500 flex items-center gap-2 mt-0.5 font-mono">
-                          <span>Qtd: {order.quantity} unid.</span>
+                          <span>Qty: {order.quantity} units</span>
                           <span>•</span>
-                          <span>Fase: {order.stage}</span>
+                          <span>Stage: {order.stage}</span>
                         </p>
                       </div>
                       <ChevronRight className="h-4 w-4 text-neutral-400 group-hover:text-black group-hover:translate-x-0.5 transition" />
@@ -309,12 +309,12 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
             )}
           </div>
 
-          {/* Seção 2: Defeitos Vinculados a esta Estação */}
+          {/* Section 2: Defects Linked to this Station */}
           <div className="space-y-2.5 font-mono">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-1.5">
                 <ShieldAlert className="h-4 w-4 text-black" />
-                Defeitos e Apontamentos ({stationDefects.length})
+                Defects & Quality Logs ({stationDefects.length})
               </h3>
               {stationDefects.length > 0 && (
                 <Button
@@ -323,7 +323,7 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
                   onClick={() => navigate('/defects')}
                   className="h-auto p-0 text-[11px] text-black font-bold hover:underline"
                 >
-                  Ver Central &rarr;
+                  View Quality Hub &rarr;
                 </Button>
               )}
             </div>
@@ -331,7 +331,7 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
             {stationDefects.length === 0 ? (
               <div className="rounded-xl border border-neutral-300 bg-neutral-100 p-3 text-center text-xs text-neutral-800 flex items-center justify-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-black" />
-                <span>Nenhum defeito aberto ou apontado para esta estação.</span>
+                <span>No open defects or quality issues reported for this station.</span>
               </div>
             ) : (
               <div className="space-y-2">
@@ -350,30 +350,30 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
                       {defect.description}
                     </p>
                     <div className="flex items-center justify-between text-[10px] text-neutral-500 pt-1 border-t border-neutral-200">
-                      <span>Componente: {defect.component}</span>
+                      <span>Component: {defect.component}</span>
                       <span className="font-bold text-black">Status: {defect.status}</span>
                     </div>
                   </div>
                 ))}
                 {stationDefects.length > 4 && (
                   <p className="text-[11px] text-center text-neutral-500">
-                    + {stationDefects.length - 4} outros defeitos registrados
+                    + {stationDefects.length - 4} more logged defects
                   </p>
                 )}
               </div>
             )}
           </div>
 
-          {/* Seção 3: Peças & Componentes Alocados */}
+          {/* Section 3: Allocated Parts & Components */}
           <div className="space-y-2.5 font-mono">
             <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-1.5">
               <Boxes className="h-4 w-4 text-black" />
-              Estoque da Bancada / Componentes ({stationParts.length})
+              Bench Inventory & Components ({stationParts.length})
             </h3>
 
             {stationParts.length === 0 ? (
               <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-100 p-3 text-center text-xs text-neutral-500">
-                Nenhum componente alocado diretamente a esta estação.
+                No components directly allocated to this station.
               </div>
             ) : (
               <div className="space-y-1.5">
@@ -390,7 +390,7 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
                       <span className="font-bold text-neutral-900">
                         {part.quantity} {part.unit}
                       </span>
-                      <p className="text-[10px] text-neutral-500">Mín: {part.min_threshold}</p>
+                      <p className="text-[10px] text-neutral-500">Min: {part.min_threshold}</p>
                     </div>
                   </div>
                 ))}

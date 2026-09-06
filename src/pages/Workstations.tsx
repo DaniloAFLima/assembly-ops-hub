@@ -66,10 +66,10 @@ export default function Workstations() {
   const [defects, setDefects] = useState<DefectRecord[]>([])
   const [loading, setLoading] = useState(true)
 
-  // Modo de exibição: Mapa (padrão) vs Cards
+  // View mode: Map (default) vs Cards
   const [viewMode, setViewMode] = useState<ViewMode>('map')
 
-  // Estação selecionada no mapa / painel
+  // Selected station on map / panel
   const [selectedStation, setSelectedStation] = useState<Workstation | null>(null)
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
 
@@ -81,7 +81,7 @@ export default function Workstations() {
   const [newStatus, setNewStatus] = useState<StationStatus>('operational')
   const [newCapacity, setNewCapacity] = useState(50)
 
-  // Station Detail Modal legado (usado no modo Cards)
+  // Station Detail Modal (used in Card mode)
   const [cardDetailModalOpen, setCardDetailModalOpen] = useState(false)
   const [cardActiveStation, setCardActiveStation] = useState<Workstation | null>(null)
 
@@ -98,7 +98,7 @@ export default function Workstations() {
       setParts(prt)
       setDefects(df)
     } catch (err) {
-      console.error('Falha ao carregar postos de trabalho:', err)
+      console.error('Failed to load workstations:', err)
     } finally {
       setLoading(false)
     }
@@ -136,8 +136,8 @@ export default function Workstations() {
         capacity_percentage: Number(newCapacity),
       })
       toast({
-        title: 'Estação criada com sucesso',
-        description: `${newStationName} foi registrada no pavilhão de montagem.`,
+        title: 'Station Created Successfully',
+        description: `${newStationName} was registered on the assembly floor.`,
       })
       setAddModalOpen(false)
       setNewStationName('')
@@ -146,8 +146,8 @@ export default function Workstations() {
       loadData()
     } catch (_err) {
       toast({
-        title: 'Erro',
-        description: 'Falha ao criar estação de trabalho. Verifique se o nome é único.',
+        title: 'Error',
+        description: 'Failed to create workstation. Please check that the name is unique.',
         variant: 'destructive',
       })
     }
@@ -166,14 +166,14 @@ export default function Workstations() {
         return (
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-black border border-black px-2 py-0.5 rounded-full font-mono">
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-            Operacional
+            Operational
           </span>
         )
       case 'maintenance':
         return (
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-neutral-900 bg-neutral-200 border border-neutral-400 px-2 py-0.5 rounded-full font-mono">
             <AlertTriangle className="w-3 h-3 text-neutral-700" />
-            Manutenção
+            Maintenance
           </span>
         )
       case 'offline':
@@ -193,7 +193,7 @@ export default function Workstations() {
     setCardDetailModalOpen(true)
   }
 
-  // Ordens para o modal de cards
+  // Orders for the cards modal
   const modalStationOrders = cardActiveStation
     ? orders.filter(
         (o) =>
@@ -212,7 +212,7 @@ export default function Workstations() {
       )
     : []
 
-  // Métricas rápidas da fábrica
+  // Factory quick metrics
   const activeOrdersCount = orders.filter(
     (o) => o.status !== 'completed' && o.status !== 'delivered',
   ).length
@@ -227,20 +227,17 @@ export default function Workstations() {
 
   return (
     <div className="space-y-6">
-      {/* Header com Título, Métricas Rápidas, Toggle de Visualização e Botão Adicionar */}
+      {/* Header with Title, Quick Metrics, View Toggle and Add Station Button */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-              Estações de Trabalho
-            </h1>
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900">Workstations</h1>
             <Badge variant="secondary" className="font-mono text-xs">
-              {workstations.length} postos ativos
+              {workstations.length} active stations
             </Badge>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            Planta esquemática do pavilhão de montagem, balanceamento de linhas Standard e Loader, e
-            monitoramento em tempo real
+            Assembly floor blueprint, Standard and Loader line balancing, and real-time monitoring
           </p>
         </div>
 
@@ -278,49 +275,49 @@ export default function Workstations() {
             className="bg-black hover:bg-neutral-800 text-white font-mono font-bold text-sm shadow-xs"
           >
             <Plus className="w-4 h-4 mr-2" />
-            Adicionar Estação
+            Add Station
           </Button>
         </div>
       </div>
 
-      {/* Cards de Métricas Consolidadas da Fábrica */}
+      {/* Consolidated Factory KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 font-mono">
         <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
           <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
-            Estações Operacionais
+            Operational Stations
           </span>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-xl font-bold text-neutral-900 font-mono">
               {workstations.filter((w) => w.status === 'operational').length} /{' '}
               {workstations.length}
             </span>
-            <span className="text-xs text-neutral-600 font-medium">100% ativas</span>
+            <span className="text-xs text-neutral-600 font-medium">100% active</span>
           </div>
         </div>
 
         <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
           <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
-            Ordens em Produção
+            Orders in Production
           </span>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-xl font-bold text-black font-mono">{activeOrdersCount}</span>
-            <span className="text-xs text-neutral-500">em esteira</span>
+            <span className="text-xs text-neutral-500">in line</span>
           </div>
         </div>
 
         <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
           <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
-            Utilização Média
+            Average Utilization
           </span>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-xl font-bold text-neutral-900 font-mono">{avgCapacity}%</span>
-            <span className="text-xs text-neutral-600 font-medium">Capacidade total</span>
+            <span className="text-xs text-neutral-600 font-medium">Total capacity</span>
           </div>
         </div>
 
         <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
           <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
-            Linhas Integradas
+            Integrated Lines
           </span>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-xl font-bold text-neutral-900 font-mono">2</span>
@@ -329,11 +326,11 @@ export default function Workstations() {
         </div>
       </div>
 
-      {/* Conteúdo Principal de acordo com o viewMode */}
+      {/* Main Content according to viewMode */}
       {viewMode === 'map' ? (
         <div className="space-y-6">
           <div className="flex flex-col lg:flex-row items-start gap-6">
-            {/* Mapa esquemático interativo da fábrica: ocupa 100% da largura quando nenhuma estação selecionada */}
+            {/* Interactive factory blueprint map: 100% width when no station selected */}
             <div className="flex-1 w-full min-w-0">
               <FactoryFloorMap
                 workstations={workstations}
@@ -343,7 +340,7 @@ export default function Workstations() {
               />
             </div>
 
-            {/* Painel lateral de monitoramento (desktop) - renderizado apenas quando uma estação está selecionada */}
+            {/* Side monitoring panel (desktop) - rendered only when a station is selected */}
             {selectedStation && (
               <div className="hidden lg:block shrink-0">
                 <StationMonitoringPanel
@@ -358,7 +355,7 @@ export default function Workstations() {
           </div>
         </div>
       ) : (
-        /* Vista alternativa em Cards clássicos */
+        /* Alternative Classic Card View */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {workstations.map((ws) => {
             const typeConfig = STAGE_CONFIG[ws.station_type]
@@ -397,30 +394,32 @@ export default function Workstations() {
 
                 <CardContent className="pt-4 space-y-4 flex-1 flex flex-col justify-between">
                   <div className="space-y-3">
-                    {/* Operador */}
+                    {/* Operator */}
                     <div className="flex items-center gap-2 text-xs text-neutral-600">
                       <User className="w-4 h-4 text-neutral-400 shrink-0" />
                       <span>
-                        Operador:{' '}
+                        Operator:{' '}
                         <strong className="text-neutral-900 font-sans">
-                          {ws.operator_name || 'Não alocado'}
+                          {ws.operator_name || 'Unassigned'}
                         </strong>
                       </span>
                     </div>
 
-                    {/* Carga Ativa */}
+                    {/* Active Load */}
                     <div className="flex items-center gap-2 text-xs text-neutral-600">
                       <ClipboardList className="w-4 h-4 text-neutral-400 shrink-0" />
                       <span>
-                        Carga Ativa:{' '}
-                        <strong className="text-black font-bold">{assignedCount} ordens</strong>
+                        Active Load:{' '}
+                        <strong className="text-black font-bold">
+                          {assignedCount} {assignedCount === 1 ? 'order' : 'orders'}
+                        </strong>
                       </span>
                     </div>
 
-                    {/* Barra de Capacidade */}
+                    {/* Capacity Bar */}
                     <div className="space-y-1.5 pt-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-neutral-500 font-medium">Capacidade Utilizada</span>
+                        <span className="text-neutral-500 font-medium">Capacity Used</span>
                         <span className="font-bold text-neutral-900">
                           {ws.capacity_percentage}%
                         </span>
@@ -430,7 +429,7 @@ export default function Workstations() {
                   </div>
 
                   <div className="pt-3 border-t border-neutral-200 flex items-center justify-between text-xs text-black font-bold group-hover:translate-x-0.5 transition-transform">
-                    <span>Ver ordens atribuídas e peças</span>
+                    <span>View assigned orders and parts</span>
                     <ArrowRight className="w-4 h-4" />
                   </div>
                 </CardContent>
@@ -440,7 +439,7 @@ export default function Workstations() {
         </div>
       )}
 
-      {/* Modal/Drawer de Monitoramento em Mobile */}
+      {/* Monitoring Modal/Drawer on Mobile */}
       <Dialog open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
         <DialogContent className="p-0 sm:max-w-lg border-none bg-transparent shadow-none max-h-[90vh]">
           {selectedStation && (
@@ -456,7 +455,7 @@ export default function Workstations() {
         </DialogContent>
       </Dialog>
 
-      {/* Modal Legado de Detalhes da Estação (Modo Cards) */}
+      {/* Legacy Station Detail Modal (Cards Mode) */}
       <Dialog open={cardDetailModalOpen} onOpenChange={setCardDetailModalOpen}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           {cardActiveStation && (
@@ -469,22 +468,21 @@ export default function Workstations() {
                   {getStatusBadge(cardActiveStation.status)}
                 </div>
                 <DialogDescription className="text-xs text-gray-500">
-                  Operador Líder:{' '}
-                  <strong>{cardActiveStation.operator_name || 'Não alocado'}</strong> • Utilização:{' '}
-                  {cardActiveStation.capacity_percentage}%
+                  Lead Operator: <strong>{cardActiveStation.operator_name || 'Unassigned'}</strong>{' '}
+                  • Utilization: {cardActiveStation.capacity_percentage}%
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-6 py-3">
-                {/* Ordens nesta estação */}
+                {/* Orders in this station */}
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-900 mb-2 flex items-center gap-1.5 font-mono">
                     <ClipboardList className="w-4 h-4 text-black" />
-                    Ordens em Execução ou Fila ({modalStationOrders.length})
+                    Active Orders & Queue ({modalStationOrders.length})
                   </h4>
                   {modalStationOrders.length === 0 ? (
                     <div className="p-4 bg-neutral-100 rounded-lg text-center text-xs text-neutral-500 border border-neutral-300 font-mono">
-                      Nenhuma ordem atribuída no momento a esta estação.
+                      No orders currently assigned to this station.
                     </div>
                   ) : (
                     <div className="divide-y divide-neutral-200 border border-neutral-300 rounded-lg overflow-hidden font-mono">
@@ -503,7 +501,7 @@ export default function Workstations() {
                               {o.bike_model}
                             </span>
                             <span className="text-neutral-500 ml-2 font-mono">
-                              ×{o.quantity} unid.
+                              ×{o.quantity} units
                             </span>
                           </div>
                           <Badge variant="outline" className="text-[10px] uppercase font-mono">
@@ -515,15 +513,15 @@ export default function Workstations() {
                   )}
                 </div>
 
-                {/* Peças estocadas nesta estação */}
+                {/* Parts stocked in this station */}
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-800 mb-2 flex items-center gap-1.5 font-mono">
                     <Boxes className="w-4 h-4 text-black" />
-                    Peças Alocadas / Estocadas nesta Estação ({modalStationParts.length})
+                    Allocated Parts & Components ({modalStationParts.length})
                   </h4>
                   {modalStationParts.length === 0 ? (
                     <div className="p-4 bg-gray-50 rounded-lg text-center text-xs text-gray-500 border border-gray-200">
-                      Nenhum componente registrado nesta localização.
+                      No components registered in this location.
                     </div>
                   ) : (
                     <div className="divide-y divide-gray-100 border border-gray-200 rounded-lg overflow-hidden max-h-48 overflow-y-auto">
@@ -547,7 +545,7 @@ export default function Workstations() {
                               {p.quantity} {p.unit}
                             </span>
                             <p className="text-[10px] text-gray-400 font-mono">
-                              Mín: {p.min_threshold}
+                              Min: {p.min_threshold}
                             </p>
                           </div>
                         </div>
@@ -564,7 +562,7 @@ export default function Workstations() {
                   onClick={() => setCardDetailModalOpen(false)}
                   className="text-xs"
                 >
-                  Fechar
+                  Close
                 </Button>
               </DialogFooter>
             </>
@@ -572,28 +570,28 @@ export default function Workstations() {
         </DialogContent>
       </Dialog>
 
-      {/* Modal Adicionar Estação */}
+      {/* Add Station Modal */}
       <Dialog open={addModalOpen} onOpenChange={setAddModalOpen}>
         <DialogContent className="max-w-md">
           <form onSubmit={handleCreateStation}>
             <DialogHeader>
               <DialogTitle className="text-base font-bold text-gray-900">
-                Adicionar Estação de Trabalho
+                Add Workstation
               </DialogTitle>
               <DialogDescription className="text-xs text-gray-500">
-                Cadastrar um novo posto de produção no pavilhão de montagem
+                Register a new production station on the assembly floor
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-4">
               <div className="space-y-1.5">
                 <Label htmlFor="ws_name" className="text-xs font-semibold text-gray-700">
-                  Nome da Estação *
+                  Station Name *
                 </Label>
                 <Input
                   id="ws_name"
                   required
-                  placeholder="Ex: Station 06 — Testes de Bateria"
+                  placeholder="e.g. Station 06 — Battery Testing"
                   value={newStationName}
                   onChange={(e) => setNewStationName(e.target.value)}
                   className="h-9 text-xs"
@@ -602,7 +600,7 @@ export default function Workstations() {
 
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-gray-700">
-                  Especialização do Posto *
+                  Station Specialization *
                 </Label>
                 <Select
                   value={newStationType}
@@ -612,22 +610,22 @@ export default function Workstations() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="parts_receiving">1. Recepção de Peças</SelectItem>
-                    <SelectItem value="frame_assembly">2. Montagem de Quadro</SelectItem>
-                    <SelectItem value="electrical_wiring">3. Fiação Elétrica</SelectItem>
-                    <SelectItem value="quality_control">4. Controle de Qualidade</SelectItem>
-                    <SelectItem value="final_packaging">5. Embalagem Final</SelectItem>
+                    <SelectItem value="parts_receiving">1. Parts Receiving</SelectItem>
+                    <SelectItem value="frame_assembly">2. Frame Assembly</SelectItem>
+                    <SelectItem value="electrical_wiring">3. Electrical Wiring</SelectItem>
+                    <SelectItem value="quality_control">4. Quality Control</SelectItem>
+                    <SelectItem value="final_packaging">5. Final Packaging</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="ws_operator" className="text-xs font-semibold text-gray-700">
-                  Operador Líder Atribuído
+                  Assigned Lead Operator
                 </Label>
                 <Input
                   id="ws_operator"
-                  placeholder="Ex: Carlos Silva"
+                  placeholder="e.g. Carlos Silva"
                   value={newOperator}
                   onChange={(e) => setNewOperator(e.target.value)}
                   className="h-9 text-xs"
@@ -635,14 +633,14 @@ export default function Workstations() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-gray-700">Status Operacional</Label>
+                <Label className="text-xs font-semibold text-gray-700">Operational Status</Label>
                 <Select value={newStatus} onValueChange={(v) => setNewStatus(v as StationStatus)}>
                   <SelectTrigger className="h-9 text-xs bg-white border-gray-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="operational">Operacional</SelectItem>
-                    <SelectItem value="maintenance">Manutenção</SelectItem>
+                    <SelectItem value="operational">Operational</SelectItem>
+                    <SelectItem value="maintenance">Maintenance</SelectItem>
                     <SelectItem value="offline">Offline</SelectItem>
                   </SelectContent>
                 </Select>
@@ -651,7 +649,7 @@ export default function Workstations() {
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
                   <Label htmlFor="ws_cap" className="text-xs font-semibold text-gray-700">
-                    Capacidade Inicial Utilizada (%)
+                    Initial Capacity Utilization (%)
                   </Label>
                   <span className="font-bold text-gray-800">{newCapacity}%</span>
                 </div>
@@ -675,14 +673,14 @@ export default function Workstations() {
                 onClick={() => setAddModalOpen(false)}
                 className="text-xs"
               >
-                Cancelar
+                Cancel
               </Button>
               <Button
                 type="submit"
                 size="sm"
                 className="text-xs bg-black hover:bg-neutral-800 text-white font-mono font-bold"
               >
-                Cadastrar Estação
+                Register Station
               </Button>
             </DialogFooter>
           </form>
