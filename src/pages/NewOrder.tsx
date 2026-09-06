@@ -292,7 +292,7 @@ export default function NewOrder() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="text-xs h-9 bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold"
+                className="text-xs h-9 bg-black hover:bg-neutral-800 text-white font-mono font-bold"
               >
                 {loading ? 'Submitting Order...' : 'Create Assembly Order'}
               </Button>

@@ -196,7 +196,7 @@ export default function Inventory() {
             setSku(`PRT-${Math.floor(100 + Math.random() * 900)}`)
             setAddModalOpen(true)
           }}
-          className="bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm shadow-xs"
+          className="bg-black hover:bg-neutral-800 text-white font-mono font-bold text-sm shadow-xs"
         >
           <Plus className="w-4 h-4 mr-2" />
           Add Part
@@ -207,44 +207,44 @@ export default function Inventory() {
       {lowStockItems.length > 0 && (
         <div
           onClick={() => setStatusFilter('low_stock')}
-          className="p-4 bg-amber-50 border border-amber-200 rounded-xl cursor-pointer hover:bg-amber-100/70 transition flex items-center justify-between text-amber-900"
+          className="p-4 bg-neutral-100 border border-neutral-300 rounded-xl cursor-pointer hover:bg-neutral-200 transition flex items-center justify-between text-neutral-900 font-mono"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-black text-white flex items-center justify-center shrink-0">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+              <p className="text-xs font-bold uppercase tracking-wider text-black">
                 Low Stock Warning
               </p>
-              <p className="text-xs text-amber-900">
+              <p className="text-xs text-neutral-700">
                 ⚠ <strong>{lowStockItems.length} parts</strong> are currently below their minimum
                 stock threshold. Click to filter and review replenishment.
               </p>
             </div>
           </div>
-          <span className="text-xs font-semibold text-amber-800 underline">Filter Low Stock →</span>
+          <span className="text-xs font-bold text-black underline">Filter Low Stock →</span>
         </div>
       )}
 
       {/* Filter / Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs space-y-3">
+      <div className="bg-white p-4 rounded-xl border border-neutral-300 shadow-xs space-y-3 font-mono">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* Search */}
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <Input
               type="text"
               placeholder="Search part name or SKU..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 text-xs h-9 bg-gray-50 border-gray-200 focus-visible:ring-1 focus-visible:ring-[#16A34A]"
+              className="pl-9 text-xs h-9 bg-neutral-100 border-neutral-300 focus-visible:ring-1 focus-visible:ring-black"
             />
           </div>
 
           {/* Category Dropdown */}
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="h-9 text-xs bg-gray-50 border-gray-200 focus:ring-1 focus:ring-[#16A34A]">
+            <SelectTrigger className="h-9 text-xs bg-neutral-100 border-neutral-300 focus:ring-1 focus:ring-black">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
@@ -259,7 +259,7 @@ export default function Inventory() {
 
           {/* Stock Status Filter */}
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-9 text-xs bg-gray-50 border-gray-200 focus:ring-1 focus:ring-[#16A34A]">
+            <SelectTrigger className="h-9 text-xs bg-neutral-100 border-neutral-300 focus:ring-1 focus:ring-black">
               <SelectValue placeholder="All Stock Levels" />
             </SelectTrigger>
             <SelectContent>
@@ -336,23 +336,23 @@ export default function Inventory() {
                             ? 'bg-rose-100 text-rose-800'
                             : isLowStock
                               ? 'bg-amber-100 text-amber-800'
-                              : 'bg-emerald-50 text-emerald-800'
+                              : 'bg-neutral-100 text-neutral-900 border border-neutral-300'
                         }`}
                       >
                         {part.quantity} {part.unit}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-gray-600">
+                    <td className="py-3.5 px-4 text-xs text-neutral-600 font-mono">
                       {part.min_threshold} {part.unit}
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-gray-600">
+                    <td className="py-3.5 px-4 text-xs text-neutral-600 font-mono">
                       {part.station_location || 'General Storage'}
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <div className="inline-flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-lg p-0.5">
+                      <div className="inline-flex items-center gap-1.5 bg-neutral-100 border border-neutral-300 rounded-lg p-0.5 font-mono">
                         <button
                           onClick={() => handleUpdateQuantity(part, -1)}
-                          className="w-7 h-7 rounded hover:bg-gray-200 text-gray-700 flex items-center justify-center transition"
+                          className="w-7 h-7 rounded hover:bg-neutral-200 text-neutral-700 flex items-center justify-center transition"
                           title="Decrease by 1"
                         >
                           <Minus className="w-3.5 h-3.5" />
@@ -362,7 +362,7 @@ export default function Inventory() {
                         </span>
                         <button
                           onClick={() => handleUpdateQuantity(part, 1)}
-                          className="w-7 h-7 rounded hover:bg-gray-200 text-gray-700 flex items-center justify-center transition"
+                          className="w-7 h-7 rounded hover:bg-neutral-200 text-neutral-700 flex items-center justify-center transition"
                           title="Increase by 1"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -378,9 +378,9 @@ export default function Inventory() {
       </div>
 
       {/* Inventory Mobile Cards */}
-      <div className="md:hidden space-y-3">
+      <div className="md:hidden space-y-3 font-mono">
         {filteredParts.length === 0 ? (
-          <div className="p-8 text-center text-xs text-gray-500 bg-white rounded-xl border border-gray-200">
+          <div className="p-8 text-center text-xs text-neutral-500 bg-white rounded-xl border border-neutral-300 font-mono">
             No parts found matching your criteria.
           </div>
         ) : (
@@ -389,23 +389,27 @@ export default function Inventory() {
             const isLowStock = part.quantity > 0 && part.quantity <= part.min_threshold
 
             return (
-              <Card key={part.id} className="border-gray-200 shadow-xs bg-white">
+              <Card key={part.id} className="border-neutral-300 shadow-xs bg-white font-mono">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="font-mono text-xs font-bold text-gray-600">{part.sku}</span>
-                      <h3 className="font-bold text-sm text-gray-900 mt-0.5">{part.part_name}</h3>
-                      <p className="text-xs text-gray-500 capitalize">
+                      <span className="font-mono text-xs font-bold text-neutral-600">
+                        {part.sku}
+                      </span>
+                      <h3 className="font-bold text-sm text-neutral-900 mt-0.5 font-sans">
+                        {part.part_name}
+                      </h3>
+                      <p className="text-xs text-neutral-500 capitalize">
                         Category: {part.category} • Location: {part.station_location || 'Central'}
                       </p>
                     </div>
                     <span
-                      className={`text-xs font-bold px-2 py-0.5 rounded ${
+                      className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
                         isOutOfStock
-                          ? 'bg-rose-100 text-rose-800'
+                          ? 'bg-black text-white'
                           : isLowStock
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-emerald-100 text-emerald-800'
+                            ? 'bg-neutral-300 text-black'
+                            : 'bg-neutral-100 text-black border border-neutral-300'
                       }`}
                     >
                       {part.quantity} {part.unit}
@@ -581,7 +585,7 @@ export default function Inventory() {
                 type="submit"
                 disabled={modalLoading}
                 size="sm"
-                className="text-xs bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold"
+                className="text-xs bg-black hover:bg-neutral-800 text-white font-mono font-bold"
               >
                 {modalLoading ? 'Saving...' : 'Add Part to Catalog'}
               </Button>

@@ -301,7 +301,7 @@ export default function OrderDetail() {
     return (
       <div className="flex h-64 items-center justify-center">
         <div className="flex flex-col items-center gap-2">
-          <div className="w-8 h-8 rounded-full border-4 border-[#16A34A] border-t-transparent animate-spin" />
+          <div className="w-8 h-8 rounded-full border-4 border-black border-t-transparent animate-spin" />
           <span className="text-xs text-gray-500 font-medium">Loading order details...</span>
         </div>
       </div>
@@ -339,39 +339,42 @@ export default function OrderDetail() {
       <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+            <h1 className="text-2xl font-bold tracking-tight text-neutral-900 font-mono">
               Order #{order.order_id}
             </h1>
             <Badge
               className={
                 order.priority === 'high'
-                  ? 'bg-rose-100 text-rose-800 border-rose-200'
+                  ? 'bg-black text-white border-black font-mono font-bold'
                   : order.priority === 'medium'
-                    ? 'bg-amber-100 text-amber-800 border-amber-200'
-                    : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    ? 'bg-neutral-200 text-neutral-900 border-neutral-400 font-mono font-bold'
+                    : 'bg-neutral-100 text-neutral-800 border-neutral-300 font-mono font-semibold'
               }
             >
               {order.priority.toUpperCase()} PRIORITY
             </Badge>
-            <Badge variant="outline" className="text-xs uppercase bg-gray-50 text-gray-700">
+            <Badge
+              variant="outline"
+              className="text-xs uppercase bg-neutral-100 text-neutral-800 border-neutral-300 font-mono"
+            >
               {order.status.replace('_', ' ')}
             </Badge>
           </div>
-          <p className="text-sm font-semibold text-emerald-700 mt-1">
+          <p className="text-sm font-bold text-black mt-1 font-mono">
             {order.bike_model} • {order.quantity} {order.quantity === 1 ? 'unit' : 'units'}
           </p>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-neutral-500 mt-0.5 font-mono">
             Created on {new Date(order.created).toLocaleDateString()} by Production Team
           </p>
         </div>
 
         {/* Quick action buttons top */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 font-mono">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setNoteModalOpen(true)}
-            className="text-xs h-9 border-gray-200"
+            className="text-xs h-9 border-neutral-300 hover:bg-neutral-100 text-black"
           >
             <FileText className="w-3.5 h-3.5 mr-1.5" />
             Add Note
@@ -380,7 +383,7 @@ export default function OrderDetail() {
             <Button
               size="sm"
               onClick={handleNextStage}
-              className="text-xs h-9 bg-[#16A34A] hover:bg-[#15803D] text-white shadow-xs font-semibold"
+              className="text-xs h-9 bg-black hover:bg-neutral-800 text-white shadow-xs font-bold"
             >
               Move to Next Stage
               <ArrowRight className="w-4 h-4 ml-1.5" />
@@ -390,7 +393,7 @@ export default function OrderDetail() {
             <Button
               size="sm"
               onClick={handleCompleteOrder}
-              className="text-xs h-9 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs font-semibold"
+              className="text-xs h-9 bg-black hover:bg-neutral-800 text-white shadow-xs font-bold"
             >
               <CheckCircle2 className="w-4 h-4 mr-1.5" />
               Mark Completed
@@ -400,22 +403,22 @@ export default function OrderDetail() {
       </div>
 
       {/* Progress Stepper (Horizontal 5 stages) */}
-      <Card className="border-gray-200 shadow-xs">
-        <CardHeader className="pb-3 border-b border-gray-100">
-          <CardTitle className="text-sm font-bold text-gray-900">
+      <Card className="border-neutral-300 shadow-xs font-mono">
+        <CardHeader className="pb-3 border-b border-neutral-200">
+          <CardTitle className="text-sm font-bold text-neutral-900 font-mono uppercase">
             Assembly Pipeline Tracker
           </CardTitle>
-          <CardDescription className="text-xs text-gray-500">
+          <CardDescription className="text-xs text-neutral-500 font-mono">
             Sequential stages from receiving parts to boxing and shipping
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
           <div className="relative">
             {/* Background connecting line */}
-            <div className="hidden sm:block absolute top-5 left-10 right-10 h-0.5 bg-gray-200 z-0" />
+            <div className="hidden sm:block absolute top-5 left-10 right-10 h-0.5 bg-neutral-200 z-0" />
             {/* Active connecting line */}
             <div
-              className="hidden sm:block absolute top-5 left-10 h-0.5 bg-[#16A34A] z-0 transition-all duration-500"
+              className="hidden sm:block absolute top-5 left-10 h-0.5 bg-black z-0 transition-all duration-500"
               style={{
                 width: `${(currentStageIndex / (STAGES_ORDERED.length - 1)) * 80}%`,
               }}
@@ -426,7 +429,6 @@ export default function OrderDetail() {
                 const cfg = STAGE_CONFIG[stageKey]
                 const isPassed = currentStageIndex > idx
                 const isCurrent = currentStageIndex === idx
-                const isUpcoming = currentStageIndex < idx
 
                 return (
                   <div
@@ -436,27 +438,27 @@ export default function OrderDetail() {
                     <div
                       className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-sm ${
                         isPassed
-                          ? 'bg-[#16A34A] text-white ring-4 ring-emerald-50'
+                          ? 'bg-black text-white ring-4 ring-neutral-200'
                           : isCurrent
-                            ? 'bg-white border-2 border-[#16A34A] text-[#16A34A] ring-4 ring-emerald-100 animate-pulse'
-                            : 'bg-gray-100 border border-gray-200 text-gray-400'
+                            ? 'bg-white border-2 border-black text-black ring-4 ring-neutral-200 animate-pulse'
+                            : 'bg-neutral-100 border border-neutral-300 text-neutral-400'
                       }`}
                     >
                       {isPassed ? <Check className="w-5 h-5 text-white" /> : idx + 1}
                     </div>
                     <div className="min-w-0">
                       <p
-                        className={`text-xs font-semibold ${
+                        className={`text-xs font-bold ${
                           isCurrent
-                            ? 'text-gray-900 font-bold'
+                            ? 'text-black'
                             : isPassed
-                              ? 'text-emerald-700'
-                              : 'text-gray-400'
+                              ? 'text-neutral-900'
+                              : 'text-neutral-400'
                         }`}
                       >
                         {cfg.label}
                       </p>
-                      <span className="text-[10px] text-gray-400">
+                      <span className="text-[10px] text-neutral-500">
                         {isPassed ? 'Completed' : isCurrent ? 'Active Work' : 'Pending'}
                       </span>
                     </div>
@@ -503,7 +505,7 @@ export default function OrderDetail() {
                 <select
                   value={selectedStation}
                   onChange={(e) => handleWorkstationChange(e.target.value)}
-                  className="w-full text-xs h-9 rounded-lg border border-gray-200 bg-white px-2 focus:ring-1 focus:ring-[#16A34A] focus:outline-none"
+                  className="w-full text-xs h-9 rounded-lg border border-neutral-300 bg-white px-2 focus:ring-1 focus:ring-black focus:outline-none font-mono"
                 >
                   <option value="">Unassigned</option>
                   {workstations.map((ws) => (
@@ -586,8 +588,8 @@ export default function OrderDetail() {
                           <span
                             className={
                               item.isSufficient
-                                ? 'text-emerald-700 font-bold'
-                                : 'text-red-600 font-bold'
+                                ? 'text-black font-bold'
+                                : 'text-neutral-600 font-bold'
                             }
                           >
                             {item.quantity}
@@ -595,13 +597,13 @@ export default function OrderDetail() {
                         </td>
                         <td className="py-3 px-4">
                           {item.isSufficient ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                              <Check className="w-3 h-3 text-emerald-600" />
+                            <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-white bg-black px-2 py-0.5 rounded-full">
+                              <Check className="w-3 h-3 text-white" />
                               Ready
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full border border-red-200">
-                              <AlertCircle className="w-3 h-3 text-red-600" />
+                            <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-neutral-900 bg-neutral-200 border border-neutral-400 px-2 py-0.5 rounded-full">
+                              <AlertCircle className="w-3 h-3 text-neutral-700" />
                               Shortage
                             </span>
                           )}
@@ -659,16 +661,18 @@ export default function OrderDetail() {
               <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-200">
                 {timeline.map((event) => (
                   <div key={event.id} className="relative group">
-                    <div className="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#16A34A] ring-4 ring-white" />
+                    <div className="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-black ring-4 ring-white" />
                     <div>
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-bold text-gray-900">{event.title}</p>
-                        <span className="text-[10px] text-gray-400">{event.time}</span>
+                        <p className="text-xs font-bold text-neutral-900 font-mono">
+                          {event.title}
+                        </p>
+                        <span className="text-[10px] text-neutral-400 font-mono">{event.time}</span>
                       </div>
-                      <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                      <p className="text-xs text-neutral-600 mt-1 leading-relaxed">
                         {event.description}
                       </p>
-                      <p className="text-[10px] text-emerald-700 font-medium mt-1">
+                      <p className="text-[10px] text-neutral-800 font-mono font-semibold mt-1">
                         By: {event.author}
                       </p>
                     </div>
@@ -713,7 +717,7 @@ export default function OrderDetail() {
             <Button
               size="sm"
               onClick={handleAddNote}
-              className="text-xs bg-[#16A34A] hover:bg-[#15803D] text-white"
+              className="text-xs bg-black hover:bg-neutral-800 text-white font-mono font-bold"
             >
               Save Note
             </Button>

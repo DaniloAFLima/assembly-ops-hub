@@ -180,20 +180,20 @@ export default function Index() {
     switch (priority) {
       case 'high':
         return (
-          <Badge className="bg-rose-100 text-rose-800 border-rose-200 hover:bg-rose-100">
+          <Badge className="bg-black text-white border-black font-mono font-bold hover:bg-neutral-800">
             High
           </Badge>
         )
       case 'medium':
         return (
-          <Badge className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100">
+          <Badge className="bg-neutral-200 text-neutral-900 border-neutral-400 font-mono font-bold hover:bg-neutral-200">
             Medium
           </Badge>
         )
       case 'low':
       default:
         return (
-          <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-100">
+          <Badge className="bg-neutral-100 text-neutral-700 border-neutral-300 font-mono font-medium hover:bg-neutral-100">
             Low
           </Badge>
         )
@@ -217,16 +217,16 @@ export default function Index() {
   return (
     <div className="space-y-6">
       {/* Welcome Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-neutral-300 shadow-xs">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 font-mono">
             Welcome back, {user?.name?.split(' ')[0] || 'Operator'}
           </h1>
-          <p className="text-sm text-gray-500 mt-1 flex items-center gap-2">
+          <p className="text-sm text-neutral-500 mt-1 flex items-center gap-2 font-mono">
             <span>{todayFormatted}</span>
             <span>•</span>
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-flex items-center gap-1 font-bold text-black">
+              <span className="w-2 h-2 rounded-full bg-black animate-pulse" />
               {activeOrdersList.length} orders in progress
             </span>
           </p>
@@ -236,7 +236,7 @@ export default function Index() {
             variant="outline"
             size="sm"
             onClick={fetchData}
-            className="text-xs h-9 border-gray-200 hover:bg-gray-50 text-gray-700"
+            className="text-xs h-9 border-neutral-300 hover:bg-neutral-100 text-neutral-800 font-mono"
           >
             <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
             Refresh
@@ -244,7 +244,7 @@ export default function Index() {
           <Button
             size="sm"
             onClick={() => navigate('/orders/new')}
-            className="text-xs h-9 bg-[#16A34A] hover:bg-[#15803D] text-white shadow-xs font-semibold"
+            className="text-xs h-9 bg-black hover:bg-neutral-800 text-white shadow-xs font-mono font-bold"
           >
             <Plus className="w-4 h-4 mr-1.5" />
             New Assembly Order
@@ -266,32 +266,32 @@ export default function Index() {
             }
           }}
           aria-label="View Active Assembly Orders"
-          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#16A34A] rounded-xl"
+          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-black rounded-xl"
         >
-          <Card className="relative overflow-hidden border-gray-200 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full">
+          <Card className="relative overflow-hidden border-neutral-300 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-emerald-700 transition">
+                  <p className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500 group-hover:text-black transition">
                     Active Orders
                   </p>
                   <div className="flex items-baseline gap-2 mt-2">
-                    <span className="text-3xl font-bold text-gray-900">{animatedActive}</span>
-                    <span className="text-xs font-medium text-emerald-600 flex items-center">
-                      <TrendingUp className="w-3 h-3 mr-0.5" />
+                    <span className="text-3xl font-bold font-mono text-neutral-900">{animatedActive}</span>
+                    <span className="text-xs font-mono font-medium text-neutral-600 flex items-center">
+                      <TrendingUp className="w-3 h-3 mr-0.5 text-black" />
                       in shop
                     </span>
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-[#16A34A] group-hover:bg-[#16A34A] group-hover:text-white transition">
+                <div className="w-12 h-12 rounded-xl bg-neutral-100 border border-neutral-300 flex items-center justify-center text-black group-hover:bg-black group-hover:text-white transition">
                   <Layers className="w-6 h-6" />
                 </div>
               </div>
-              <div className="mt-3 flex items-center text-[11px] font-semibold text-emerald-700 gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="mt-3 flex items-center text-[11px] font-mono font-bold text-black gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <span>View all orders</span>
                 <ArrowRight className="w-3 h-3" />
               </div>
-              <Layers className="w-24 h-24 absolute -right-4 -bottom-4 text-emerald-950/[0.03] pointer-events-none" />
+              <Layers className="w-24 h-24 absolute -right-4 -bottom-4 text-neutral-900/[0.03] pointer-events-none" />
             </CardContent>
           </Card>
         </div>
@@ -308,34 +308,34 @@ export default function Index() {
             }
           }}
           aria-label="View Completed Units & Orders"
-          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-blue-600 rounded-xl"
+          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-black rounded-xl"
         >
-          <Card className="relative overflow-hidden border-gray-200 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full">
+          <Card className="relative overflow-hidden border-neutral-300 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-blue-700 transition">
+                  <p className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500 group-hover:text-black transition">
                     Units Completed
                   </p>
                   <div className="flex items-baseline gap-2 mt-2">
-                    <span className="text-3xl font-bold text-gray-900">{animatedCompleted}</span>
-                    <span className="text-xs font-medium text-gray-500">bikes built</span>
+                    <span className="text-3xl font-bold font-mono text-neutral-900">{animatedCompleted}</span>
+                    <span className="text-xs font-mono font-medium text-neutral-500">bikes built</span>
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition">
+                <div className="w-12 h-12 rounded-xl bg-neutral-100 border border-neutral-300 flex items-center justify-center text-black group-hover:bg-black group-hover:text-white transition">
                   <CheckCircle className="w-6 h-6" />
                 </div>
               </div>
-              <div className="mt-3 flex items-center text-[11px] font-semibold text-blue-700 gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="mt-3 flex items-center text-[11px] font-mono font-bold text-black gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <span>View completed runs</span>
                 <ArrowRight className="w-3 h-3" />
               </div>
-              <CheckCircle className="w-24 h-24 absolute -right-4 -bottom-4 text-blue-950/[0.03] pointer-events-none" />
+              <CheckCircle className="w-24 h-24 absolute -right-4 -bottom-4 text-neutral-900/[0.03] pointer-events-none" />
             </CardContent>
           </Card>
         </div>
 
-        {/* Card 3: Total Rework Hours (NEW focus replacing Parts in Stock) -> /defects */}
+        {/* Card 3: Total Rework Hours -> /defects */}
         <div
           role="button"
           tabIndex={0}
@@ -347,33 +347,33 @@ export default function Index() {
             }
           }}
           aria-label="View Rework Resolution Hours & Defects"
-          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-indigo-600 rounded-xl"
+          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-black rounded-xl"
         >
-          <Card className="relative overflow-hidden border-gray-200 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full">
+          <Card className="relative overflow-hidden border-neutral-300 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-indigo-700 transition">
+                  <p className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500 group-hover:text-black transition">
                     Total Rework Hours
                   </p>
                   <div className="flex items-baseline gap-2 mt-2">
-                    <span className="text-3xl font-bold text-gray-900">{animatedReworkHours}h</span>
-                    <span className="text-xs font-medium text-gray-500">
+                    <span className="text-3xl font-bold font-mono text-neutral-900">{animatedReworkHours}h</span>
+                    <span className="text-xs font-mono font-medium text-neutral-500">
                       {totalReworkCost > 0
                         ? `${totalReworkCost.toLocaleString()} SEK`
                         : '172.6 Kr/h'}
                     </span>
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition">
+                <div className="w-12 h-12 rounded-xl bg-neutral-100 border border-neutral-300 flex items-center justify-center text-black group-hover:bg-black group-hover:text-white transition">
                   <Wrench className="w-6 h-6" />
                 </div>
               </div>
-              <div className="mt-3 flex items-center text-[11px] font-semibold text-indigo-700 gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="mt-3 flex items-center text-[11px] font-mono font-bold text-black gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <span>View rework analytics</span>
                 <ArrowRight className="w-3 h-3" />
               </div>
-              <Wrench className="w-24 h-24 absolute -right-4 -bottom-4 text-indigo-950/[0.03] pointer-events-none" />
+              <Wrench className="w-24 h-24 absolute -right-4 -bottom-4 text-neutral-900/[0.03] pointer-events-none" />
             </CardContent>
           </Card>
         </div>
@@ -390,45 +390,37 @@ export default function Index() {
             }
           }}
           aria-label="View Quality & Defects page"
-          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-amber-500 rounded-xl"
+          className="cursor-pointer group focus:outline-none focus:ring-2 focus:ring-black rounded-xl"
         >
           <Card
-            className={`relative overflow-hidden border-gray-200 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full ${
-              activeDefectsCount > 0 ? 'border-amber-200' : ''
+            className={`relative overflow-hidden border-neutral-300 bg-white group-hover:shadow-md group-hover:-translate-y-1 transition-all duration-200 h-full ${
+              activeDefectsCount > 0 ? 'border-black' : ''
             }`}
           >
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-amber-700 transition">
+                  <p className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500 group-hover:text-black transition">
                     Quality / Active Defects
                   </p>
                   <div className="flex items-baseline gap-2 mt-2">
-                    <span
-                      className={`text-3xl font-bold ${
-                        activeDefectsCount > 0 ? 'text-amber-600' : 'text-gray-900'
-                      }`}
-                    >
+                    <span className="text-3xl font-bold font-mono text-neutral-900">
                       {animatedActiveDefects}
                     </span>
-                    <span className="text-xs font-medium text-gray-500">open tickets</span>
+                    <span className="text-xs font-mono font-medium text-neutral-500">open tickets</span>
                   </div>
                 </div>
                 <div
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center transition ${
-                    activeDefectsCount > 0
-                      ? 'bg-amber-100 text-amber-700 group-hover:bg-amber-600 group-hover:text-white'
-                      : 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white'
-                  }`}
+                  className="w-12 h-12 rounded-xl border border-neutral-300 flex items-center justify-center transition bg-neutral-100 text-black group-hover:bg-black group-hover:text-white"
                 >
                   <ShieldAlert className="w-6 h-6" />
                 </div>
               </div>
-              <div className="mt-3 flex items-center text-[11px] font-semibold text-amber-700 gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="mt-3 flex items-center text-[11px] font-mono font-bold text-black gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <span>Go to Defects & QC</span>
                 <ArrowRight className="w-3 h-3" />
               </div>
-              <AlertTriangle className="w-24 h-24 absolute -right-4 -bottom-4 text-amber-950/[0.03] pointer-events-none" />
+              <AlertTriangle className="w-24 h-24 absolute -right-4 -bottom-4 text-neutral-900/[0.03] pointer-events-none" />
             </CardContent>
           </Card>
         </div>
@@ -460,7 +452,7 @@ export default function Index() {
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/orders')}
-                className="text-xs h-8 text-[#16A34A] hover:text-[#15803D] font-semibold"
+                className="text-xs h-8 text-black hover:underline font-mono font-bold"
               >
                 All Orders →
               </Button>
@@ -486,24 +478,23 @@ export default function Index() {
                     }
                   }}
                   aria-label={`Inspect ${cfg.label} in Workstations`}
-                  className="relative p-3.5 rounded-xl border border-gray-200 bg-gray-50/60 hover:bg-white hover:border-emerald-400 hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-[#16A34A]"
+                  className="relative p-3.5 rounded-xl border border-neutral-300 bg-neutral-100 hover:bg-white hover:border-black hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-black font-mono"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span
-                      className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white group-hover:scale-105 transition"
-                      style={{ backgroundColor: cfg.color }}
+                      className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white group-hover:scale-105 transition bg-black"
                     >
                       {idx + 1}
                     </span>
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-gray-200 text-gray-700 group-hover:border-emerald-300">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-neutral-300 text-neutral-800 group-hover:border-black">
                       {count} {count === 1 ? 'order' : 'orders'}
                     </span>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-gray-800 line-clamp-1 group-hover:text-emerald-800">
+                    <p className="text-xs font-bold text-neutral-900 line-clamp-1 group-hover:text-black">
                       {cfg.label}
                     </p>
-                    <p className="text-[11px] text-gray-500 mt-0.5">
+                    <p className="text-[11px] text-neutral-500 mt-0.5">
                       {stageKey === 'parts_receiving' && 'Station 01 — Parts Receiving'}
                       {stageKey === 'frame_assembly' && 'Station 02 — Frame Assembly'}
                       {stageKey === 'electrical_wiring' && 'Station 03 — Electrical Wiring'}
@@ -528,18 +519,18 @@ export default function Index() {
               }
             }}
             aria-label="View orders by stage in Orders list"
-            className="pt-4 border-t border-gray-100 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#16A34A] rounded-xl"
+            className="pt-4 border-t border-neutral-200 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-black rounded-xl font-mono"
           >
             <div className="flex items-center justify-between mb-4">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-emerald-700 transition">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-600 group-hover:text-black transition">
                 Orders Distribution by Stage (click to filter orders)
               </h4>
-              <span className="text-[11px] text-emerald-700 font-semibold opacity-0 group-hover:opacity-100 transition flex items-center gap-1">
+              <span className="text-[11px] text-black font-bold opacity-0 group-hover:opacity-100 transition flex items-center gap-1">
                 Open Orders Pipeline <ArrowRight className="w-3 h-3" />
               </span>
             </div>
 
-            <div className="h-44 flex items-end justify-between gap-3 sm:gap-6 px-2 sm:px-6 pt-6 pb-2 bg-gray-50/50 group-hover:bg-emerald-50/30 rounded-xl border border-gray-100 group-hover:border-emerald-200 transition">
+            <div className="h-44 flex items-end justify-between gap-3 sm:gap-6 px-2 sm:px-6 pt-6 pb-2 bg-neutral-100 group-hover:bg-neutral-200/50 rounded-xl border border-neutral-300 group-hover:border-black transition">
               {STAGES_ORDERED.map((stageKey) => {
                 const cfg = STAGE_CONFIG[stageKey]
                 const count = stageCounts[stageKey]
@@ -550,11 +541,11 @@ export default function Index() {
                     key={stageKey}
                     className="flex-1 flex flex-col items-center gap-2 h-full justify-end group/bar"
                   >
-                    <div className="text-xs font-bold text-gray-800 transition-transform group-hover/bar:-translate-y-1">
+                    <div className="text-xs font-bold text-neutral-900 transition-transform group-hover/bar:-translate-y-1">
                       {count}
                     </div>
                     <div
-                      className="w-full max-w-[48px] bg-gray-200 rounded-t-lg overflow-hidden flex flex-col justify-end"
+                      className="w-full max-w-[48px] bg-neutral-200 rounded-t-lg overflow-hidden flex flex-col justify-end"
                       style={{ height: '70%' }}
                     >
                       <div
@@ -565,7 +556,7 @@ export default function Index() {
                         }}
                       />
                     </div>
-                    <span className="text-[10px] sm:text-[11px] font-medium text-gray-600 text-center line-clamp-1 truncate max-w-full">
+                    <span className="text-[10px] sm:text-[11px] font-medium text-neutral-600 text-center line-clamp-1 truncate max-w-full">
                       {cfg.label.split(' ')[0]}
                     </span>
                   </div>
@@ -577,13 +568,13 @@ export default function Index() {
       </Card>
 
       {/* Active Assembly Orders Table — Each row is clickable to /orders/:id */}
-      <Card className="border-gray-200 shadow-xs">
-        <CardHeader className="p-5 border-b border-gray-100 flex flex-row items-center justify-between">
+      <Card className="border-neutral-300 shadow-xs font-mono">
+        <CardHeader className="p-5 border-b border-neutral-200 flex flex-row items-center justify-between">
           <div>
-            <CardTitle className="text-base font-bold text-gray-900">
+            <CardTitle className="text-base font-bold text-neutral-900">
               Active Assembly Orders
             </CardTitle>
-            <CardDescription className="text-xs text-gray-500">
+            <CardDescription className="text-xs text-neutral-500 font-mono">
               Top 5 most recent orders in progress (click any row to view full detail)
             </CardDescription>
           </div>
@@ -591,7 +582,7 @@ export default function Index() {
             variant="ghost"
             size="sm"
             onClick={() => navigate('/orders')}
-            className="text-xs text-[#16A34A] hover:text-[#15803D] font-semibold flex items-center gap-1"
+            className="text-xs text-black hover:underline font-bold flex items-center gap-1 font-mono"
           >
             <span>View all ({orders.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -599,22 +590,22 @@ export default function Index() {
         </CardHeader>
         <CardContent className="p-0">
           {recentActiveOrders.length === 0 ? (
-            <div className="p-8 text-center text-xs text-gray-500">
+            <div className="p-8 text-center text-xs text-neutral-500 font-mono">
               No orders currently in progress. Create an order to begin.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-gray-50/80 text-[11px] uppercase tracking-wider text-gray-500 border-b border-gray-100">
+              <table className="w-full text-left text-sm font-mono">
+                <thead className="bg-neutral-100 text-[11px] uppercase tracking-wider text-neutral-600 border-b border-neutral-300">
                   <tr>
-                    <th className="py-3 px-4 font-semibold">Order ID</th>
-                    <th className="py-3 px-4 font-semibold">Bike Model</th>
-                    <th className="py-3 px-4 font-semibold">Stage</th>
-                    <th className="py-3 px-4 font-semibold">Progress</th>
-                    <th className="py-3 px-4 font-semibold">Priority</th>
+                    <th className="py-3 px-4 font-bold">Order ID</th>
+                    <th className="py-3 px-4 font-bold">Bike Model</th>
+                    <th className="py-3 px-4 font-bold">Stage</th>
+                    <th className="py-3 px-4 font-bold">Progress</th>
+                    <th className="py-3 px-4 font-bold">Priority</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-neutral-200">
                   {recentActiveOrders.map((order) => {
                     const stageInfo = STAGE_CONFIG[order.stage]
                     const progressPct = getStageProgressPct(order.stage, order.status)
@@ -632,19 +623,44 @@ export default function Index() {
                           }
                         }}
                         aria-label={`Open details for order ${order.order_id}`}
-                        className="hover:bg-emerald-50/50 cursor-pointer transition focus:outline-none focus:bg-emerald-50/70"
+                        className="hover:bg-neutral-100 cursor-pointer transition focus:outline-none focus:bg-neutral-100"
                       >
-                        <td className="py-3.5 px-4 font-semibold text-emerald-700">
+                        <td className="py-3.5 px-4 font-bold text-black">
                           {order.order_id}
                         </td>
-                        <td className="py-3.5 px-4 text-gray-800">
-                          <div className="font-medium hover:text-emerald-800">
+                        <td className="py-3.5 px-4 text-neutral-800">
+                          <div className="font-semibold text-black font-sans">
                             {order.bike_model}
                           </div>
-                          <div className="text-[11px] text-gray-400">
+                          <div className="text-[11px] text-neutral-500 font-mono">
                             Qty: {order.quantity} units
                           </div>
                         </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${stageInfo?.bgLight || 'bg-neutral-100 text-neutral-800 border-neutral-300'}`}
+                          >
+                            {stageInfo?.label || order.stage}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 w-32">
+                          <div className="space-y-1">
+                            <div className="text-[11px] text-neutral-600 font-medium">
+                              {progressPct}%
+                            </div>
+                            <Progress value={progressPct} className="h-1.5 bg-neutral-200 [&>div]:bg-black" />
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4">{getPriorityBadge(order.priority)}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
                         <td className="py-3.5 px-4">
                           <span
                             className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${stageInfo?.bgLight || 'bg-gray-100 text-gray-700'}`}

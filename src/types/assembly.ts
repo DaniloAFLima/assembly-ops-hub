@@ -228,32 +228,32 @@ export const STAGE_CONFIG: Record<
   parts_receiving: {
     label: 'Parts Receiving',
     stepNumber: 1,
-    color: '#10B981',
-    bgLight: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    color: '#000000',
+    bgLight: 'bg-gray-100 text-gray-900 border-gray-300',
   },
   frame_assembly: {
     label: 'Frame Assembly',
     stepNumber: 2,
-    color: '#3B82F6',
-    bgLight: 'bg-blue-50 text-blue-700 border-blue-200',
+    color: '#262626',
+    bgLight: 'bg-gray-100 text-gray-900 border-gray-300',
   },
   electrical_wiring: {
     label: 'Electrical Wiring',
     stepNumber: 3,
-    color: '#8B5CF6',
-    bgLight: 'bg-purple-50 text-purple-700 border-purple-200',
+    color: '#525252',
+    bgLight: 'bg-gray-100 text-gray-900 border-gray-300',
   },
   quality_control: {
     label: 'Quality Control',
     stepNumber: 4,
-    color: '#F59E0B',
-    bgLight: 'bg-amber-50 text-amber-700 border-amber-200',
+    color: '#737373',
+    bgLight: 'bg-gray-100 text-gray-900 border-gray-300',
   },
   final_packaging: {
     label: 'Final Packaging',
     stepNumber: 5,
-    color: '#EF4444',
-    bgLight: 'bg-rose-50 text-rose-700 border-rose-200',
+    color: '#171717',
+    bgLight: 'bg-gray-100 text-gray-900 border-gray-300',
   },
 }
 

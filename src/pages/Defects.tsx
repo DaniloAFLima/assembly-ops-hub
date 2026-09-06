@@ -791,26 +791,26 @@ export default function DefectsPage() {
     switch (sev) {
       case 'critical':
         return (
-          <Badge className="bg-rose-100 text-rose-800 border-rose-300 font-semibold text-[11px]">
+          <Badge className="bg-black text-white border-black font-mono font-bold text-[11px]">
             Critical
           </Badge>
         )
       case 'high':
         return (
-          <Badge className="bg-orange-100 text-orange-800 border-orange-300 font-semibold text-[11px]">
+          <Badge className="bg-neutral-300 text-black border-neutral-500 font-mono font-bold text-[11px]">
             High
           </Badge>
         )
       case 'medium':
         return (
-          <Badge className="bg-amber-100 text-amber-800 border-amber-300 font-semibold text-[11px]">
+          <Badge className="bg-neutral-200 text-neutral-900 border-neutral-400 font-mono font-bold text-[11px]">
             Medium
           </Badge>
         )
       case 'low':
       default:
         return (
-          <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold text-[11px]">
+          <Badge className="bg-neutral-100 text-neutral-800 border-neutral-300 font-mono font-medium text-[11px]">
             Low
           </Badge>
         )
@@ -821,27 +821,27 @@ export default function DefectsPage() {
     switch (st) {
       case 'resolved':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Resolved
+          <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-white bg-black border border-black px-2 py-0.5 rounded-full">
+            <CheckCircle2 className="w-3 h-3 text-white" /> Resolved
           </span>
         )
       case 'in_review':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
-            <Clock className="w-3 h-3 text-blue-600" /> In Review
+          <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-neutral-900 bg-neutral-200 border border-neutral-400 px-2 py-0.5 rounded-full">
+            <Clock className="w-3 h-3 text-neutral-700" /> In Review
           </span>
         )
       case 'scrapped':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">
-            <XCircle className="w-3 h-3 text-red-600" /> Scrapped
+          <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-white bg-neutral-800 border border-black px-2 py-0.5 rounded-full">
+            <XCircle className="w-3 h-3 text-white" /> Scrapped
           </span>
         )
       case 'open':
       default:
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-            <AlertTriangle className="w-3 h-3 text-amber-600" /> Open
+          <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-neutral-700 bg-neutral-100 border border-neutral-300 px-2 py-0.5 rounded-full">
+            <AlertTriangle className="w-3 h-3 text-neutral-700" /> Open
           </span>
         )
     }
@@ -868,16 +868,16 @@ export default function DefectsPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
-            <ShieldAlert className="w-6 h-6 text-emerald-600" /> Quality Control & Defect Management
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 flex items-center gap-2 font-mono">
+            <ShieldAlert className="w-6 h-6 text-black" /> Quality Control & Defect Management
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-neutral-500 mt-1 font-mono">
             Tracking manufacturing anomalies, photo evidence, rework resolution hours, scrap
             materials, and total cost of non-quality.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 font-mono">
           {activeTab === 'defects' ? (
             <Button
               onClick={() => {
@@ -898,7 +898,7 @@ export default function DefectsPage() {
                 setNewDefectFilePreviews([])
                 setCreateDialogOpen(true)
               }}
-              className="bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs shadow-xs"
+              className="bg-black hover:bg-neutral-800 text-white font-mono font-bold text-xs shadow-xs"
             >
               <Plus className="w-4 h-4 mr-1.5" /> Log New Defect
             </Button>
@@ -918,7 +918,7 @@ export default function DefectsPage() {
                   handleClearScrapPhoto()
                   setCreateScrapDialogOpen(true)
                 }}
-                className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs shadow-xs"
+                className="bg-neutral-800 hover:bg-black text-white font-mono font-bold text-xs shadow-xs"
               >
                 <Plus className="w-4 h-4 mr-1.5" /> Record Discarded Part
               </Button>
@@ -928,22 +928,22 @@ export default function DefectsPage() {
       </div>
 
       {/* HIGHLIGHT CONSOLIDATED KPI CARD — Total Cost of Non-Quality */}
-      <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50/90 via-orange-50/70 to-rose-50/80 p-5 shadow-xs">
+      <div className="rounded-2xl border-2 border-neutral-400 bg-neutral-100 p-5 shadow-xs font-mono">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-900">
+              <span className="w-2.5 h-2.5 rounded-full bg-black animate-pulse" />
+              <p className="text-xs font-bold uppercase tracking-wider text-black font-mono">
                 Consolidated Quality Cost KPI
               </p>
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-neutral-900 tracking-tight font-mono">
               Total Cost of Non-Quality:{' '}
-              <span className="text-rose-700 font-black">
+              <span className="text-black font-mono font-black">
                 {totalCostOfNonQualitySek.toLocaleString()} SEK
               </span>
             </h2>
-            <p className="text-xs text-amber-950/80 leading-relaxed max-w-2xl">
+            <p className="text-xs text-neutral-700 leading-relaxed max-w-2xl font-mono">
               Combined cost of rework labor (<strong>{totalResolutionHours.toFixed(1)}h</strong> @{' '}
               {HOURLY_RATE_SEK.toFixed(1)} SEK/h ={' '}
               <strong>{totalReworkCostSek.toLocaleString()} SEK</strong>) + total material scrap (
@@ -951,20 +951,20 @@ export default function DefectsPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="bg-white/80 backdrop-blur-xs px-4 py-2.5 rounded-xl border border-amber-200 shadow-xs text-right">
-              <span className="text-[10px] uppercase font-bold text-gray-500 block">
+          <div className="flex items-center gap-3 shrink-0 font-mono">
+            <div className="bg-white px-4 py-2.5 rounded-xl border border-neutral-300 shadow-xs text-right">
+              <span className="text-[10px] uppercase font-bold text-neutral-500 block">
                 Total Rework Cost
               </span>
-              <span className="text-base font-bold text-gray-900">
+              <span className="text-base font-bold text-neutral-900">
                 {totalReworkCostSek.toLocaleString()} SEK
               </span>
             </div>
-            <div className="bg-white/80 backdrop-blur-xs px-4 py-2.5 rounded-xl border border-amber-200 shadow-xs text-right">
-              <span className="text-[10px] uppercase font-bold text-gray-500 block">
+            <div className="bg-white px-4 py-2.5 rounded-xl border border-neutral-300 shadow-xs text-right">
+              <span className="text-[10px] uppercase font-bold text-neutral-500 block">
                 Total Scrap Cost
               </span>
-              <span className="text-base font-bold text-rose-700">
+              <span className="text-base font-bold text-neutral-900">
                 {totalMaterialScrapCostSek.toLocaleString()} SEK
               </span>
             </div>
@@ -1037,14 +1037,14 @@ export default function DefectsPage() {
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 Total Rework Cost
               </p>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-2xl font-bold text-emerald-700">
+              <div className="flex items-baseline gap-2 mt-1 font-mono">
+                <span className="text-2xl font-bold text-black">
                   {totalReworkCostSek.toLocaleString()}
                 </span>
-                <span className="text-xs text-gray-500">SEK (172.6 Kr/h)</span>
+                <span className="text-xs text-neutral-500 font-mono">SEK (172.6 Kr/h)</span>
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+            <div className="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-300 flex items-center justify-center text-black">
               <DollarSign className="w-5 h-5" />
             </div>
           </CardContent>
@@ -1088,7 +1088,7 @@ export default function DefectsPage() {
                   placeholder="Search title, serial, reporter..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9 text-xs h-9 bg-gray-50 border-gray-200 focus-visible:ring-1 focus-visible:ring-[#16A34A]"
+                  className="pl-9 text-xs h-9 bg-neutral-100 border-neutral-300 focus-visible:ring-1 focus-visible:ring-black font-mono"
                 />
               </div>
 
@@ -1181,20 +1181,20 @@ export default function DefectsPage() {
                         <div className="flex flex-wrap items-center gap-2">
                           {getSeverityBadge(defect.severity)}
                           {getStatusBadge(defect.status)}
-                          <span className="text-[11px] font-mono bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+                          <span className="text-[11px] font-mono bg-neutral-100 text-neutral-600 px-2 py-0.5 rounded border border-neutral-300">
                             {defect.serial_number || 'No S/N'}
                           </span>
-                          <span className="text-[11px] uppercase font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
+                          <span className="text-[11px] uppercase font-bold text-neutral-900 bg-neutral-200 px-2 py-0.5 rounded font-mono">
                             {defect.component}
                           </span>
-                          <span className="text-xs text-gray-400">
+                          <span className="text-xs text-neutral-400 font-mono">
                             • {new Date(defect.created).toLocaleDateString()}
                           </span>
                         </div>
 
                         <h3
                           onClick={() => setDetailDefect(defect)}
-                          className="font-bold text-gray-900 text-sm hover:text-emerald-700 cursor-pointer"
+                          className="font-bold text-neutral-900 text-sm hover:text-black cursor-pointer font-sans"
                         >
                           {defect.title}
                         </h3>
@@ -1207,7 +1207,7 @@ export default function DefectsPage() {
                         {defectPhotos.length > 0 && (
                           <div className="pt-1">
                             <div className="flex items-center gap-1.5 mb-1.5 text-[11px] font-semibold text-gray-500">
-                              <Camera className="w-3.5 h-3.5 text-emerald-600" />
+                              <Camera className="w-3.5 h-3.5 text-black" />
                               <span>Photo Evidence ({defectPhotos.length}):</span>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
@@ -1219,7 +1219,7 @@ export default function DefectsPage() {
                                     type="button"
                                     onClick={() => openDefectLightbox(defect, pIdx)}
                                     title={photo.caption || 'Click to enlarge photo'}
-                                    className="group relative w-12 h-12 rounded-lg overflow-hidden border border-gray-200 hover:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition shadow-2xs shrink-0 bg-gray-100"
+                                    className="group relative w-12 h-12 rounded-lg overflow-hidden border border-neutral-300 hover:border-black focus:outline-none focus:ring-2 focus:ring-black transition shadow-2xs shrink-0 bg-neutral-100"
                                   >
                                     <img
                                       src={thumbUrl}
@@ -1275,9 +1275,9 @@ export default function DefectsPage() {
                           <Button
                             size="sm"
                             onClick={() => handleOpenResolveDialog(defect)}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8"
+                            className="bg-black hover:bg-neutral-800 text-white text-xs h-8 font-mono font-bold"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Resolve
+                            <Wrench className="w-3.5 h-3.5 mr-1" /> Log Rework Resolution
                           </Button>
                         )}
                       </div>
@@ -1301,7 +1301,7 @@ export default function DefectsPage() {
                   placeholder="Search reason, component, notes..."
                   value={scrapSearch}
                   onChange={(e) => setScrapSearch(e.target.value)}
-                  className="pl-9 text-xs h-9 bg-gray-50 border-gray-200 focus-visible:ring-1 focus-visible:ring-[#16A34A]"
+                  className="pl-9 text-xs h-9 bg-neutral-100 border-neutral-300 focus-visible:ring-1 focus-visible:ring-black font-mono"
                 />
               </div>
 
@@ -1547,7 +1547,7 @@ export default function DefectsPage() {
             <div className="space-y-2 pt-2 border-t border-gray-100">
               <div className="flex items-center justify-between">
                 <Label className="text-xs font-semibold text-gray-900 flex items-center gap-1.5">
-                  <Camera className="w-3.5 h-3.5 text-emerald-600" /> Photo Evidence (Optional)
+                  <Camera className="w-3.5 h-3.5 text-black" /> Photo Evidence (Optional)
                 </Label>
                 <span className="text-[11px] text-gray-400">
                   {newDefectFiles.length} file(s) attached
@@ -1580,7 +1580,7 @@ export default function DefectsPage() {
                   onClick={() => createCameraInputRef.current?.click()}
                   className="text-xs h-8 border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
                 >
-                  <Camera className="w-3.5 h-3.5 text-emerald-600" /> Take Photo
+                  <Camera className="w-3.5 h-3.5 text-black" /> Take Photo
                 </Button>
                 <Button
                   type="button"
@@ -1636,16 +1636,16 @@ export default function DefectsPage() {
               disabled={
                 !newDefect.title.trim() || !newDefect.description.trim() || isSubmittingDefect
               }
-              className="bg-[#16A34A] hover:bg-[#15803D] text-white"
+              className="bg-black hover:bg-neutral-800 text-white font-mono font-bold"
             >
-              {isSubmittingDefect ? (
+              {isSubmitting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> Saving...
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...
                 </>
               ) : (
-                'Submit Defect'
+                'Submit Defect Report'
               )}
-            </Button>
+            </Button>{' '}
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1757,7 +1757,7 @@ export default function DefectsPage() {
                           key={photo.id}
                           type="button"
                           onClick={() => openDefectLightbox(selectedDefectForResolve, idx)}
-                          className="w-12 h-12 rounded-lg overflow-hidden border border-gray-200 hover:border-emerald-500 transition shrink-0 bg-gray-50"
+                          className="w-12 h-12 rounded-lg overflow-hidden border border-neutral-300 hover:border-black transition shrink-0 bg-neutral-100"
                         >
                           <img
                             src={thumb}
@@ -1775,7 +1775,7 @@ export default function DefectsPage() {
             <div className="space-y-2 pt-2 border-t border-gray-100">
               <div className="flex items-center justify-between">
                 <Label className="text-xs font-semibold text-gray-900 flex items-center gap-1.5">
-                  <Camera className="w-3.5 h-3.5 text-emerald-600" /> Attach After-Repair Photos
+                  <Camera className="w-3.5 h-3.5 text-black" /> Attach After-Repair Photos
                   (Optional)
                 </Label>
                 <span className="text-[11px] text-gray-400">
@@ -1808,7 +1808,7 @@ export default function DefectsPage() {
                   onClick={() => resolveCameraInputRef.current?.click()}
                   className="text-xs h-8 border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
                 >
-                  <Camera className="w-3.5 h-3.5 text-emerald-600" /> Take Photo
+                  <Camera className="w-3.5 h-3.5 text-black" /> Take Photo
                 </Button>
                 <Button
                   type="button"
@@ -1861,16 +1861,16 @@ export default function DefectsPage() {
               size="sm"
               onClick={handleResolveDefect}
               disabled={isSubmittingResolve}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-black hover:bg-neutral-800 text-white font-mono font-bold"
             >
-              {isSubmittingResolve ? (
+              {isSubmitting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> Saving...
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Resolving...
                 </>
               ) : (
-                'Confirm Resolution'
+                'Confirm & Resolve Defect'
               )}
-            </Button>
+            </Button>{' '}
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -2130,7 +2130,7 @@ export default function DefectsPage() {
               <div className="p-3.5 bg-gray-50/70 rounded-xl border border-gray-200 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-gray-900 flex items-center gap-1.5">
-                    <Camera className="w-4 h-4 text-emerald-600" /> Photo Evidence Gallery (
+                    <Camera className="w-4 h-4 text-black" /> Photo Evidence Gallery (
                     {photosByDefect[detailDefect.id]?.length || 0})
                   </span>
                   <span className="text-[11px] text-gray-500">Tap photo to enlarge</span>
@@ -2145,7 +2145,7 @@ export default function DefectsPage() {
                           key={photo.id}
                           type="button"
                           onClick={() => openDefectLightbox(detailDefect, pIdx)}
-                          className="group relative aspect-square rounded-lg overflow-hidden border border-gray-200 hover:border-emerald-500 transition shadow-2xs bg-gray-100"
+                          className="group relative aspect-square rounded-lg overflow-hidden border border-neutral-300 hover:border-black transition shadow-2xs bg-neutral-100"
                         >
                           <img
                             src={thumb}
@@ -2172,7 +2172,7 @@ export default function DefectsPage() {
                       Attach More Photos
                     </span>
                     {detailNewFiles.length > 0 && (
-                      <span className="text-[11px] text-emerald-700 font-medium">
+                      <span className="text-[11px] text-black font-mono font-bold">
                         {detailNewFiles.length} pending
                       </span>
                     )}
@@ -2203,7 +2203,7 @@ export default function DefectsPage() {
                       onClick={() => detailCameraInputRef.current?.click()}
                       className="text-xs h-7 border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
                     >
-                      <Camera className="w-3.5 h-3.5 text-emerald-600" /> Take Photo
+                      <Camera className="w-3.5 h-3.5 text-black" /> Take Photo
                     </Button>
                     <Button
                       type="button"
@@ -2221,7 +2221,7 @@ export default function DefectsPage() {
                         size="sm"
                         onClick={handleUploadDetailPhotos}
                         disabled={isUploadingDetailPhotos}
-                        className="text-xs h-7 bg-emerald-600 hover:bg-emerald-700 text-white ml-auto"
+                        className="text-xs h-7 bg-black hover:bg-neutral-800 text-white ml-auto font-mono font-bold"
                       >
                         {isUploadingDetailPhotos ? (
                           <>
@@ -2263,27 +2263,27 @@ export default function DefectsPage() {
 
               {/* Rework Resolution details */}
               {(detailDefect.rework_hours || detailDefect.resolution_notes) && (
-                <div className="bg-emerald-50/60 p-3 rounded-lg border border-emerald-100 space-y-2">
-                  <span className="font-semibold text-emerald-800 block">
-                    Resolution & Rework Economics
-                  </span>
+                <div className="bg-neutral-100 p-3 rounded-lg border border-neutral-300 space-y-2 font-mono">
+                  <span className="font-bold text-black block">Resolution & Rework Economics</span>
                   {detailDefect.resolution_notes && (
-                    <p className="text-emerald-950 leading-relaxed">
+                    <p className="text-neutral-900 leading-relaxed font-sans">
                       {detailDefect.resolution_notes}
                     </p>
                   )}
-                  <div className="grid grid-cols-2 gap-2 pt-1 border-t border-emerald-200/60 text-[11px]">
+                  <div className="grid grid-cols-2 gap-2 pt-1 border-t border-neutral-300 text-[11px]">
                     <div>
-                      <span className="text-emerald-700 font-medium">Logged Labor Time:</span>{' '}
-                      <strong>{detailDefect.rework_hours || 0}h</strong>
+                      <span className="text-neutral-600 font-medium">Logged Labor Time:</span>{' '}
+                      <strong className="text-black">{detailDefect.rework_hours || 0}h</strong>
                     </div>
                     <div>
-                      <span className="text-emerald-700 font-medium">Labor Cost (@172.6 Kr):</span>{' '}
-                      <strong>{(detailDefect.rework_cost_sek || 0).toLocaleString()} SEK</strong>
+                      <span className="text-neutral-600 font-medium">Labor Cost (@172.6 Kr):</span>{' '}
+                      <strong className="text-black">
+                        {(detailDefect.rework_cost_sek || 0).toLocaleString()} SEK
+                      </strong>
                     </div>
                   </div>
                   {detailDefect.resolved_at && (
-                    <span className="text-[10px] text-emerald-700 block">
+                    <span className="text-[10px] text-neutral-500 block">
                       Resolved on: {new Date(detailDefect.resolved_at).toLocaleString()}
                     </span>
                   )}
@@ -2329,16 +2329,16 @@ export default function DefectsPage() {
                 const orderStage = linkedOrder?.stage?.replace('_', ' ')
 
                 return (
-                  <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-lg flex items-center justify-between gap-3">
+                  <div className="p-3 bg-neutral-100 border border-neutral-300 rounded-lg flex items-center justify-between gap-3 font-mono">
                     <div className="min-w-0">
-                      <span className="text-[10px] text-emerald-800 uppercase font-bold tracking-wider block">
+                      <span className="text-[10px] text-black uppercase font-bold tracking-wider block">
                         Linked Assembly Order
                       </span>
-                      <p className="font-semibold text-emerald-950 text-xs truncate">
+                      <p className="font-bold text-neutral-900 text-xs truncate">
                         {orderCode} {orderModel ? `• ${orderModel}` : ''}
                       </p>
                       {orderStage && (
-                        <span className="text-[10px] text-emerald-700 capitalize">
+                        <span className="text-[10px] text-neutral-600 capitalize">
                           Stage: {orderStage}
                         </span>
                       )}
@@ -2352,7 +2352,7 @@ export default function DefectsPage() {
                         setDetailDefect(null)
                         navigate(`/orders/${targetId}`)
                       }}
-                      className="text-xs h-7 border-emerald-300 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900 shrink-0 flex items-center gap-1.5 font-medium"
+                      className="text-xs h-7 border-neutral-400 text-black hover:bg-neutral-200 shrink-0 flex items-center gap-1.5 font-mono font-bold"
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> View Order
                     </Button>
@@ -2375,7 +2375,7 @@ export default function DefectsPage() {
                     }
                     handleOpenResolveDialog(d)
                   }}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs mr-auto"
+                  className="bg-black hover:bg-neutral-800 text-white text-xs mr-auto font-mono font-bold"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Resolve Defect
                 </Button>
@@ -2503,7 +2503,7 @@ export default function DefectsPage() {
                       onClick={() => setLightboxIndex(idx)}
                       className={`w-9 h-9 rounded overflow-hidden shrink-0 border transition ${
                         idx === lightboxIndex
-                          ? 'border-emerald-400 ring-2 ring-emerald-400/40'
+                          ? 'border-white ring-2 ring-white/60'
                           : 'border-white/20 opacity-60 hover:opacity-100'
                       }`}
                     >

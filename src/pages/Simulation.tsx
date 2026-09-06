@@ -230,26 +230,28 @@ export default function ProductionSimulationPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 mb-1">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-neutral-100 text-neutral-800 border border-neutral-300 mb-1 uppercase">
+            <Sparkles className="w-3.5 h-3.5 text-black" />
             Factory Digital Twin
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Production Simulation</h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 font-mono">
+            Production Simulation
+          </h1>
+          <p className="text-xs text-neutral-500 mt-0.5 font-mono">
             Simulate 30 consecutive calendar days of shop-floor assembly, dual assembly lines,
             defect labor costs, and scrap impact.
           </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 font-mono">
           {hasData && (
             <Button
               variant="outline"
               size="sm"
               onClick={() => setClearDialogOpen(true)}
               disabled={running || clearing || !isLeadOrAbove}
-              className="text-xs text-rose-600 border-rose-200 hover:bg-rose-50 h-9 font-medium"
+              className="text-xs text-black border-neutral-300 hover:bg-neutral-100 h-9 font-mono font-bold"
             >
               {clearing ? (
                 <>
@@ -269,7 +271,7 @@ export default function ProductionSimulationPage() {
             size="sm"
             onClick={handleRunSimulation}
             disabled={running || clearing || !isLeadOrAbove}
-            className="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs h-9 font-semibold shadow-xs"
+            className="bg-black hover:bg-neutral-800 text-white text-xs h-9 font-mono font-bold shadow-xs"
           >
             {running ? (
               <>
@@ -318,16 +320,16 @@ export default function ProductionSimulationPage() {
 
       {/* Progress Bar during simulation */}
       {running && (
-        <Card className="border-emerald-200 bg-emerald-50/50 shadow-xs animate-in fade-in">
+        <Card className="border-neutral-300 bg-neutral-100 shadow-xs animate-in fade-in font-mono">
           <CardContent className="p-4 space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold text-emerald-900">
+            <div className="flex items-center justify-between text-xs font-bold text-neutral-900 font-mono">
               <span className="flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+                <Loader2 className="w-4 h-4 animate-spin text-black" />
                 {progressStatus || 'Running simulation...'}
               </span>
               <span>{progressPct}%</span>
             </div>
-            <Progress value={progressPct} className="h-2 bg-emerald-100" />
+            <Progress value={progressPct} className="h-2 bg-neutral-200 [&>div]:bg-black" />
           </CardContent>
         </Card>
       )}
@@ -338,16 +340,16 @@ export default function ProductionSimulationPage() {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-emerald-600" />
-                Simulation Configuration & Baseline Constants
+                <BarChart3 className="w-4 h-4 text-black" />
+                Line A vs Line B — Dual Assembly Line Capacity Comparison
               </CardTitle>
-              <CardDescription className="text-xs text-gray-500">
-                Preset parameters configured according to Swedish factory operational specifications
+              <CardDescription className="text-xs text-neutral-500 font-mono">
+                Balanced load tracking between standard commuter bikes vs reinforced cargo loaders
               </CardDescription>
             </div>
-            <Badge className="bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold">
-              Fixed Model Profile
-            </Badge>
+            <Badge className="bg-neutral-100 text-neutral-900 border-neutral-300 font-mono font-bold">
+              Dual-Line Balanced
+            </Badge>{' '}
           </div>
         </CardHeader>
         <CardContent className="pt-4">
@@ -420,11 +422,11 @@ export default function ProductionSimulationPage() {
             </span>
             <div className="text-sm font-bold text-gray-900 flex items-center justify-between">
               <span>Std: {standardUnits}</span>
-              <span className="text-emerald-700">Ldr: {loaderUnits}</span>
+              <span className="text-neutral-900 font-bold">Ldr: {loaderUnits}</span>
             </div>
             <Progress
               value={totalUnits > 0 ? (standardUnits / totalUnits) * 100 : 90}
-              className="h-1.5 bg-gray-100"
+              className="h-1.5 bg-neutral-200 [&>div]:bg-black"
             />
             <p className="text-[10px] text-gray-400 pt-0.5">
               {totalUnits > 0 ? Math.round((standardUnits / totalUnits) * 100) : 90}% Standard line
@@ -479,7 +481,7 @@ export default function ProductionSimulationPage() {
             <span className="text-[11px] font-medium text-gray-400 uppercase tracking-wider">
               Cost / Bike
             </span>
-            <div className="text-xl sm:text-2xl font-bold text-emerald-700">
+            <div className="text-xl sm:text-2xl font-bold text-neutral-900 font-mono">
               {avgCostPerBike} SEK
             </div>
             <p className="text-[11px] text-gray-500">Warranty reserve / unit</p>
@@ -516,11 +518,9 @@ export default function ProductionSimulationPage() {
               </CardHeader>
               <CardContent className="pt-5 space-y-4">
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-emerald-800">
-                      Low Severity (0.5h rework)
-                    </span>
-                    <span className="text-gray-600 font-medium">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="font-bold text-neutral-900">Low Severity (0.5h rework)</span>
+                    <span className="text-neutral-600 font-medium">
                       {severityBreakdown.low} defects •{' '}
                       {Math.round(
                         severityBreakdown.low * 0.5 * DEFAULT_SIMULATION_PARAMS.hourly_rate_sek,
@@ -532,7 +532,7 @@ export default function ProductionSimulationPage() {
                     value={
                       totalDefectsCount > 0 ? (severityBreakdown.low / totalDefectsCount) * 100 : 55
                     }
-                    className="h-2 bg-emerald-50 [&>div]:bg-emerald-500"
+                    className="h-2 bg-neutral-200 [&>div]:bg-black"
                   />
                 </div>
 
@@ -643,7 +643,7 @@ export default function ProductionSimulationPage() {
                           </div>
                           <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-[#16A34A] rounded-full"
+                              className="h-full bg-black rounded-full"
                               style={{ width: `${Math.max(pct, 5)}%` }}
                             />
                           </div>
@@ -669,12 +669,12 @@ export default function ProductionSimulationPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Standard Line Profile */}
                 <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between font-mono">
                     <div className="flex items-center gap-2">
-                      <Bike className="w-5 h-5 text-emerald-600" />
-                      <h3 className="font-bold text-sm text-gray-900">Standard Line</h3>
+                      <Bike className="w-5 h-5 text-black" />
+                      <h3 className="font-bold text-sm text-neutral-900">Standard Line</h3>
                     </div>
-                    <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs">
+                    <Badge className="bg-neutral-100 text-neutral-900 border-neutral-300 text-xs font-mono font-bold">
                       High Volume
                     </Badge>
                   </div>
@@ -743,7 +743,7 @@ export default function ProductionSimulationPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => navigate('/orders')}
-                  className="text-xs h-8 text-emerald-700 border-emerald-300 hover:bg-emerald-50"
+                  className="text-xs h-8 text-black border-neutral-300 hover:bg-neutral-100 font-mono font-bold"
                 >
                   View in Main Orders Page →
                 </Button>
@@ -778,19 +778,21 @@ export default function ProductionSimulationPage() {
                         return (
                           <tr
                             key={o.id}
-                            className="hover:bg-gray-50/80 cursor-pointer transition"
+                            className="hover:bg-neutral-100 cursor-pointer transition font-mono"
                             onClick={() => navigate(`/orders/${o.id}`)}
                           >
-                            <td className="py-3 px-4 font-semibold text-emerald-700">
+                            <td className="py-3 px-4 font-bold text-black font-mono">
                               {o.order_id}
                             </td>
-                            <td className="py-3 px-4 font-medium text-gray-900">{o.bike_model}</td>
+                            <td className="py-3 px-4 font-medium text-neutral-900">
+                              {o.bike_model}
+                            </td>
                             <td className="py-3 px-4">
                               <Badge
                                 className={
                                   isLoader
-                                    ? 'bg-blue-50 text-blue-800 border-blue-200 text-[10px]'
-                                    : 'bg-emerald-50 text-emerald-800 border-emerald-200 text-[10px]'
+                                    ? 'bg-neutral-200 text-neutral-900 border-neutral-400 text-[10px] font-mono'
+                                    : 'bg-black text-white border-black text-[10px] font-mono'
                                 }
                               >
                                 {isLoader ? 'Loader' : 'Standard'}
@@ -843,30 +845,33 @@ export default function ProductionSimulationPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => navigate('/defects')}
-                  className="text-xs h-8 text-emerald-700 border-emerald-300 hover:bg-emerald-50"
+                  className="text-xs h-8 text-black border-neutral-300 hover:bg-neutral-100 font-mono font-bold"
                 >
                   View in Defects & QC →
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent className="p-0 font-mono">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500 border-b border-gray-200">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead className="bg-neutral-100 text-[11px] uppercase tracking-wider text-neutral-600 border-b border-neutral-300">
                     <tr>
-                      <th className="py-2.5 px-4 font-semibold">Title</th>
-                      <th className="py-2.5 px-4 font-semibold">Component</th>
-                      <th className="py-2.5 px-4 font-semibold">Severity</th>
-                      <th className="py-2.5 px-4 font-semibold">Status</th>
-                      <th className="py-2.5 px-4 font-semibold">Rework Cost</th>
-                      <th className="py-2.5 px-4 font-semibold">Scrap Cost</th>
-                      <th className="py-2.5 px-4 font-semibold">Inspector</th>
+                      <th className="py-2.5 px-4 font-bold">Title</th>
+                      <th className="py-2.5 px-4 font-bold">Component</th>
+                      <th className="py-2.5 px-4 font-bold">Severity</th>
+                      <th className="py-2.5 px-4 font-bold">Status</th>
+                      <th className="py-2.5 px-4 font-bold">Rework Cost</th>
+                      <th className="py-2.5 px-4 font-bold">Scrap Cost</th>
+                      <th className="py-2.5 px-4 font-bold">Inspector</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-neutral-200">
                     {simulatedDefects.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-12 text-center text-xs text-gray-500">
+                        <td
+                          colSpan={7}
+                          className="py-12 text-center text-xs text-neutral-500 font-mono"
+                        >
                           No simulated defects found.
                         </td>
                       </tr>
@@ -879,23 +884,23 @@ export default function ProductionSimulationPage() {
                         )
 
                         return (
-                          <tr key={d.id} className="hover:bg-gray-50/80 transition">
-                            <td className="py-3 px-4 font-medium text-gray-900 max-w-xs truncate">
+                          <tr key={d.id} className="hover:bg-neutral-50 transition">
+                            <td className="py-3 px-4 font-medium text-neutral-900 max-w-xs truncate">
                               {d.title}
                             </td>
-                            <td className="py-3 px-4 uppercase text-[10px] font-bold text-gray-600">
+                            <td className="py-3 px-4 uppercase text-[10px] font-bold text-neutral-600">
                               {d.component}
                             </td>
                             <td className="py-3 px-4">
                               <Badge
                                 className={
                                   d.severity === 'critical'
-                                    ? 'bg-rose-100 text-rose-800 border-rose-200'
+                                    ? 'bg-black text-white border-black font-mono font-bold'
                                     : d.severity === 'high'
-                                      ? 'bg-orange-100 text-orange-800 border-orange-200'
+                                      ? 'bg-neutral-400 text-black border-neutral-600 font-mono font-bold'
                                       : d.severity === 'medium'
-                                        ? 'bg-amber-100 text-amber-800 border-amber-200'
-                                        : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                                        ? 'bg-neutral-200 text-neutral-900 border-neutral-400 font-mono font-bold'
+                                        : 'bg-neutral-100 text-neutral-800 border-neutral-300 font-mono font-medium'
                                 }
                               >
                                 {d.severity} ({reworkHours}h)
@@ -903,12 +908,12 @@ export default function ProductionSimulationPage() {
                             </td>
                             <td className="py-3 px-4">
                               <span
-                                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                                className={`text-[11px] font-bold px-2 py-0.5 rounded-full font-mono ${
                                   d.status === 'scrapped'
-                                    ? 'bg-rose-100 text-rose-800'
+                                    ? 'bg-black text-white'
                                     : d.status === 'resolved'
-                                      ? 'bg-emerald-50 text-emerald-700'
-                                      : 'bg-amber-50 text-amber-700'
+                                      ? 'bg-neutral-800 text-white'
+                                      : 'bg-neutral-200 text-neutral-900'
                                 }`}
                               >
                                 {d.status}

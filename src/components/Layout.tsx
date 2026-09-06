@@ -172,15 +172,15 @@ export default function Layout() {
             onClick={() => navigate('/')}
             className="flex items-center gap-2.5 cursor-pointer overflow-hidden transition-all group"
           >
-            <div className="w-9 h-9 rounded-lg bg-[#16A34A] flex items-center justify-center shrink-0 shadow-md shadow-emerald-950 group-hover:bg-[#15803D] transition">
-              <Leaf className="w-5 h-5 text-white fill-white" />
+            <div className="w-9 h-9 rounded-lg bg-white text-black flex items-center justify-center shrink-0 shadow-md border border-neutral-700 group-hover:bg-neutral-200 transition">
+              <Leaf className="w-5 h-5 text-black fill-black" />
             </div>
             {!collapsed && (
               <div className="flex flex-col">
                 <span className="font-bold text-lg tracking-tight text-white leading-none">
                   EcoRide
                 </span>
-                <span className="text-[10px] text-emerald-400 font-semibold tracking-wider uppercase mt-1">
+                <span className="text-[10px] text-neutral-400 font-mono font-semibold tracking-widest uppercase mt-1">
                   Assembly Management
                 </span>
               </div>
@@ -211,15 +211,15 @@ export default function Layout() {
                 className={({ isActive: active }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group ${
                     active || isActive
-                      ? 'bg-[#16A34A]/20 text-emerald-400 border-l-4 border-[#16A34A] pl-2 font-semibold'
-                      : 'text-gray-300 hover:text-white hover:bg-gray-800/70'
+                      ? 'bg-neutral-800 text-white border-l-4 border-white pl-2 font-semibold shadow-xs'
+                      : 'text-neutral-400 hover:text-white hover:bg-neutral-800/70'
                   } ${collapsed ? 'justify-center px-0' : ''}`
                 }
                 title={collapsed ? item.label : undefined}
               >
                 <Icon
                   className={`w-5 h-5 shrink-0 ${
-                    isActive ? 'text-emerald-400' : 'text-gray-400 group-hover:text-white'
+                    isActive ? 'text-white' : 'text-neutral-400 group-hover:text-white'
                   }`}
                 />
                 {!collapsed && <span>{item.label}</span>}
@@ -236,9 +236,9 @@ export default function Layout() {
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <Avatar className="w-8 h-8 rounded-full border border-gray-700 bg-gray-800">
+              <Avatar className="w-8 h-8 rounded-full border border-neutral-700 bg-neutral-800">
                 <AvatarImage src={user?.avatar} />
-                <AvatarFallback className="bg-[#16A34A] text-white text-xs font-semibold">
+                <AvatarFallback className="bg-white text-black text-xs font-bold">
                   {user?.name?.slice(0, 2).toUpperCase() || 'OP'}
                 </AvatarFallback>
               </Avatar>
@@ -247,10 +247,10 @@ export default function Layout() {
                   <p className="text-sm font-medium text-white truncate">
                     {user?.name || 'Operator'}
                   </p>
-                  <p className="text-[11px] text-emerald-400 font-semibold truncate capitalize">
+                  <p className="text-[11px] text-neutral-300 font-mono font-semibold truncate capitalize">
                     {user?.role || 'Supervisor'}
                   </p>
-                  <p className="text-xs text-gray-400 truncate">{user?.email}</p>
+                  <p className="text-xs text-neutral-400 truncate">{user?.email}</p>
                 </div>
               )}
             </div>
@@ -267,12 +267,14 @@ export default function Layout() {
       </aside>
 
       {/* MOBILE TOP BAR */}
-      <header className="md:hidden sticky top-0 z-40 bg-[#111827] text-white px-4 py-3 flex items-center justify-between border-b border-gray-800 shadow-md">
+      <header className="md:hidden sticky top-0 z-40 bg-[#111827] text-white px-4 py-3 flex items-center justify-between border-b border-neutral-800 shadow-md">
         <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
-          <div className="w-8 h-8 rounded-lg bg-[#16A34A] flex items-center justify-center">
-            <Leaf className="w-4 h-4 text-white fill-white" />
+          <div className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center border border-neutral-700">
+            <Leaf className="w-4 h-4 text-black fill-black" />
           </div>
-          <span className="font-bold text-base tracking-tight text-white">EcoRide Assembly</span>
+          <span className="font-bold text-base tracking-tight text-white font-mono">
+            EcoRide Assembly
+          </span>
         </div>
         <div className="flex items-center gap-2">
           {/* Notifications bell */}
@@ -280,26 +282,26 @@ export default function Layout() {
             <PopoverTrigger asChild>
               <button
                 aria-label="Notifications"
-                className="relative p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800"
+                className="relative p-2 text-neutral-300 hover:text-white rounded-lg hover:bg-neutral-800"
               >
                 <Bell className="w-5 h-5" />
                 {openDefects.length > 0 && (
-                  <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-amber-500 rounded-full ring-2 ring-[#111827]" />
+                  <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-white rounded-full ring-2 ring-[#111827]" />
                 )}
               </button>
             </PopoverTrigger>
-            <PopoverContent className="w-80 p-0 shadow-lg border-gray-200" align="end">
-              <div className="p-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-700">
+            <PopoverContent className="w-80 p-0 shadow-lg border-neutral-300 bg-white" align="end">
+              <div className="p-3 bg-neutral-100 border-b border-neutral-200 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-neutral-900 font-mono">
                   Quality Alerts
                 </span>
-                <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold">
+                <span className="text-xs bg-black text-white px-2 py-0.5 rounded-full font-mono font-bold">
                   {openDefects.length} Active Defects
                 </span>
               </div>
-              <div className="max-h-64 overflow-y-auto divide-y divide-gray-100 p-2">
+              <div className="max-h-64 overflow-y-auto divide-y divide-neutral-100 p-2">
                 {openDefects.length === 0 ? (
-                  <p className="text-xs text-gray-500 py-4 text-center">
+                  <p className="text-xs text-neutral-500 py-4 text-center font-mono">
                     All defects resolved. Quality control is on track.
                   </p>
                 ) : (
@@ -310,12 +312,12 @@ export default function Layout() {
                         setMobileAlertsOpen(false)
                         navigate(`/defects?defect=${encodeURIComponent(defect.id)}`)
                       }}
-                      className="p-2.5 text-xs hover:bg-gray-50 rounded cursor-pointer transition flex items-start gap-2"
+                      className="p-2.5 text-xs hover:bg-neutral-100 rounded cursor-pointer transition flex items-start gap-2"
                     >
-                      <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-4 h-4 text-neutral-900 shrink-0 mt-0.5" />
                       <div className="min-w-0">
-                        <p className="font-semibold text-gray-800 truncate">{defect.title}</p>
-                        <p className="text-gray-500 text-[11px] capitalize">
+                        <p className="font-semibold text-neutral-900 truncate">{defect.title}</p>
+                        <p className="text-neutral-500 text-[11px] capitalize font-mono">
                           {defect.component} • {defect.severity} severity
                         </p>
                       </div>
@@ -330,7 +332,7 @@ export default function Layout() {
           <button
             onClick={() => setMobileDrawerOpen(true)}
             aria-label="Open Navigation Drawer"
-            className="p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800"
+            className="p-2 text-neutral-300 hover:text-white rounded-lg hover:bg-neutral-800"
           >
             <Menu className="w-6 h-6" />
           </button>
@@ -341,21 +343,21 @@ export default function Layout() {
       {mobileDrawerOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileDrawerOpen(false)}
           />
           <div className="relative w-4/5 max-w-xs bg-[#111827] text-white flex flex-col h-full shadow-2xl z-10 animate-in slide-in-from-left duration-250">
-            <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
+            <div className="h-16 flex items-center justify-between px-4 border-b border-neutral-800">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#16A34A] flex items-center justify-center">
-                  <Leaf className="w-4 h-4 text-white fill-white" />
+                <div className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center">
+                  <Leaf className="w-4 h-4 text-black fill-black" />
                 </div>
                 <span className="font-bold text-base text-white">EcoRide Assembly</span>
               </div>
               <button
                 onClick={() => setMobileDrawerOpen(false)}
                 aria-label="Close navigation"
-                className="p-1.5 text-gray-400 hover:text-white rounded-md"
+                className="p-1.5 text-neutral-400 hover:text-white rounded-md"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -376,8 +378,8 @@ export default function Layout() {
                     onClick={() => setMobileDrawerOpen(false)}
                     className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium ${
                       isActive
-                        ? 'bg-[#16A34A]/20 text-emerald-400 border-l-4 border-[#16A34A] pl-2 font-semibold'
-                        : 'text-gray-300 hover:text-white hover:bg-gray-800/70'
+                        ? 'bg-neutral-800 text-white border-l-4 border-white pl-2 font-semibold'
+                        : 'text-neutral-400 hover:text-white hover:bg-neutral-800/70'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -430,23 +432,23 @@ export default function Layout() {
                 onFocus={() => {
                   if (searchQuery.trim()) setSearchResultsOpen(true)
                 }}
-                className="pl-9 pr-4 py-1.5 h-9 text-sm bg-gray-50 border-gray-200 focus-visible:ring-1 focus-visible:ring-[#16A34A] focus-visible:border-[#16A34A] rounded-lg"
+                className="pl-9 pr-4 py-1.5 h-9 text-sm bg-neutral-100 border-neutral-300 focus-visible:ring-1 focus-visible:ring-black focus-visible:border-black rounded-lg font-mono text-xs"
               />
             </div>
 
             {/* Live Search dropdown overlay */}
             {searchResultsOpen && (
-              <div className="absolute top-11 left-0 w-full bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden z-50 animate-in fade-in-up duration-150">
-                <div className="p-2 divide-y divide-gray-100 max-h-80 overflow-y-auto">
+              <div className="absolute top-11 left-0 w-full bg-white rounded-lg shadow-xl border border-neutral-300 overflow-hidden z-50 animate-in fade-in-up duration-150">
+                <div className="p-2 divide-y divide-neutral-100 max-h-80 overflow-y-auto">
                   {matchingOrders.length === 0 && matchingDefects.length === 0 ? (
-                    <div className="py-4 text-center text-xs text-gray-500">
+                    <div className="py-4 text-center text-xs text-neutral-500 font-mono">
                       No matching orders or defects found for "{searchQuery}"
                     </div>
                   ) : (
                     <>
                       {matchingOrders.length > 0 && (
                         <div className="py-1">
-                          <p className="px-2 py-1 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                          <p className="px-2 py-1 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider font-mono">
                             Assembly Orders
                           </p>
                           {matchingOrders.map((o) => (
@@ -457,15 +459,15 @@ export default function Layout() {
                                 setSearchQuery('')
                                 navigate(`/orders/${o.id}`)
                               }}
-                              className="px-2 py-1.5 hover:bg-emerald-50 rounded text-xs cursor-pointer flex items-center justify-between"
+                              className="px-2 py-1.5 hover:bg-neutral-100 rounded text-xs cursor-pointer flex items-center justify-between"
                             >
                               <div>
-                                <span className="font-semibold text-emerald-700 mr-2">
+                                <span className="font-bold text-black font-mono mr-2">
                                   {o.order_id}
                                 </span>
-                                <span className="text-gray-700">{o.bike_model}</span>
+                                <span className="text-neutral-800">{o.bike_model}</span>
                               </div>
-                              <span className="text-[10px] bg-gray-100 px-1.5 py-0.5 rounded text-gray-600 uppercase">
+                              <span className="text-[10px] bg-neutral-200 px-1.5 py-0.5 rounded text-neutral-800 font-mono uppercase font-semibold">
                                 {o.stage.replace('_', ' ')}
                               </span>
                             </div>
@@ -475,7 +477,7 @@ export default function Layout() {
 
                       {matchingDefects.length > 0 && (
                         <div className="py-1">
-                          <p className="px-2 py-1 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                          <p className="px-2 py-1 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider font-mono">
                             Defects & Quality Control
                           </p>
                           {matchingDefects.map((d) => (
@@ -486,15 +488,17 @@ export default function Layout() {
                                 setSearchQuery('')
                                 navigate(`/defects?defect=${encodeURIComponent(d.id)}`)
                               }}
-                              className="px-2 py-1.5 hover:bg-amber-50 rounded text-xs cursor-pointer flex items-center justify-between"
+                              className="px-2 py-1.5 hover:bg-neutral-100 rounded text-xs cursor-pointer flex items-center justify-between"
                             >
                               <div>
-                                <span className="font-semibold text-amber-800 mr-2">{d.title}</span>
-                                <span className="text-gray-500 text-[11px] capitalize">
+                                <span className="font-bold text-black mr-2 font-mono">
+                                  {d.title}
+                                </span>
+                                <span className="text-neutral-500 text-[11px] capitalize font-mono">
                                   ({d.component})
                                 </span>
                               </div>
-                              <span className="text-[10px] uppercase font-bold text-gray-600">
+                              <span className="text-[10px] uppercase font-bold text-black bg-neutral-200 px-1.5 py-0.5 rounded font-mono">
                                 {d.severity}
                               </span>
                             </div>
@@ -510,7 +514,7 @@ export default function Layout() {
 
           {/* Right Header items */}
           <div className="flex items-center gap-5">
-            <span className="text-xs font-medium text-gray-500 tracking-wide">
+            <span className="text-xs font-mono font-medium text-neutral-600 tracking-wide uppercase">
               {todayFormatted}
             </span>
 
@@ -519,30 +523,35 @@ export default function Layout() {
               <PopoverTrigger asChild>
                 <button
                   aria-label="Pending alerts and notifications"
-                  className="relative p-2 text-gray-500 hover:text-gray-900 rounded-lg hover:bg-gray-100 transition focus:outline-none focus:ring-2 focus:ring-[#16A34A]"
+                  className="relative p-2 text-neutral-600 hover:text-black rounded-lg hover:bg-neutral-100 transition focus:outline-none focus:ring-2 focus:ring-black"
                 >
                   <Bell className="w-5 h-5" />
                   {openDefects.length > 0 && (
-                    <span className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 bg-amber-600 text-white rounded-full text-[10px] font-bold flex items-center justify-center ring-2 ring-white animate-pulse">
+                    <span className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 bg-black text-white rounded-full text-[10px] font-mono font-bold flex items-center justify-center ring-2 ring-white">
                       {openDefects.length}
                     </span>
                   )}
                 </button>
               </PopoverTrigger>
-              <PopoverContent className="w-84 p-0 shadow-xl border-gray-200" align="end">
-                <div className="p-3.5 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+              <PopoverContent
+                className="w-84 p-0 shadow-xl border-neutral-300 bg-white"
+                align="end"
+              >
+                <div className="p-3.5 bg-neutral-100 border-b border-neutral-200 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-500" />
-                    <span className="text-xs font-semibold text-gray-800">Quality Alerts</span>
+                    <AlertTriangle className="w-4 h-4 text-black" />
+                    <span className="text-xs font-semibold text-neutral-900 font-mono uppercase">
+                      Quality Alerts
+                    </span>
                   </div>
-                  <span className="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">
+                  <span className="text-[11px] bg-black text-white px-2 py-0.5 rounded-full font-mono font-bold">
                     {openDefects.length} Active Defects
                   </span>
                 </div>
-                <div className="max-h-72 overflow-y-auto divide-y divide-gray-100 p-2">
+                <div className="max-h-72 overflow-y-auto divide-y divide-neutral-100 p-2">
                   {openDefects.length === 0 ? (
                     <div className="p-4 text-center">
-                      <p className="text-xs font-medium text-emerald-600">
+                      <p className="text-xs font-mono font-medium text-neutral-800">
                         ✓ All shop-floor defect logs resolved
                       </p>
                     </div>
@@ -554,23 +563,23 @@ export default function Layout() {
                           setDesktopAlertsOpen(false)
                           navigate(`/defects?defect=${encodeURIComponent(item.id)}`)
                         }}
-                        className="p-2.5 text-xs hover:bg-amber-50/50 rounded cursor-pointer transition flex items-center justify-between group"
+                        className="p-2.5 text-xs hover:bg-neutral-100 rounded cursor-pointer transition flex items-center justify-between group"
                       >
                         <div>
-                          <p className="font-semibold text-gray-800 group-hover:text-amber-800">
+                          <p className="font-semibold text-neutral-900 group-hover:text-black">
                             {item.title}
                           </p>
-                          <p className="text-gray-500 text-[11px] capitalize">
+                          <p className="text-neutral-500 text-[11px] capitalize font-mono">
                             Component: {item.component} • Severity: {item.severity}
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-amber-600 transition" />
+                        <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-black transition" />
                       </div>
                     ))
                   )}
                 </div>
                 {openDefects.length > 0 && (
-                  <div className="p-2 bg-gray-50 border-t border-gray-100">
+                  <div className="p-2 bg-neutral-100 border-t border-neutral-200">
                     <Button
                       variant="ghost"
                       size="sm"
@@ -578,7 +587,7 @@ export default function Layout() {
                         setDesktopAlertsOpen(false)
                         navigate('/defects')
                       }}
-                      className="w-full text-xs text-[#16A34A] font-semibold hover:text-[#15803D]"
+                      className="w-full text-xs text-black font-mono font-bold hover:bg-neutral-200"
                     >
                       View All in Defects & QC →
                     </Button>
@@ -588,21 +597,21 @@ export default function Layout() {
             </Popover>
 
             {/* User status capsule & Role Selector */}
-            <div className="flex items-center gap-3 pl-3 border-l border-gray-200">
+            <div className="flex items-center gap-3 pl-3 border-l border-neutral-200">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2.5 p-1 rounded-lg hover:bg-gray-100 transition text-left">
-                    <Avatar className="w-8 h-8 rounded-full border border-gray-200">
+                  <button className="flex items-center gap-2.5 p-1 rounded-lg hover:bg-neutral-100 transition text-left">
+                    <Avatar className="w-8 h-8 rounded-full border border-neutral-300">
                       <AvatarImage src={user?.avatar} />
-                      <AvatarFallback className="bg-emerald-600 text-white text-xs font-semibold">
+                      <AvatarFallback className="bg-black text-white text-xs font-bold">
                         {user?.name?.slice(0, 2).toUpperCase() || 'OP'}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col">
-                      <span className="text-xs font-semibold text-gray-800 leading-tight">
+                      <span className="text-xs font-semibold text-neutral-900 leading-tight">
                         {user?.name || 'Operator'}
                       </span>
-                      <span className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider leading-tight flex items-center gap-1">
+                      <span className="text-[10px] text-neutral-700 font-mono font-bold uppercase tracking-wider leading-tight flex items-center gap-1">
                         <UserCheck className="w-3 h-3" />
                         {user?.role === 'supervisor'
                           ? 'Supervisor'
@@ -650,7 +659,7 @@ export default function Layout() {
       </div>
 
       {/* MOBILE BOTTOM TAB BAR */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 shadow-lg px-2 py-1 flex items-center justify-around">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-black text-white border-t border-neutral-800 shadow-xl px-2 py-1 flex items-center justify-around">
         {mobileBottomTabs.map((item) => {
           const Icon = item.icon
           const isActive =
@@ -660,11 +669,11 @@ export default function Layout() {
             <NavLink
               key={item.path}
               to={item.path}
-              className={`flex flex-col items-center py-1 px-3 rounded text-[10px] font-medium transition ${
-                isActive ? 'text-[#16A34A] font-semibold' : 'text-gray-500 hover:text-gray-900'
+              className={`flex flex-col items-center py-1 px-3 rounded text-[10px] font-mono uppercase font-medium transition ${
+                isActive ? 'text-white font-bold' : 'text-neutral-400 hover:text-white'
               }`}
             >
-              <Icon className={`w-5 h-5 mb-0.5 ${isActive ? 'text-[#16A34A]' : 'text-gray-400'}`} />
+              <Icon className={`w-5 h-5 mb-0.5 ${isActive ? 'text-white' : 'text-neutral-400'}`} />
               <span>{item.label}</span>
             </NavLink>
           )

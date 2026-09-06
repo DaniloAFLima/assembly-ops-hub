@@ -105,20 +105,20 @@ export default function OrdersList() {
     switch (priority) {
       case 'high':
         return (
-          <Badge className="bg-rose-100 text-rose-800 border-rose-200 hover:bg-rose-100 font-semibold text-[11px]">
+          <Badge className="bg-black text-white border-black font-mono font-bold hover:bg-neutral-800 text-[11px]">
             High
           </Badge>
         )
       case 'medium':
         return (
-          <Badge className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100 font-semibold text-[11px]">
+          <Badge className="bg-neutral-200 text-neutral-900 border-neutral-400 font-mono font-bold hover:bg-neutral-200 text-[11px]">
             Medium
           </Badge>
         )
       case 'low':
       default:
         return (
-          <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-100 font-semibold text-[11px]">
+          <Badge className="bg-neutral-100 text-neutral-700 border-neutral-300 font-mono font-medium hover:bg-neutral-100 text-[11px]">
             Low
           </Badge>
         )
@@ -129,26 +129,26 @@ export default function OrdersList() {
     switch (status) {
       case 'delivered':
         return (
-          <span className="inline-flex items-center text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+          <span className="inline-flex items-center text-[11px] font-mono font-bold text-white bg-black border border-black px-2 py-0.5 rounded-full">
             Delivered
           </span>
         )
       case 'completed':
         return (
-          <span className="inline-flex items-center text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+          <span className="inline-flex items-center text-[11px] font-mono font-bold text-white bg-black border border-black px-2 py-0.5 rounded-full">
             Completed
           </span>
         )
       case 'in_progress':
         return (
-          <span className="inline-flex items-center text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+          <span className="inline-flex items-center text-[11px] font-mono font-bold text-neutral-900 bg-neutral-200 border border-neutral-400 px-2 py-0.5 rounded-full">
             In Progress
           </span>
         )
       case 'pending':
       default:
         return (
-          <span className="inline-flex items-center text-[11px] font-semibold text-gray-700 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-full">
+          <span className="inline-flex items-center text-[11px] font-mono font-semibold text-neutral-600 bg-neutral-100 border border-neutral-300 px-2 py-0.5 rounded-full">
             Pending
           </span>
         )
@@ -164,42 +164,44 @@ export default function OrdersList() {
   return (
     <div className="space-y-6">
       {/* Top Header with Scandinavian Clean Aesthetics */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 font-mono">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 mb-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-neutral-100 text-neutral-800 border border-neutral-300 mb-1 font-mono uppercase">
             Shop Floor Production
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Assembly Orders</h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 font-mono">
+            Assembly Orders
+          </h1>
+          <p className="text-xs text-neutral-500 mt-0.5 font-mono">
             Track, assign, and advance e-bike orders through the 5-stage manufacturing pipeline
           </p>
         </div>{' '}
         <Button
           onClick={() => navigate('/orders/new')}
-          className="bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm shadow-sm transition-all transform active:scale-95"
+          className="bg-black hover:bg-neutral-800 text-white font-mono font-bold text-sm shadow-sm transition-all transform active:scale-95"
         >
           <Plus className="w-4 h-4 mr-2" />+ New Order
         </Button>
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs space-y-3">
+      <div className="bg-white p-4 rounded-xl border border-neutral-300 shadow-xs space-y-3 font-mono">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {/* Search */}
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <Input
               type="text"
               placeholder="Search ID, model..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 text-xs h-9 bg-gray-50 border-gray-200 focus-visible:ring-1 focus-visible:ring-[#16A34A]"
+              className="pl-9 text-xs h-9 bg-neutral-100 border-neutral-300 focus-visible:ring-1 focus-visible:ring-black"
             />
           </div>
 
           {/* Status filter */}
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-9 text-xs bg-gray-50 border-gray-200 focus:ring-1 focus:ring-[#16A34A]">
+            <SelectTrigger className="h-9 text-xs bg-neutral-100 border-neutral-300 focus:ring-1 focus:ring-black">
               <SelectValue placeholder="Filter by Status" />
             </SelectTrigger>
             <SelectContent>
@@ -213,7 +215,7 @@ export default function OrdersList() {
 
           {/* Priority filter */}
           <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-            <SelectTrigger className="h-9 text-xs bg-gray-50 border-gray-200 focus:ring-1 focus:ring-[#16A34A]">
+            <SelectTrigger className="h-9 text-xs bg-neutral-100 border-neutral-300 focus:ring-1 focus:ring-black">
               <SelectValue placeholder="Filter by Priority" />
             </SelectTrigger>
             <SelectContent>
@@ -226,7 +228,7 @@ export default function OrdersList() {
 
           {/* Stage filter */}
           <Select value={stageFilter} onValueChange={setStageFilter}>
-            <SelectTrigger className="h-9 text-xs bg-gray-50 border-gray-200 focus:ring-1 focus:ring-[#16A34A]">
+            <SelectTrigger className="h-9 text-xs bg-neutral-100 border-neutral-300 focus:ring-1 focus:ring-black">
               <SelectValue placeholder="Filter by Stage" />
             </SelectTrigger>
             <SelectContent>
@@ -291,7 +293,7 @@ export default function OrdersList() {
                     onClick={() => navigate(`/orders/${order.id}`)}
                     className="hover:bg-gray-50 cursor-pointer transition"
                   >
-                    <td className="py-3.5 px-4 font-semibold text-emerald-700">{order.order_id}</td>
+                    <td className="py-3.5 px-4 font-bold text-black font-mono">{order.order_id}</td>
                     <td className="py-3.5 px-4 font-medium text-gray-900">
                       {order.bike_model}
                       <span className="text-gray-400 font-normal text-xs ml-1.5">
@@ -343,7 +345,7 @@ export default function OrdersList() {
               >
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-emerald-700">{order.order_id}</span>
+                    <span className="font-bold text-sm text-black font-mono">{order.order_id}</span>
                     <div className="flex items-center gap-2">
                       {getPriorityBadge(order.priority)}
                       {getStatusBadge(order.status)}

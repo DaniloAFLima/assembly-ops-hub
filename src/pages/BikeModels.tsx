@@ -334,20 +334,19 @@ export function BikeModelsPage() {
       <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative z-10">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Official EcoRide E-Bike Catalog
-              & BOM
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-neutral-100 text-neutral-800 border border-neutral-300 uppercase">
+              <Sparkles className="w-3.5 h-3.5 text-black" /> Official EcoRide E-Bike Catalog & BOM
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 font-mono">
               Bike Models & Bill of Materials
             </h1>
-            <p className="text-gray-600 text-sm leading-relaxed">
+            <p className="text-neutral-600 text-sm leading-relaxed font-mono">
               Complete Swedish production catalog matching{' '}
               <a
                 href="https://www.ecoride.com"
                 target="_blank"
                 rel="noreferrer"
-                className="underline font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-0.5"
+                className="underline font-bold text-black hover:text-neutral-700 inline-flex items-center gap-0.5"
               >
                 ecoride.com <ExternalLink className="w-3 h-3 inline" />
               </a>
@@ -356,7 +355,7 @@ export function BikeModelsPage() {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 shrink-0 font-mono">
             {isLeadOrAbove && (
               <Button
                 onClick={() => {
@@ -377,35 +376,35 @@ export function BikeModelsPage() {
                   })
                   setModelDialogOpen(true)
                 }}
-                className="bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs shadow-xs h-9 px-4"
+                className="bg-black hover:bg-neutral-800 text-white font-mono font-bold text-xs shadow-xs h-9 px-4"
               >
                 <Plus className="w-4 h-4 mr-1.5" /> Add New Model
               </Button>
             )}
-            <div className="text-xs bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-600">
-              <span className="font-bold text-gray-900">{models.length}</span> models registered
+            <div className="text-xs bg-neutral-100 border border-neutral-300 rounded-lg px-3 py-2 text-neutral-700">
+              <span className="font-bold text-black">{models.length}</span> models registered
             </div>
           </div>
         </div>
 
         {/* Decorative background bike shape */}
-        <Bike className="absolute -right-8 -bottom-10 w-64 h-64 text-gray-100 pointer-events-none" />
+        <Bike className="absolute -right-8 -bottom-10 w-64 h-64 text-neutral-200 pointer-events-none" />
       </div>
 
       {/* Main Catalog & BOM layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono">
         {/* Left Column: Product Cards Grid / Selector (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
           {/* Search and Filters */}
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs space-y-3">
+          <div className="bg-white p-4 rounded-xl border border-neutral-300 shadow-xs space-y-3 font-mono">
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
               <Input
                 type="text"
                 placeholder="Search models (Ambassador, Tripper, Loader, Flexer)..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 text-xs h-9 bg-gray-50 border-gray-200 focus-visible:ring-1 focus-visible:ring-[#16A34A]"
+                className="pl-9 text-xs h-9 bg-neutral-100 border-neutral-300 focus-visible:ring-1 focus-visible:ring-black"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -445,14 +444,12 @@ export function BikeModelsPage() {
                   onClick={() => setSelectedModel(m)}
                   className={`p-3.5 rounded-xl border cursor-pointer transition-all duration-150 bg-white flex gap-3.5 relative overflow-hidden group ${
                     isSelected
-                      ? 'border-[#16A34A] ring-2 ring-[#16A34A]/20 shadow-sm bg-emerald-50/20'
-                      : 'border-gray-200 hover:border-gray-300 hover:shadow-xs'
+                      ? 'border-black ring-2 ring-neutral-300 shadow-sm bg-neutral-100'
+                      : 'border-neutral-300 hover:border-black hover:shadow-xs'
                   }`}
                 >
                   {/* Left indicator bar */}
-                  {isSelected && (
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#16A34A]" />
-                  )}
+                  {isSelected && <div className="absolute left-0 top-0 bottom-0 w-1 bg-black" />}
 
                   {/* Product Image Box */}
                   <div className="w-24 h-24 rounded-lg bg-gray-50/80 overflow-hidden shrink-0 border border-gray-100 flex items-center justify-center p-1.5 relative shadow-2xs">
@@ -474,12 +471,12 @@ export function BikeModelsPage() {
                         {badges.map((b) => (
                           <span
                             key={b}
-                            className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                            className={`text-[9px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
                               b === 'New'
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                ? 'bg-black text-white border border-black'
                                 : b === 'GPS-protected'
-                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                  : 'bg-amber-100 text-amber-800 border border-amber-200'
+                                  ? 'bg-neutral-200 text-black border border-neutral-400'
+                                  : 'bg-neutral-100 text-neutral-800 border border-neutral-300'
                             }`}
                           >
                             {b}
@@ -547,10 +544,10 @@ export function BikeModelsPage() {
                         key={b}
                         className={`text-[10px] font-bold px-2 py-0.5 shadow-xs ${
                           b === 'New'
-                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                            ? 'bg-black hover:bg-neutral-800 text-white'
                             : b === 'GPS-protected'
-                              ? 'bg-[#111827] text-white hover:bg-gray-800'
-                              : 'bg-amber-500 text-white hover:bg-amber-600'
+                              ? 'bg-neutral-900 text-white hover:bg-black'
+                              : 'bg-neutral-600 text-white hover:bg-neutral-700'
                         }`}
                       >
                         {b === 'GPS-protected' && <ShieldCheck className="w-3 h-3 mr-1 inline" />}
@@ -606,7 +603,7 @@ export function BikeModelsPage() {
                               title={sw.name}
                               className={`w-5 h-5 rounded-full border transition-transform ${
                                 isActive
-                                  ? 'scale-125 ring-2 ring-[#16A34A] ring-offset-1'
+                                  ? 'scale-125 ring-2 ring-black ring-offset-1'
                                   : 'hover:scale-110'
                               }`}
                               style={{ backgroundColor: sw.hex }}
@@ -621,7 +618,7 @@ export function BikeModelsPage() {
                 <CardContent className="p-6 space-y-5">
                   {/* Title & Brand */}
                   <div>
-                    <span className="text-xs uppercase tracking-wider font-semibold text-emerald-700 block">
+                    <span className="text-xs uppercase tracking-wider font-bold text-neutral-700 block font-mono">
                       {selectedModel.brand} • {selectedModel.year} Lineup
                     </span>
                     <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 mt-0.5">
@@ -669,7 +666,7 @@ export function BikeModelsPage() {
                       <span className="text-[10px] text-gray-400 uppercase font-semibold block">
                         Production Status
                       </span>
-                      <span className="text-xs font-bold text-emerald-700 truncate block mt-0.5">
+                      <span className="text-xs font-bold text-black truncate block mt-0.5 font-mono">
                         {selectedModel.active ? 'Active Line' : 'Archived'}
                       </span>
                     </div>
@@ -720,19 +717,19 @@ export function BikeModelsPage() {
                 <CardHeader className="pb-3 border-b border-gray-100">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                      <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
-                        <Layers className="w-4 h-4 text-emerald-600" />
+                      <CardTitle className="text-base font-bold text-neutral-900 flex items-center gap-2 font-mono">
+                        <Layers className="w-4 h-4 text-black" />
                         Bill of Materials (BOM)
                       </CardTitle>
-                      <CardDescription className="text-xs text-gray-500">
+                      <CardDescription className="text-xs text-neutral-500 font-mono">
                         Manufacturing components, part numbers, and cost breakdown in Swedish Krona
                         (SEK)
                       </CardDescription>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 font-mono">
                       <div className="text-right">
-                        <span className="text-[11px] text-gray-400 block">Total BOM Cost</span>
-                        <span className="text-sm font-bold text-gray-900">
+                        <span className="text-[11px] text-neutral-500 block">Total BOM Cost</span>
+                        <span className="text-sm font-bold text-neutral-900">
                           {totalBomCost.toLocaleString()} SEK
                         </span>
                       </div>
@@ -751,7 +748,7 @@ export function BikeModelsPage() {
                             })
                             setBomDialogOpen(true)
                           }}
-                          className="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs h-8 font-semibold"
+                          className="bg-black hover:bg-neutral-800 text-white text-xs h-8 font-mono font-bold"
                         >
                           <Plus className="w-3.5 h-3.5 mr-1" /> Add Component
                         </Button>
@@ -853,7 +850,7 @@ export function BikeModelsPage() {
                                         })
                                         setBomDialogOpen(true)
                                       }}
-                                      className="p-1 hover:text-emerald-700 text-gray-400 transition"
+                                      className="p-1 hover:text-black text-neutral-400 transition"
                                       title="Edit"
                                     >
                                       <Edit2 className="w-3.5 h-3.5" />
@@ -1010,10 +1007,10 @@ export function BikeModelsPage() {
               size="sm"
               onClick={handleSaveModel}
               disabled={!modelForm.name.trim()}
-              className="bg-[#16A34A] hover:bg-[#15803D] text-white"
+              className="bg-black hover:bg-neutral-800 text-white font-mono font-bold"
             >
-              {editingModel ? 'Update Model' : 'Create Model'}
-            </Button>
+              {editingModel ? 'Update Model' : 'Save Model'}
+            </Button>{' '}
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1117,10 +1114,10 @@ export function BikeModelsPage() {
               size="sm"
               onClick={handleSaveBomItem}
               disabled={!bomForm.name.trim()}
-              className="bg-[#16A34A] hover:bg-[#15803D] text-white"
+              className="bg-black hover:bg-neutral-800 text-white font-mono font-bold"
             >
-              {editingBom ? 'Save Changes' : 'Add to BOM'}
-            </Button>
+              {editingBom ? 'Update Component' : 'Add Component'}
+            </Button>{' '}
           </DialogFooter>
         </DialogContent>
       </Dialog>

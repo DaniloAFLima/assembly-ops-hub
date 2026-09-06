@@ -234,7 +234,7 @@ export default function Reports() {
           <Button
             variant="outline"
             onClick={handleExportCSV}
-            className="text-xs h-9 border-[#16A34A] text-[#16A34A] hover:bg-emerald-50 font-semibold"
+            className="text-xs h-9 border-neutral-400 text-black hover:bg-neutral-100 font-mono font-bold"
           >
             <Download className="w-3.5 h-3.5 mr-1.5" />
             Export Report (CSV)
@@ -243,26 +243,26 @@ export default function Reports() {
       </div>
 
       {/* 2-Column Responsive Charts Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Chart 1: Units Produced Over Time (Line / Bar with green gradient) */}
-        <Card className="border-gray-200 shadow-xs bg-white">
-          <CardHeader className="pb-3 border-b border-gray-100">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-mono">
+        {/* Chart 1: Units Produced Over Time (Line / Bar monochrome) */}
+        <Card className="border-neutral-300 shadow-xs bg-white font-mono">
+          <CardHeader className="pb-3 border-b border-neutral-200">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-sm font-bold text-gray-900">
+                <CardTitle className="text-sm font-bold text-neutral-900 font-mono">
                   Units Produced Over Time
                 </CardTitle>
-                <CardDescription className="text-xs text-gray-500">
+                <CardDescription className="text-xs text-neutral-500 font-mono">
                   Bikes fully assembled and QC-approved per day
                 </CardDescription>
               </div>
-              <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200">
+              <Badge className="bg-black text-white border-black font-mono font-bold">
                 +18% Yield
               </Badge>
             </div>
           </CardHeader>
           <CardContent className="pt-6">
-            <div className="h-56 flex items-end justify-between gap-2 sm:gap-4 px-2 pt-6 pb-2 bg-gradient-to-t from-emerald-50/50 to-transparent rounded-xl border border-gray-100">
+            <div className="h-56 flex items-end justify-between gap-2 sm:gap-4 px-2 pt-6 pb-2 bg-neutral-100 rounded-xl border border-neutral-300">
               {productionDays.map((d) => {
                 const heightPct = Math.max((d.units / maxDayUnits) * 100, 10)
                 return (
@@ -270,19 +270,19 @@ export default function Reports() {
                     key={d.day}
                     className="flex-1 flex flex-col items-center gap-2 h-full justify-end group"
                   >
-                    <span className="text-xs font-bold text-gray-800 transition-transform group-hover:-translate-y-1">
+                    <span className="text-xs font-bold text-black transition-transform group-hover:-translate-y-1">
                       {d.units}
                     </span>
                     <div
-                      className="w-full max-w-[36px] bg-emerald-100 rounded-t-md overflow-hidden flex flex-col justify-end"
+                      className="w-full max-w-[36px] bg-neutral-300 rounded-t-md overflow-hidden flex flex-col justify-end"
                       style={{ height: '75%' }}
                     >
                       <div
-                        className="w-full bg-gradient-to-t from-[#15803D] to-[#16A34A] rounded-t-md transition-all duration-500"
+                        className="w-full bg-black rounded-t-md transition-all duration-500"
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>
-                    <span className="text-[11px] font-medium text-gray-500">{d.day}</span>
+                    <span className="text-[11px] font-medium text-neutral-600">{d.day}</span>
                   </div>
                 )
               })}
@@ -384,7 +384,7 @@ export default function Reports() {
                     d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                   />
                   <path
-                    className="text-[#16A34A]"
+                    className="text-black"
                     strokeDasharray={`${avgUtilization}, 100`}
                     strokeWidth="3.8"
                     strokeLinecap="round"
@@ -448,24 +448,24 @@ export default function Reports() {
                       style={{ height: '70%' }}
                     >
                       <div
-                        className="w-full bg-rose-500 rounded-t-sm transition-all duration-500"
+                        className="w-full bg-black rounded-t-sm transition-all duration-500"
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>
-                    <span className="text-[11px] font-medium text-gray-500">{q.label}</span>
+                    <span className="text-[11px] font-medium text-neutral-600">{q.label}</span>
                   </div>
                 )
               })}
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-gray-100">
-              <div className="p-2 rounded bg-gray-50">
-                <span className="text-gray-500 text-[11px] block">Open / In-Review</span>
-                <span className="font-bold text-gray-900">{openDefects} Active issues</span>
+            <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-neutral-200 font-mono">
+              <div className="p-2 rounded bg-neutral-100 border border-neutral-300">
+                <span className="text-neutral-500 text-[11px] block">Open / In-Review</span>
+                <span className="font-bold text-neutral-900">{openDefects} Active issues</span>
               </div>
-              <div className="p-2 rounded bg-gray-50">
-                <span className="text-gray-500 text-[11px] block">Financial Scrap Impact</span>
-                <span className="font-bold text-rose-700">
+              <div className="p-2 rounded bg-neutral-100 border border-neutral-300">
+                <span className="text-neutral-500 text-[11px] block">Financial Scrap Impact</span>
+                <span className="font-bold text-black font-mono">
                   {totalScrapSek.toLocaleString()} SEK
                 </span>
               </div>
@@ -473,12 +473,12 @@ export default function Reports() {
           </CardContent>
         </Card>
         {/* Chart 6: Top Assembled E-Bike Models */}
-        <Card className="border-gray-200 shadow-xs bg-white">
-          <CardHeader className="pb-3 border-b border-gray-100">
-            <CardTitle className="text-sm font-bold text-gray-900">
+        <Card className="border-neutral-300 shadow-xs bg-white font-mono">
+          <CardHeader className="pb-3 border-b border-neutral-200">
+            <CardTitle className="text-sm font-bold text-neutral-900 font-mono">
               Most Assembled Bike Models
             </CardTitle>
-            <CardDescription className="text-xs text-gray-500">
+            <CardDescription className="text-xs text-neutral-500 font-mono">
               Breakdown by volume in current production batch
             </CardDescription>
           </CardHeader>
@@ -488,14 +488,14 @@ export default function Reports() {
               return (
                 <div key={item.model} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-gray-800">{item.model}</span>
-                    <span className="text-gray-500">
-                      <strong className="text-gray-900">{item.count} units</strong> ({pct}%)
+                    <span className="font-semibold text-neutral-900 font-sans">{item.model}</span>
+                    <span className="text-neutral-500 font-mono">
+                      <strong className="text-black">{item.count} units</strong> ({pct}%)
                     </span>
                   </div>
-                  <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2.5 bg-neutral-200 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#16A34A] rounded-full transition-all duration-500"
+                      className="h-full bg-black rounded-full transition-all duration-500"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

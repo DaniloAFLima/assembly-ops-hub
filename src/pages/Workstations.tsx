@@ -164,23 +164,23 @@ export default function Workstations() {
     switch (status) {
       case 'operational':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-black border border-black px-2 py-0.5 rounded-full font-mono">
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
             Operacional
           </span>
         )
       case 'maintenance':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
-            <AlertTriangle className="w-3 h-3 text-amber-600" />
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-neutral-900 bg-neutral-200 border border-neutral-400 px-2 py-0.5 rounded-full font-mono">
+            <AlertTriangle className="w-3 h-3 text-neutral-700" />
             Manutenção
           </span>
         )
       case 'offline':
       default:
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-800 bg-rose-100 border border-rose-300 px-2 py-0.5 rounded-full">
-            <XCircle className="w-3 h-3 text-rose-600" />
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-neutral-600 bg-neutral-100 border border-neutral-300 px-2 py-0.5 rounded-full font-mono">
+            <XCircle className="w-3 h-3 text-neutral-500" />
             Offline
           </span>
         )
@@ -246,36 +246,36 @@ export default function Workstations() {
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Toggle Factory Gear View vs Card View */}
-          <div className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 p-1 shadow-xs">
+          <div className="inline-flex items-center rounded-lg border border-neutral-300 bg-neutral-100 p-1 shadow-xs font-mono">
             <button
               type="button"
               onClick={() => setViewMode('map')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition ${
                 viewMode === 'map'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-black text-white shadow-xs'
+                  : 'text-neutral-600 hover:text-black'
               }`}
             >
-              <RotateCw className="h-3.5 w-3.5 text-emerald-600" />
+              <RotateCw className="h-3.5 w-3.5" />
               <span>Factory Gear View</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('cards')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition ${
                 viewMode === 'cards'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-black text-white shadow-xs'
+                  : 'text-neutral-600 hover:text-black'
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5 text-blue-600" />
+              <LayoutGrid className="h-3.5 w-3.5" />
               <span>Card View</span>
             </button>
           </div>
 
           <Button
             onClick={() => setAddModalOpen(true)}
-            className="bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm shadow-xs"
+            className="bg-black hover:bg-neutral-800 text-white font-mono font-bold text-sm shadow-xs"
           >
             <Plus className="w-4 h-4 mr-2" />
             Adicionar Estação
@@ -284,49 +284,47 @@ export default function Workstations() {
       </div>
 
       {/* Cards de Métricas Consolidadas da Fábrica */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-xs">
-          <span className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 font-mono">
+        <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
+          <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
             Estações Operacionais
           </span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-gray-900 font-mono">
+            <span className="text-xl font-bold text-neutral-900 font-mono">
               {workstations.filter((w) => w.status === 'operational').length} /{' '}
               {workstations.length}
             </span>
-            <span className="text-xs text-emerald-600 font-medium">100% ativas</span>
+            <span className="text-xs text-neutral-600 font-medium">100% ativas</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-xs">
-          <span className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
+        <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
+          <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
             Ordens em Produção
           </span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-emerald-700 font-mono">
-              {activeOrdersCount}
-            </span>
-            <span className="text-xs text-gray-500">em esteira</span>
+            <span className="text-xl font-bold text-black font-mono">{activeOrdersCount}</span>
+            <span className="text-xs text-neutral-500">em esteira</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-xs">
-          <span className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
+        <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
+          <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
             Utilização Média
           </span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-gray-900 font-mono">{avgCapacity}%</span>
-            <span className="text-xs text-blue-600 font-medium">Capacidade total</span>
+            <span className="text-xl font-bold text-neutral-900 font-mono">{avgCapacity}%</span>
+            <span className="text-xs text-neutral-600 font-medium">Capacidade total</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-xs">
-          <span className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
+        <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
+          <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
             Linhas Integradas
           </span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-gray-900 font-mono">2</span>
-            <span className="text-xs text-amber-600 font-medium">Standard + Loader</span>
+            <span className="text-xl font-bold text-neutral-900 font-mono">2</span>
+            <span className="text-xs text-neutral-600 font-medium">Standard + Loader</span>
           </div>
         </div>
       </div>
@@ -376,17 +374,18 @@ export default function Workstations() {
               <Card
                 key={ws.id}
                 onClick={() => openCardStationDetail(ws)}
-                className="border-gray-200 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all cursor-pointer flex flex-col justify-between group bg-white"
+                className="border-neutral-300 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all cursor-pointer flex flex-col justify-between group bg-white font-mono"
               >
-                <CardHeader className="pb-3 border-b border-gray-100">
+                <CardHeader className="pb-3 border-b border-neutral-200">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <CardTitle className="text-base font-bold text-gray-900 group-hover:text-emerald-700 transition">
+                      <CardTitle className="text-base font-bold text-neutral-900 group-hover:text-black transition font-sans">
                         {ws.name}
                       </CardTitle>
                       <span
                         className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border mt-1.5 ${
-                          typeConfig?.bgLight || 'bg-gray-100 text-gray-700'
+                          typeConfig?.bgLight ||
+                          'bg-neutral-100 text-neutral-800 border-neutral-300'
                         }`}
                       >
                         {typeConfig?.label || ws.station_type}
@@ -399,45 +398,38 @@ export default function Workstations() {
                 <CardContent className="pt-4 space-y-4 flex-1 flex flex-col justify-between">
                   <div className="space-y-3">
                     {/* Operador */}
-                    <div className="flex items-center gap-2 text-xs text-gray-600">
-                      <User className="w-4 h-4 text-gray-400 shrink-0" />
+                    <div className="flex items-center gap-2 text-xs text-neutral-600">
+                      <User className="w-4 h-4 text-neutral-400 shrink-0" />
                       <span>
                         Operador:{' '}
-                        <strong className="text-gray-800">
+                        <strong className="text-neutral-900 font-sans">
                           {ws.operator_name || 'Não alocado'}
                         </strong>
                       </span>
                     </div>
 
                     {/* Carga Ativa */}
-                    <div className="flex items-center gap-2 text-xs text-gray-600">
-                      <ClipboardList className="w-4 h-4 text-gray-400 shrink-0" />
+                    <div className="flex items-center gap-2 text-xs text-neutral-600">
+                      <ClipboardList className="w-4 h-4 text-neutral-400 shrink-0" />
                       <span>
                         Carga Ativa:{' '}
-                        <strong className="text-gray-800 font-bold">{assignedCount} ordens</strong>
+                        <strong className="text-black font-bold">{assignedCount} ordens</strong>
                       </span>
                     </div>
 
                     {/* Barra de Capacidade */}
                     <div className="space-y-1.5 pt-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-500 font-medium">Capacidade Utilizada</span>
-                        <span className="font-bold text-gray-900">{ws.capacity_percentage}%</span>
+                        <span className="text-neutral-500 font-medium">Capacidade Utilizada</span>
+                        <span className="font-bold text-neutral-900">
+                          {ws.capacity_percentage}%
+                        </span>
                       </div>
-                      <Progress
-                        value={ws.capacity_percentage}
-                        className={`h-2 ${
-                          ws.capacity_percentage > 80
-                            ? '[&>div]:bg-red-500'
-                            : ws.capacity_percentage > 50
-                              ? '[&>div]:bg-amber-500'
-                              : '[&>div]:bg-[#16A34A]'
-                        }`}
-                      />
+                      <Progress value={ws.capacity_percentage} className="h-2 [&>div]:bg-black" />
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-emerald-700 font-semibold group-hover:translate-x-0.5 transition-transform">
+                  <div className="pt-3 border-t border-neutral-200 flex items-center justify-between text-xs text-black font-bold group-hover:translate-x-0.5 transition-transform">
                     <span>Ver ordens atribuídas e peças</span>
                     <ArrowRight className="w-4 h-4" />
                   </div>
@@ -486,16 +478,16 @@ export default function Workstations() {
               <div className="space-y-6 py-3">
                 {/* Ordens nesta estação */}
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2 flex items-center gap-1.5">
-                    <ClipboardList className="w-4 h-4 text-emerald-600" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-900 mb-2 flex items-center gap-1.5 font-mono">
+                    <ClipboardList className="w-4 h-4 text-black" />
                     Ordens em Execução ou Fila ({modalStationOrders.length})
                   </h4>
                   {modalStationOrders.length === 0 ? (
-                    <div className="p-4 bg-gray-50 rounded-lg text-center text-xs text-gray-500 border border-gray-200">
+                    <div className="p-4 bg-neutral-100 rounded-lg text-center text-xs text-neutral-500 border border-neutral-300 font-mono">
                       Nenhuma ordem atribuída no momento a esta estação.
                     </div>
                   ) : (
-                    <div className="divide-y divide-gray-100 border border-gray-200 rounded-lg overflow-hidden">
+                    <div className="divide-y divide-neutral-200 border border-neutral-300 rounded-lg overflow-hidden font-mono">
                       {modalStationOrders.map((o) => (
                         <div
                           key={o.id}
@@ -503,14 +495,18 @@ export default function Workstations() {
                             setCardDetailModalOpen(false)
                             navigate(`/orders/${o.id}`)
                           }}
-                          className="p-3 hover:bg-emerald-50/50 cursor-pointer flex items-center justify-between text-xs transition"
+                          className="p-3 hover:bg-neutral-100 cursor-pointer flex items-center justify-between text-xs transition"
                         >
                           <div>
-                            <span className="font-bold text-emerald-700 mr-2">#{o.order_id}</span>
-                            <span className="font-semibold text-gray-800">{o.bike_model}</span>
-                            <span className="text-gray-400 ml-2">×{o.quantity} unid.</span>
+                            <span className="font-bold text-black mr-2">#{o.order_id}</span>
+                            <span className="font-semibold text-neutral-900 font-sans">
+                              {o.bike_model}
+                            </span>
+                            <span className="text-neutral-500 ml-2 font-mono">
+                              ×{o.quantity} unid.
+                            </span>
                           </div>
-                          <Badge variant="outline" className="text-[10px] uppercase">
+                          <Badge variant="outline" className="text-[10px] uppercase font-mono">
                             {o.priority}
                           </Badge>
                         </div>
@@ -680,7 +676,7 @@ export default function Workstations() {
               <Button
                 type="submit"
                 size="sm"
-                className="text-xs bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold"
+                className="text-xs bg-black hover:bg-neutral-800 text-white font-mono font-bold"
               >
                 Cadastrar Estação
               </Button>
