@@ -268,7 +268,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
         {/* DESKTOP BICYCLE DRIVETRAIN TRANSMISSION CANVAS (5 Gears Flow) */}
         {/* ------------------------------------------------------------- */}
         <div className="hidden lg:block relative w-full rounded-2xl border border-neutral-300 bg-neutral-50/70 p-6 shadow-xs">
-          {/* Bicycle Drivetrain SVG Canvas with continuous chain - visualização expandida permanente */}
+          {/* Bicycle Drivetrain SVG Canvas with continuous chain - permanent expanded view */}
           <div className="relative w-full h-[70vh] min-h-[540px]">
             <svg
               className="w-full h-full"
@@ -586,7 +586,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                     {/* Top Station Tag & Icon inside Center Hub click zone */}
                     <div className="w-full flex flex-col items-center">
                       <span className="font-mono text-xs font-bold text-neutral-700 bg-white border border-neutral-300 px-2.5 py-0.5 rounded-full shadow-2xs">
-                        EST {cfg.stationNumber}
+                        STN {cfg.stationNumber}
                       </span>
                     </div>
 
@@ -815,7 +815,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline gap-1.5 flex-wrap">
                           <span className="font-mono text-[10px] font-bold text-neutral-600 bg-neutral-100 px-1.5 py-0.2 rounded-sm shrink-0 border border-neutral-300">
-                            EST {cfg.stationNumber}
+                            STN {cfg.stationNumber}
                           </span>
                           <h4
                             className="font-extrabold text-[13px] sm:text-sm text-neutral-950 tracking-tight leading-snug line-clamp-2"
@@ -891,17 +891,17 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
           <div className="flex items-center gap-2">
             <span className="flex h-2 w-2 rounded-full bg-black animate-pulse" />
             <span className="text-[11px] font-medium text-neutral-900">
-              Drivetrain Sincronizado:{' '}
+              Synchronized Drivetrain:{' '}
               <strong className="text-black font-bold">
-                {totalActiveOrders} ordens ativas em esteira
+                {totalActiveOrders} active orders in line
               </strong>
             </span>
           </div>
           <div className="flex items-center gap-4 text-[11px]">
             <span className="flex items-center gap-1 text-neutral-700">
               <TrendingUp className="h-3.5 w-3.5 text-black" />
-              Gargalo:{' '}
-              <strong className="text-black font-bold ml-1">Linha fluindo perfeitamente</strong>
+              Bottleneck:{' '}
+              <strong className="text-black font-bold ml-1">Line running smoothly</strong>
             </span>
             <span className="text-neutral-500 hidden sm:inline">
               EcoRide Assembly Standard Lean 4.0

@@ -525,7 +525,7 @@ export const productionSimulationService = {
         }
 
         // --- 2. Loader Line Production (6 to 8 bikes per day) ---
-        // "linha Loader produz de 6 a 8"
+        // Loader line produces 6 to 8 units daily
         // Accumulate until ~12-16 bikes for realistic assembly order batching
         const todayLoaderUnits = randomInt(params.loader_min_daily, params.loader_max_daily)
         dayLdrUnits = todayLoaderUnits
