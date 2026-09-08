@@ -20,6 +20,7 @@ import Workstations from './pages/Workstations'
 import Inventory from './pages/Inventory'
 import Reports from './pages/Reports'
 import ProductionSimulationPage from './pages/Simulation'
+import Settings from './pages/Settings'
 import NotFound from './pages/NotFound'
 
 const App = () => (
@@ -48,6 +49,7 @@ const App = () => (
               <Route path="/inventory" element={<Inventory />} />
               <Route path="/reports" element={<Reports />} />
               <Route path="/simulation" element={<ProductionSimulationPage />} />
+              <Route path="/settings" element={<Settings />} />
             </Route>
           </Route>
 

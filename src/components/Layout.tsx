@@ -20,6 +20,7 @@ import {
   UserCheck,
   Leaf,
   Sparkles,
+  Settings as SettingsIcon,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import type { UserRole } from '@/context/AuthContext'
@@ -48,6 +49,7 @@ const navItems = [
   { label: 'Production Sim', path: '/simulation', icon: Sparkles },
   { label: 'Workstations', path: '/workstations', icon: Cpu },
   { label: 'Reports', path: '/reports', icon: BarChart3 },
+  { label: 'Settings', path: '/settings', icon: SettingsIcon },
 ]
 
 // Mobile bottom tab bar: exactly the 4 designated core entries
@@ -645,6 +647,13 @@ export default function Layout() {
                     className="text-xs cursor-pointer font-medium"
                   >
                     👷 Worker (Read-Only)
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => navigate('/settings')}
+                    className="text-xs cursor-pointer font-medium"
+                  >
+                    ⚙️ Settings & System Admin
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
