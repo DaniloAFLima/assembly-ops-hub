@@ -31,7 +31,6 @@ import { STAGE_CONFIG } from '@/types/assembly'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
 import {
   Dialog,
   DialogContent,
@@ -79,7 +78,6 @@ export default function Workstations() {
   const [newStationType, setNewStationType] = useState<StationType>('frame_assembly')
   const [newOperator, setNewOperator] = useState('')
   const [newStatus, setNewStatus] = useState<StationStatus>('operational')
-  const [newCapacity, setNewCapacity] = useState(50)
 
   // Station Detail Modal (used in Card mode)
   const [cardDetailModalOpen, setCardDetailModalOpen] = useState(false)
@@ -133,7 +131,6 @@ export default function Workstations() {
         station_type: newStationType,
         operator_name: newOperator.trim() || undefined,
         status: newStatus,
-        capacity_percentage: Number(newCapacity),
       })
       toast({
         title: 'Station Created Successfully',
@@ -216,14 +213,11 @@ export default function Workstations() {
   const activeOrdersCount = orders.filter(
     (o) => o.status !== 'completed' && o.status !== 'delivered',
   ).length
-
-  const avgCapacity =
-    workstations.length > 0
-      ? Math.round(
-          workstations.reduce((acc, curr) => acc + (curr.capacity_percentage || 0), 0) /
-            workstations.length,
-        )
-      : 0
+  const operationalCount = workstations.filter((w) => w.status === 'operational').length
+  const totalStations = workstations.length
+  const openDefectsCount = defects.filter(
+    (d) => d.status === 'open' || d.status === 'in_review',
+  ).length
 
   return (
     <div className="space-y-6">
@@ -288,10 +282,9 @@ export default function Workstations() {
           </span>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-xl font-bold text-neutral-900 font-mono">
-              {workstations.filter((w) => w.status === 'operational').length} /{' '}
-              {workstations.length}
+              {operationalCount} / {totalStations}
             </span>
-            <span className="text-xs text-neutral-600 font-medium">100% active</span>
+            <span className="text-xs text-neutral-600 font-medium">floor readiness</span>
           </div>
         </div>
 
@@ -307,21 +300,21 @@ export default function Workstations() {
 
         <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
           <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
-            Average Utilization
-          </span>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-neutral-900 font-mono">{avgCapacity}%</span>
-            <span className="text-xs text-neutral-600 font-medium">Total capacity</span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
-          <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
             Integrated Lines
           </span>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-xl font-bold text-neutral-900 font-mono">2</span>
             <span className="text-xs text-neutral-600 font-medium">Standard + Loader</span>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs">
+          <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wide">
+            Quality Alerts
+          </span>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-xl font-bold text-neutral-900 font-mono">{openDefectsCount}</span>
+            <span className="text-xs text-neutral-600 font-medium">active issues</span>
           </div>
         </div>
       </div>
@@ -415,17 +408,6 @@ export default function Workstations() {
                         </strong>
                       </span>
                     </div>
-
-                    {/* Capacity Bar */}
-                    <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-neutral-500 font-medium">Capacity Used</span>
-                        <span className="font-bold text-neutral-900">
-                          {ws.capacity_percentage}%
-                        </span>
-                      </div>
-                      <Progress value={ws.capacity_percentage} className="h-2 [&>div]:bg-black" />
-                    </div>
                   </div>
 
                   <div className="pt-3 border-t border-neutral-200 flex items-center justify-between text-xs text-black font-bold group-hover:translate-x-0.5 transition-transform">
@@ -468,8 +450,7 @@ export default function Workstations() {
                   {getStatusBadge(cardActiveStation.status)}
                 </div>
                 <DialogDescription className="text-xs text-gray-500">
-                  Lead Operator: <strong>{cardActiveStation.operator_name || 'Unassigned'}</strong>{' '}
-                  • Utilization: {cardActiveStation.capacity_percentage}%
+                  Lead Operator: <strong>{cardActiveStation.operator_name || 'Unassigned'}</strong>
                 </DialogDescription>
               </DialogHeader>
 
@@ -644,24 +625,6 @@ export default function Workstations() {
                     <SelectItem value="offline">Offline</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs">
-                  <Label htmlFor="ws_cap" className="text-xs font-semibold text-gray-700">
-                    Initial Capacity Utilization (%)
-                  </Label>
-                  <span className="font-bold text-gray-800">{newCapacity}%</span>
-                </div>
-                <Input
-                  id="ws_cap"
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={newCapacity}
-                  onChange={(e) => setNewCapacity(Number(e.target.value))}
-                  className="h-6"
-                />
               </div>
             </div>
 

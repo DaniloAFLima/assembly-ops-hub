@@ -25,7 +25,6 @@ import type {
 import { STAGE_CONFIG } from '@/types/assembly'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
 import { ScrollArea } from '@/components/ui/scroll-area'
 
 interface StationMonitoringPanelProps {
@@ -221,25 +220,6 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
               <span className="text-[10px] text-neutral-500 font-mono">
                 {completedOrders.length} completed today
               </span>
-            </div>
-          </div>
-
-          {/* Capacity Utilization Progress Bar */}
-          <div className="rounded-xl border border-neutral-300 bg-white p-3.5 shadow-xs space-y-2">
-            <div className="flex items-center justify-between text-xs font-mono">
-              <span className="font-semibold text-neutral-900 flex items-center gap-1.5">
-                <TrendingUp className="h-3.5 w-3.5 text-black" />
-                Capacity Utilization
-              </span>
-              <span className="font-bold text-neutral-900 font-mono text-sm">
-                {station.capacity_percentage}%
-              </span>
-            </div>
-            <Progress value={station.capacity_percentage} className="h-2.5 [&>div]:bg-black" />
-            <div className="flex justify-between text-[11px] text-neutral-500 pt-0.5 font-mono">
-              <span>0% Idle</span>
-              <span>Target: 75%</span>
-              <span>100% Saturated</span>
             </div>
           </div>
 

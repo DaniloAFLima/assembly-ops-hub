@@ -209,8 +209,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                 </span>
               </div>
               <p className="text-xs text-neutral-500 mt-0.5 font-mono">
-                5 interconnected station gears driven in synchrony • Gear size reflects load • Spin
-                speed reflects capacity utilization
+                5 interconnected station gears driven in synchrony • Interactive assembly line flow
               </p>
             </div>
           </div>
@@ -418,27 +417,21 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                 const isOperational = station ? station.status === 'operational' : true
                 const isMaintenance = station ? station.status === 'maintenance' : false
                 const isOffline = station ? station.status === 'offline' : false
-                const capacity = station ? station.capacity_percentage : 0
                 const hasOrders = activeOrders.length > 0
 
                 // Center coordinates for each gear along the horizontal line
                 const cx = 100 + index * 200
                 const cy = 190
 
-                // Gear size is proportional to station load (active orders / capacity)
-                // Base radius 56, scaling between 52 and 72
-                const loadFactor = Math.min(
-                  Math.max((activeOrders.length * 10 + capacity * 0.4) / 100, 0),
-                  1,
-                )
-                const outerR = 56 + loadFactor * 16 // 56px to 72px
+                // Gear size is proportional to station load (active orders queued)
+                // Base radius 56, scaling between 56 and 72
+                const loadFactor = Math.min(Math.max((activeOrders.length * 20) / 100, 0), 1)
+                const outerR = 56 + loadFactor * 14
                 const innerR = outerR - 10
                 const teeth = 12 + Math.round(loadFactor * 6) // 12 to 18 teeth
 
-                // Spin speed reflects capacity utilization: higher capacity => faster spin
-                // 0% cap => ~36s (very slow), 100% cap => ~6s (active rotation)
-                const effectiveCap = Math.max(capacity, 10)
-                const spinDurationSec = Math.max(4, Math.round(36 - (effectiveCap / 100) * 28))
+                // Smooth synchronized rotation when station is active
+                const spinDurationSec = isOperational && hasOrders ? 12 : isOperational ? 20 : 36
 
                 // Direction alternates like intermeshed gears (even = CW, odd = CCW)
                 const spinDirectionClass = index % 2 === 0 ? 'spin-cw' : 'spin-ccw'
@@ -573,7 +566,6 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                 const isOperational = station ? station.status === 'operational' : true
                 const isMaintenance = station ? station.status === 'maintenance' : false
                 const isOffline = station ? station.status === 'offline' : false
-                const capacity = station ? station.capacity_percentage : 0
                 const hasOrders = activeOrders.length > 0
 
                 const Icon = cfg.icon
@@ -674,29 +666,16 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                         </div>
                       </div>
 
-                      {/* Capacity Bar + Operator */}
-                      <div className="space-y-1.5 pt-1.5 border-t border-neutral-200 text-[11px] font-mono">
+                      {/* Active Load & Operator Footer */}
+                      <div className="space-y-2 pt-2 border-t border-neutral-200 text-[11px] font-mono">
                         <div className="flex items-center justify-between text-neutral-600">
                           <span className="flex items-center gap-1">
                             <Gauge className="h-3.5 w-3.5 text-black" />
-                            Load:
+                            Active Load:
                           </span>
                           <span className="font-mono font-bold text-neutral-900">
-                            {activeOrders.length} ord. ({capacity}%)
+                            {activeOrders.length} {activeOrders.length === 1 ? 'order' : 'orders'}
                           </span>
-                        </div>
-
-                        <div className="relative h-2 w-full overflow-hidden rounded-full bg-neutral-200">
-                          <div
-                            className={`h-full transition-all duration-300 ${
-                              capacity > 85
-                                ? 'bg-black'
-                                : capacity > 65
-                                  ? 'bg-neutral-600'
-                                  : 'bg-neutral-800'
-                            }`}
-                            style={{ width: `${Math.min(capacity, 100)}%` }}
-                          />
                         </div>
 
                         <div className="flex items-center justify-between pt-0.5 text-neutral-500">
@@ -730,13 +709,11 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
             const isOperational = station ? station.status === 'operational' : true
             const isMaintenance = station ? station.status === 'maintenance' : false
             const isOffline = station ? station.status === 'offline' : false
-            const capacity = station ? station.capacity_percentage : 0
             const hasOrders = activeOrders.length > 0
 
             const Icon = cfg.icon
 
-            const effectiveCap = Math.max(capacity, 10)
-            const spinDurationSec = Math.max(4, Math.round(36 - (effectiveCap / 100) * 28))
+            const spinDurationSec = isOperational && hasOrders ? 12 : isOperational ? 20 : 36
             const spinDirectionClass = index % 2 === 0 ? 'spin-cw' : 'spin-ccw'
 
             let gearStroke = '#000000'
@@ -867,16 +844,14 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                       <span className="truncate">Op: {station?.operator_name || 'Unassigned'}</span>
                     </div>
 
-                    {/* Capacity bar */}
-                    <div className="flex items-center gap-2">
-                      <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-200">
-                        <div
-                          className="h-full bg-black rounded-full"
-                          style={{ width: `${Math.min(capacity, 100)}%` }}
-                        />
-                      </div>
-                      <span className="font-mono text-[10px] font-bold text-neutral-900 shrink-0">
-                        {capacity}%
+                    {/* Active load line */}
+                    <div className="flex items-center justify-between text-[11px] text-neutral-600 pt-0.5">
+                      <span className="flex items-center gap-1">
+                        <Gauge className="h-3 w-3 text-black" />
+                        Active Load:
+                      </span>
+                      <span className="font-mono font-bold text-neutral-900">
+                        {activeOrders.length} {activeOrders.length === 1 ? 'order' : 'orders'}
                       </span>
                     </div>
                   </div>
