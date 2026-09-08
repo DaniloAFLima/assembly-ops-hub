@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bike, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react'
+import ecorideLogo from '@/assets/logo-ecoride-6df9c.png'
 import { useAuth } from '@/context/AuthContext'
 import { extractFieldErrors, getErrorMessage } from '@/lib/pocketbase/errors'
 import { Button } from '@/components/ui/button'
@@ -63,13 +64,13 @@ export default function Signup() {
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-neutral-300 p-8 relative z-10 animate-in fade-in-up duration-300">
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-black text-white flex items-center justify-center shadow-lg mb-4 transition-transform hover:scale-105 border border-neutral-800">
-            <Bike className="w-8 h-8 text-white" />
+          <div className="mb-4 transition-transform hover:scale-105">
+            <img src={ecorideLogo} alt="Ecoride" className="h-10 w-auto object-contain" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 font-mono">
+          <h1 className="text-xl font-bold tracking-tight text-neutral-900 font-mono">
             Create Operator Account
           </h1>
-          <p className="text-sm text-neutral-500 mt-1 font-mono">
+          <p className="text-xs text-neutral-500 mt-1 font-mono">
             Join the EcoRide E-Bike Production Facility
           </p>
         </div>

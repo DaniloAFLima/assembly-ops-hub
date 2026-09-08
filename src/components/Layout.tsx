@@ -18,10 +18,10 @@ import {
   Layers,
   ShieldAlert,
   UserCheck,
-  Leaf,
   Sparkles,
   Settings as SettingsIcon,
 } from 'lucide-react'
+import ecorideLogo from '@/assets/logo-ecoride-6df9c.png'
 import { useAuth } from '@/context/AuthContext'
 import type { UserRole } from '@/context/AuthContext'
 import { useRealtime } from '@/hooks/use-realtime'
@@ -168,21 +168,27 @@ export default function Layout() {
           collapsed ? 'w-16' : 'w-64'
         } border-r border-gray-800 shadow-xl`}
       >
-        {/* Brand Header (EcoRide leaf + Scandinavian wordmark) */}
+        {/* Brand Header (Official Ecoride Logo) */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
           <div
             onClick={() => navigate('/')}
-            className="flex items-center gap-2.5 cursor-pointer overflow-hidden transition-all group"
+            className="flex items-center gap-2.5 cursor-pointer overflow-hidden transition-all group select-none min-w-0"
+            title="EcoRide AB — Production & Assembly Management"
           >
-            <div className="w-9 h-9 rounded-lg bg-white text-black flex items-center justify-center shrink-0 shadow-md border border-neutral-700 group-hover:bg-neutral-200 transition">
-              <Leaf className="w-5 h-5 text-black fill-black" />
-            </div>
-            {!collapsed && (
-              <div className="flex flex-col">
-                <span className="font-bold text-lg tracking-tight text-white leading-none">
-                  EcoRide
-                </span>
-                <span className="text-[10px] text-neutral-400 font-mono font-semibold tracking-widest uppercase mt-1">
+            {collapsed ? (
+              <div className="w-10 h-10 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0 shadow-md border border-neutral-700 group-hover:bg-neutral-100 transition">
+                <img src={ecorideLogo} alt="Ecoride" className="w-full h-full object-contain" />
+              </div>
+            ) : (
+              <div className="flex flex-col min-w-0">
+                <div className="bg-white px-2.5 py-1.5 rounded-md flex items-center justify-center shadow-xs border border-neutral-700/60 group-hover:bg-neutral-100 transition">
+                  <img
+                    src={ecorideLogo}
+                    alt="Ecoride"
+                    className="h-5 w-auto max-w-[130px] object-contain"
+                  />
+                </div>
+                <span className="text-[9px] text-neutral-400 font-mono font-semibold tracking-widest uppercase mt-1 pl-0.5 truncate">
                   Assembly Management
                 </span>
               </div>
@@ -271,11 +277,15 @@ export default function Layout() {
       {/* MOBILE TOP BAR */}
       <header className="md:hidden sticky top-0 z-40 bg-[#111827] text-white px-4 py-3 flex items-center justify-between border-b border-neutral-800 shadow-md">
         <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
-          <div className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center border border-neutral-700">
-            <Leaf className="w-4 h-4 text-black fill-black" />
+          <div className="bg-white px-2 py-1 rounded-md flex items-center justify-center border border-neutral-700 shadow-xs">
+            <img
+              src={ecorideLogo}
+              alt="Ecoride"
+              className="h-4.5 w-auto max-w-[110px] object-contain"
+            />
           </div>
-          <span className="font-bold text-base tracking-tight text-white font-mono">
-            EcoRide Assembly
+          <span className="font-bold text-xs tracking-wider text-neutral-300 font-mono uppercase">
+            Assembly
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -351,10 +361,16 @@ export default function Layout() {
           <div className="relative w-4/5 max-w-xs bg-[#111827] text-white flex flex-col h-full shadow-2xl z-10 animate-in slide-in-from-left duration-250">
             <div className="h-16 flex items-center justify-between px-4 border-b border-neutral-800">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center">
-                  <Leaf className="w-4 h-4 text-black fill-black" />
+                <div className="bg-white px-2 py-1 rounded-md flex items-center justify-center border border-neutral-700 shadow-xs">
+                  <img
+                    src={ecorideLogo}
+                    alt="Ecoride"
+                    className="h-5 w-auto max-w-[110px] object-contain"
+                  />
                 </div>
-                <span className="font-bold text-base text-white">EcoRide Assembly</span>
+                <span className="text-xs font-mono font-semibold text-neutral-300 uppercase tracking-wider">
+                  Assembly
+                </span>
               </div>
               <button
                 onClick={() => setMobileDrawerOpen(false)}
