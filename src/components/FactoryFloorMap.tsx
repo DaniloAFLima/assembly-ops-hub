@@ -244,7 +244,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-black" />
               <span className="font-bold">Line A — Standard Models</span>
-              <span className="text-[10px] text-neutral-500 font-mono">(401, 802, 806)</span>
+              <span className="text-[10px] text-neutral-500 font-mono">(G3, G4)</span>
             </div>
             <span className="text-[10px] font-bold text-neutral-700 font-mono tracking-wider flex items-center gap-1">
               CONTINUOUS FLOW <ArrowRight className="h-3 w-3" />
