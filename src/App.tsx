@@ -21,6 +21,7 @@ import Inventory from './pages/Inventory'
 import Reports from './pages/Reports'
 import ProductionSimulationPage from './pages/Simulation'
 import Settings from './pages/Settings'
+import PresentationPage from './pages/Presentation'
 import NotFound from './pages/NotFound'
 
 const App = () => (
@@ -38,6 +39,9 @@ const App = () => (
 
           {/* Protected routes wrapped in Layout */}
           <Route element={<ProtectedRoute />}>
+            {/* Fullscreen clean presentation mode without Layout sidebar/topbar */}
+            <Route path="/presentation" element={<PresentationPage />} />
+
             <Route element={<Layout />}>
               <Route path="/" element={<Index />} />
               <Route path="/orders" element={<OrdersList />} />

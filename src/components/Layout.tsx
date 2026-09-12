@@ -20,6 +20,7 @@ import {
   UserCheck,
   Sparkles,
   Settings as SettingsIcon,
+  Presentation as PresentationIcon,
 } from 'lucide-react'
 import ecorideLogo from '@/assets/logo-ecoride-6df9c.png'
 import { useAuth } from '@/context/AuthContext'
@@ -234,6 +235,24 @@ export default function Layout() {
               </NavLink>
             )
           })}
+
+          {/* Discrete presentation shortcut in sidebar */}
+          <div className="pt-2 mt-2 border-t border-gray-800/80">
+            <NavLink
+              to="/presentation"
+              className={({ isActive: active }) =>
+                `flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-mono uppercase tracking-wider transition-all group ${
+                  active
+                    ? 'bg-neutral-800 text-white border-l-4 border-white pl-2 font-bold shadow-xs'
+                    : 'text-neutral-400 hover:text-white hover:bg-neutral-800/60'
+                } ${collapsed ? 'justify-center px-0' : ''}`
+              }
+              title={collapsed ? 'Presentation Deck' : undefined}
+            >
+              <PresentationIcon className="w-4 h-4 shrink-0 text-neutral-400 group-hover:text-white" />
+              {!collapsed && <span>Presentation</span>}
+            </NavLink>
+          </div>
         </nav>
 
         {/* User Profile & Sign Out Footer */}
@@ -405,6 +424,17 @@ export default function Layout() {
                   </NavLink>
                 )
               })}
+
+              <div className="pt-2 mt-2 border-t border-gray-800">
+                <NavLink
+                  to="/presentation"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-mono uppercase tracking-wider text-neutral-400 hover:text-white hover:bg-neutral-800"
+                >
+                  <PresentationIcon className="w-4 h-4" />
+                  <span>Presentation Deck</span>
+                </NavLink>
+              </div>
             </nav>
 
             <div className="p-4 border-t border-gray-800 bg-[#0B0F19]">
@@ -665,6 +695,12 @@ export default function Layout() {
                     👷 Worker (Read-Only)
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => navigate('/presentation')}
+                    className="text-xs cursor-pointer font-medium"
+                  >
+                    📽️ Presentation Deck (Pitch)
+                  </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => navigate('/settings')}
                     className="text-xs cursor-pointer font-medium"
