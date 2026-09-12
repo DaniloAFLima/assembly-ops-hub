@@ -21,13 +21,28 @@ import {
 import { useAuth } from '@/context/AuthContext'
 import ecorideLogo from '@/assets/logo-ecoride-6df9c.png'
 
+interface ChallengeStrategyPair {
+  challenge: string
+  strategy: string
+}
+
+interface ResultsBlock {
+  title: string
+  items: Array<{
+    text: string
+    highlight?: string
+  }>
+}
+
 interface SlideData {
   id: number
-  type: 'title' | 'standard' | 'split' | 'closing'
+  type: 'title' | 'standard' | 'split' | 'challenges' | 'results' | 'closing'
   badge?: string
   title: string
   subtitle?: string
-  bullets?: string[]
+  bullets?: Array<string | { text: string; highlight?: string }>
+  challengePairs?: ChallengeStrategyPair[]
+  resultBlocks?: ResultsBlock[]
   splitLeft?: {
     title: string
     items: string[]
@@ -58,105 +73,136 @@ const SLIDES: SlideData[] = [
     type: 'standard',
     badge: '1. Motivação',
     title: 'Minha Motivação',
-    subtitle: 'Por que escolhi construir este projeto de software',
+    subtitle: 'Uma dor real, repetida todos os dias.',
     bullets: [
-      'Estou em transição de carreira para a área de tecnologia, com acompanhamento de coach',
-      'Escolhi um problema que conheço de perto: a montagem de bicicletas elétricas',
-      'A EcoRide AB é uma fabricante sueca de e-bikes — um cenário real e rico em processos',
-      'Queria um projeto que unisse meu interesse por mobilidade urbana e meu objetivo de carreira: construir produtos de software que organizam operações reais',
+      'Os mesmos problemas se repetem em praticamente todos os lotes de montagem',
+      'Os problemas até são resolvidos — mas de forma informal, sem registro',
+      'Sem formalização, nada é medido: a empresa não sabe o custo nem a frequência das falhas',
+      'Decidi unir o aprendizado técnico do curso a uma dor que eu vivo no trabalho — e construir a solução',
     ],
     speakerNotes:
-      'Explicar a transição de carreira ao coach: enfatizar que, em vez de criar um "todo app" ou projeto genérico de tutorial, optei por um projeto com contexto de negócio real, desafios genuínos de dados e lógica operacional. Mobilidade elétrica e sustentabilidade urbana são interesses pessoais fortes, o que trouxe motivação contínua para entender as dores da fábrica sueca EcoRide AB.',
+      'A motivação veio de uma dor que sentimos no dia a dia da empresa: os mesmos problemas se repetem em praticamente todos os lotes de montagem, e não há resolução definitiva porque eles nunca são formalizados. Cada turno resolve do jeito que consegue, o problema desaparece por um tempo — e volta. Sem um sistema de controle, isso é imensurável: a empresa não sabe quanto custa, com que frequência acontece, nem qual estação gera mais. Percebi que estava aprendendo tecnologias novas no curso e decidi aplicá-las exatamente nessa dor — estudar resolvendo um problema real, e não um exercício fictício.',
   },
   {
     id: 3,
     type: 'standard',
     badge: '2. Problema',
     title: 'O Problema',
-    subtitle:
-      'Em pequenas fábricas de montagem de e-bikes, o controle de produção costuma viver em planilhas e papéis',
+    subtitle: 'A rotina da operação sem controle e rastreabilidade formal',
     bullets: [
-      'Ordens de montagem sem visibilidade de status em tempo real',
-      'Carga de trabalho das estações invisível — gargalos descobertos tarde',
-      'Estoque de peças desconectado da produção',
-      'Defeitos de qualidade registrados sem rastreabilidade (foto, estação, lote)',
+      'Problemas recorrentes em todos os lotes, tratados caso a caso',
+      'Zero formalização: sem registro de defeito, causa ou responsável',
+      'Sem dados, não há métrica — o que não é medido se repete',
+      'Decisões baseadas em memória e percepção, não em histórico',
     ],
     speakerNotes:
-      'Dor concreta do cliente: sem visibilidade, o gestor só descobre o gargalo quando a entrega já atrasou. A desconexão entre o estoque e o chão de fábrica gera paralisações inesperadas na linha. Além disso, quando a qualidade não tem rastro (número de série, estação e foto comprobatória), recalls se tornam pesadelos caros e a análise de causa raiz vira mera adivinhação.',
+      'O problema central é operacional e cultural: problemas recorrentes surgem em todos os lotes e continuam sendo tratados caso a caso, na base do improviso. Há zero formalização — não temos registro de tipo de defeito, causa raiz ou responsável pela tratativa. Sem dados consistentes, não há métrica: o que não é medido se repete continuamente e consome recursos silenciosamente. As decisões da liderança acabam sendo tomadas com base em memória recente e percepção individual, nunca em um histórico confiável de dados da fábrica.',
   },
   {
     id: 4,
     type: 'standard',
     badge: '3. Para Quem',
     title: 'Para Quem',
-    subtitle: 'Público-alvo: pequenas e médias fábricas de montagem de e-bikes',
+    subtitle: 'Público-alvo: a própria Ecoride AB.',
     bullets: [
-      'Gerentes de produção que precisam de visão consolidada do chão de fábrica',
-      'Líderes de estação que acompanham ordens e capacidade',
-      'Equipes de qualidade que auditam defeitos e need de rastreabilidade',
-      'Exemplo real: EcoRide AB, montadora sueca com linha de 5 estações',
+      'Solução desenhada exclusivamente para a nossa realidade — não para um mercado genérico',
+      'Espelha o fluxo de trabalho atual: mesmo vocabulário, mesmas etapas, mesmos papéis',
+      'Ninguém precisa aprender uma nova rotina: o app organiza o que já é feito',
+      'A implantação vira apenas a formalização do trabalho diário — barreira de adoção quase zero',
     ],
     speakerNotes:
-      'Foco de nicho bem delimitado: o produto não tenta resolver tudo para qualquer tipo de manufatura genérica. Ao focar no nicho de e-bikes, ganhamos vocabulário técnico preciso (baterias, chicotes elétricos, sensores de torque, calibração Shimano/Bafang) e mapeamos processos reais em 5 estações sequenciais.',
+      'O público beneficiado é a própria Ecoride AB. Escolhi assim de propósito: em vez de construir uma ferramenta genérica, desenhei cada tela para refletir o nosso dia a dia — as estações são as estações reais, as etapas de montagem são as etapas que já seguimos, e o fluxo de uma ordem é o fluxo que a produção já conhece. Por isso a implantação não exige mudança de rotina: o sistema apenas formaliza o trabalho que hoje é informal. É exatamente isso que faz a ferramenta ser adotada de verdade, e não abandonada depois de duas semanas.',
   },
   {
     id: 5,
     type: 'standard',
     badge: '4. Minha Solução',
     title: 'Minha Solução',
-    subtitle: 'EcoRide Assembly Management — uma aplicação web de gestão de produção',
+    subtitle: 'Um sistema que se molda à fábrica — não o contrário.',
     bullets: [
-      'Dashboard com indicadores em tempo real: ordens ativas, unidades concluídas, alertas de qualidade',
-      'Assembly Orders: ciclo completo em 5 etapas — recepção → chassi → fiação elétrica → qualidade → embalagem',
-      'Workstations: mapa do chão de fábrica com carga ativa por estação',
-      'Inventory com alertas de estoque baixo por estação',
-      'Defects: auditoria de qualidade com fotos, severidade e rastreabilidade por série',
+      'Cada problema do lote vira um registro formal: defeito, estação, causa e foto',
+      'Ordens rastreadas pelas 5 etapas reais da produção',
+      'O mapa de estações mostra a carga real de cada linha em tempo real',
+      {
+        text: 'Modelável às mudanças da empresa: nova linha, nova etapa, novo tipo de registro — o sistema acompanha',
+        highlight: 'Modelável às mudanças da empresa',
+      },
+      'Exemplo real: o registro de peças descartadas (scrap) foi solicitado e implementado',
     ],
     speakerNotes:
-      'Demonstrar é melhor do que descrever: se houver tempo na sessão com o coach, alternar para o app ao vivo para mostrar a tela inicial com métricas reais, o arrasto das ordens e o mapa interativo das estações. Caso o tempo seja curto, percorrer esta lista destacando o fluxo completo que uma bicicleta percorre do recebimento à expedição.',
+      'A solução formaliza o que hoje é informal: cada problema do lote vira um registro com defeito, estação, causa e foto; as ordens são rastreadas pelas cinco etapas reais da produção; e o mapa mostra a carga de cada estação em tempo real. Mas o ponto que considero mais importante é outro: o sistema foi feito para se moldar à empresa, não para a empresa se moldar a ele. Se a Ecoride incluir uma linha nova, incluímos uma etapa nova no fluxo. Quando foi solicitado o registro de peças descartadas, ele foi adicionado ao sistema. Ou seja: o app acompanha os padrões que forem solicitados — ele cresce junto com a operação.',
   },
   {
     id: 6,
-    type: 'split',
-    badge: '5 & 6. Desafios & Como Superá-los',
+    type: 'challenges',
+    badge: '5 & 6. Desafios & Estratégias',
     title: 'Desafios e Como Superá-los',
-    subtitle: 'Decisões técnicas e de produto que garantiram a entrega',
-    splitLeft: {
-      title: 'Desafios Enfrentados',
-      items: [
-        'Modelar dados interligados (ordens, estações, estoque, defeitos) sem inconsistência',
-        'Manter o escopo sob controle em um domínio com muitas entidades',
-        'Validar o sistema sem dados reais de fábrica',
-        'Construir UI de operação que funcione em desktop e mobile',
-      ],
-    },
-    splitRight: {
-      title: 'Como Supero',
-      items: [
-        'Backend com banco relacional (PocketBase) e coleções normalizadas, com regras de integridade',
-        'Escopo em ondas: núcleo primeiro (ordens + estações), depois qualidade, relatórios e simulação',
-        'Simulador de produção próprio que gera lotes e defeitos realistas para testar o sistema de ponta a ponta',
-        'Design responsivo desde o início, com layout adaptativo (sidebar no desktop, abas no mobile)',
-      ],
-    },
+    subtitle: 'Alinhando iniciativa técnica, operação real e usabilidade no chão de fábrica',
+    challengePairs: [
+      {
+        challenge:
+          'Implantação sem respaldo de cargo — meu cargo atual não é equivalente à minha vontade de implantar; a iniciativa vem de baixo para cima',
+        strategy:
+          'Entregar valor visível desde o primeiro uso — o sistema começa formalizando o que já existe, sem pedir nada em troca; o resultado convence mais que a proposta',
+      },
+      {
+        challenge:
+          'Cadastro inicial de dados reais — nomes, processos e peças reais precisam ser incluídos um a um; a dificuldade inicial de qualquer app',
+        strategy:
+          'Modelagem espelhando o vocabulário da fábrica, e cadastros simples o suficiente para qualquer um alimentar — o sistema nasce pronto para receber a operação real',
+      },
+      {
+        challenge:
+          'Acertar a usabilidade — filtrar como o sistema deve ser usado e melhorar continuamente conforme o uso mostra o que precisa mudar',
+        strategy:
+          'Iteração com quem usa: observo o uso real e ajusto a interface a cada ciclo, em vez de decidir tudo antes',
+      },
+    ],
     speakerNotes:
-      'Destacar especialmente o Simulador de Produção como decisão de engenharia de destaque: para não depender de uma fábrica real para validar telas e cargas de banco, construí um motor de simulação que alimenta lotes sintéticos, simula gargalos e gera defeitos realistas. Explicar também a disciplina do desenvolvimento em ondas concêntricas.',
+      'Os desafios aqui não são só técnicos. O primeiro é humano: meu cargo não é equivalente à minha vontade de implantar — então o processo é mais difícil, porque a iniciativa nasce de baixo. Minha estratégia é deixar o sistema provar seu valor: ele começa formalizando o que a equipe já faz, sem exigir mudança de rotina, e o resultado fala por si. O segundo é o clássico de qualquer aplicação: o cadastro inicial — incluir os nomes reais, os processos reais e as peças reais, um a um. Para isso, modelei tudo com o vocabulário da fábrica e cadastros simples o bastante para qualquer pessoa alimentar. O terceiro é usabilidade: eu não consigo filtrar de cabeça como o sistema deve ser usado — então a estratégia é iterar: usar, observar o que fica estranho, e melhorar a cada ciclo. O app que existe hoje já passou por várias dessas rodadas.',
   },
   {
     id: 7,
-    type: 'standard',
-    badge: '7. Resultados',
+    type: 'results',
+    badge: '7. Resultados & Futuro',
     title: 'Resultados',
-    subtitle: 'O que o sistema faz na prática hoje',
-    bullets: [
-      'Uma ordem de e-bike percorre as 5 etapas com status, prioridade e estação atribuída — tudo visível no dashboard',
-      'O mapa de estações mostra a carga ativa de cada linha em tempo real',
-      'Defeitos registrados com foto, severidade e número de série — rastreabilidade completa',
-      'Relatórios de produção e não-qualidade para decisão',
-      'Valor entregue: gargalos visíveis antes de virarem atraso, e qualidade com histórico auditável',
+    subtitle: 'Do diagnóstico simulado ao impacto financeiro e operacional na Ecoride',
+    resultBlocks: [
+      {
+        title: 'O sistema entregou o que eu procurei: números concretos.',
+        items: [
+          {
+            text: 'Os processos simulados mostraram exatamente o que eu buscava: visibilidade sobre o problema principal',
+            highlight: 'visibilidade',
+          },
+          {
+            text: 'Números concretos provam que a empresa perde dinheiro sem controle profundo desse item',
+            highlight: 'prova que a empresa perde dinheiro',
+          },
+          {
+            text: 'Rastreabilidade com foto, mapa de carga por estação, registro de scrap e histórico auditável já funcionam hoje',
+          },
+        ],
+      },
+      {
+        title: 'O futuro, se eu conseguir implantar:',
+        items: [
+          {
+            text: 'Com números reais, criar automações de avisos e notificações alimentando os líderes de cada estação',
+            highlight: 'automações de avisos e notificações',
+          },
+          {
+            text: 'Agir sobre o problema antes dele acontecer',
+          },
+          {
+            text: 'ROI real para a empresa — e organização para um crescimento mais saudável',
+            highlight: 'ROI real',
+          },
+        ],
+      },
     ],
     speakerNotes:
-      'Fechar amarrando a entrega de valor tangível: o software reduz o tempo que os gerentes gastavam ligando ou correndo pelo galpão para saber o status de um pedido. O valor não está em telas bonitas, mas em prever gargalos antes que gerem atrasos contratuais e garantir recall cirúrgico com auditoria fotográfica. O sistema é robusto e está pronto para receber novas integrações.',
+      'Analisando os números dos processos simulados, vejo que o app atingiu as expectativas do que eu estava procurando: dar visibilidade ao problema principal — transformar aquilo que era invisível em números concretos, e provar que a empresa está perdendo dinheiro por não ter um controle mais profundo desse item. Hoje o sistema já entrega rastreabilidade com foto, mapa de carga por estação, registro de peças descartadas e um histórico auditável. E a intenção, se um dia eu conseguir implantar, vai além: com números reais acumulados, podemos criar automações de avisos e notificações para alimentar os líderes de cada estação — atacar o problema antes dele acontecer, e não registrar depois que já custou caro. É aí que entra o ROI real: menos retrabalho, menos sucata, mais previsibilidade — e uma organização preparada para crescer de forma mais saudável.',
   },
   {
     id: 8,
@@ -393,25 +439,196 @@ export default function PresentationPage() {
               </div>
 
               {/* Bullets List */}
-              <ul className="space-y-4 md:space-y-5 pt-2">
-                {currentSlide.bullets?.map((bullet, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-4 p-4 rounded-xl border border-neutral-800/80 bg-neutral-900/40 hover:bg-neutral-900/80 hover:border-neutral-700 transition"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-white text-black font-mono font-bold flex items-center justify-center shrink-0 text-sm mt-0.5 shadow-sm">
-                      0{idx + 1}
-                    </div>
-                    <p className="text-base md:text-xl text-neutral-200 font-light leading-relaxed">
-                      {bullet}
-                    </p>
-                  </li>
-                ))}
+              <ul className="space-y-3.5 md:space-y-4 pt-2">
+                {currentSlide.bullets?.map((bullet, idx) => {
+                  const bulletText: string = typeof bullet === 'string' ? bullet : bullet.text
+                  const highlight: string | undefined =
+                    typeof bullet === 'string' ? undefined : bullet.highlight
+
+                  const renderTextWithHighlight = () => {
+                    if (!highlight || !bulletText.includes(highlight)) {
+                      return bulletText
+                    }
+                    const parts = bulletText.split(highlight)
+                    return (
+                      <>
+                        {parts[0]}
+                        <span className="text-white font-semibold underline decoration-neutral-400 underline-offset-4 bg-neutral-800/80 px-1 py-0.5 rounded">
+                          {highlight}
+                        </span>
+                        {parts.slice(1).join(highlight)}
+                      </>
+                    )
+                  }
+
+                  return (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-4 p-3.5 md:p-4 rounded-xl border border-neutral-800/80 bg-neutral-900/40 hover:bg-neutral-900/80 hover:border-neutral-700 transition"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-white text-black font-mono font-bold flex items-center justify-center shrink-0 text-sm mt-0.5 shadow-sm">
+                        0{idx + 1}
+                      </div>
+                      <p className="text-base md:text-lg lg:text-xl text-neutral-200 font-light leading-relaxed">
+                        {renderTextWithHighlight()}
+                      </p>
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           )}
 
-          {/* SLIDE TYPE 3: SPLIT COLUMNS (CHALLENGES & OVERCOMING) */}
+          {/* SLIDE TYPE 3: CHALLENGES & HOW TO OVERCOME (2 COLUMNS: DESAFIO -> ESTRATÉGIA) */}
+          {currentSlide.type === 'challenges' && (
+            <div className="space-y-6 md:space-y-7 max-w-5xl mx-auto w-full">
+              <div className="space-y-2 border-b border-neutral-800 pb-4 md:pb-5">
+                <span className="inline-block text-xs font-mono font-bold tracking-widest uppercase text-neutral-400">
+                  {currentSlide.badge}
+                </span>
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
+                  {currentSlide.title}
+                </h2>
+                {currentSlide.subtitle && (
+                  <p className="text-sm md:text-base text-neutral-400 font-normal leading-relaxed">
+                    {currentSlide.subtitle}
+                  </p>
+                )}
+              </div>
+
+              {/* Column labels */}
+              <div className="hidden md:grid md:grid-cols-2 gap-5 px-1 font-mono text-xs uppercase tracking-wider text-neutral-400">
+                <div className="flex items-center gap-2">
+                  <AlertOctagon className="w-4 h-4 text-neutral-300" />
+                  <span className="font-bold text-white">Desafio Enfrentado</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-white" />
+                  <span className="font-bold text-white">Estratégia Adotada</span>
+                </div>
+              </div>
+
+              {/* 3 Challenge -> Strategy cards */}
+              <div className="space-y-4">
+                {currentSlide.challengePairs?.map((pair, idx) => (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 p-4 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:border-neutral-700 transition"
+                  >
+                    {/* Left: Desafio */}
+                    <div className="space-y-1.5 p-3 rounded-lg bg-neutral-950/60 border border-neutral-800/80">
+                      <div className="flex items-center gap-2 md:hidden text-xs font-mono font-bold uppercase text-neutral-400">
+                        <AlertOctagon className="w-3.5 h-3.5 text-neutral-300" />
+                        <span>Desafio {idx + 1}</span>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-5 h-5 rounded-full bg-neutral-800 text-neutral-300 text-xs font-mono font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                          {idx + 1}
+                        </span>
+                        <p className="text-sm md:text-base text-neutral-300 font-light leading-relaxed">
+                          {pair.challenge}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Right: Estratégia */}
+                    <div className="space-y-1.5 p-3 rounded-lg bg-neutral-900/90 border border-neutral-700/80 shadow-md">
+                      <div className="flex items-center gap-2 md:hidden text-xs font-mono font-bold uppercase text-white">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                        <span>Estratégia {idx + 1}</span>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-5 h-5 rounded bg-white text-black text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          ✓
+                        </span>
+                        <p className="text-sm md:text-base text-white font-normal leading-relaxed">
+                          {pair.strategy}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SLIDE TYPE: RESULTS (2 DISTINCT BLOCKS) */}
+          {currentSlide.type === 'results' && (
+            <div className="space-y-6 md:space-y-7 max-w-5xl mx-auto w-full">
+              <div className="space-y-2 border-b border-neutral-800 pb-4 md:pb-5">
+                <span className="inline-block text-xs font-mono font-bold tracking-widest uppercase text-neutral-400">
+                  {currentSlide.badge}
+                </span>
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
+                  {currentSlide.title}
+                </h2>
+                {currentSlide.subtitle && (
+                  <p className="text-sm md:text-base text-neutral-400 font-normal leading-relaxed">
+                    {currentSlide.subtitle}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-1">
+                {currentSlide.resultBlocks?.map((block, bIdx) => (
+                  <div
+                    key={bIdx}
+                    className={`p-5 md:p-6 rounded-2xl border transition flex flex-col justify-between ${
+                      bIdx === 0
+                        ? 'border-neutral-700 bg-neutral-900/60 shadow-xl'
+                        : 'border-neutral-800 bg-neutral-900/30'
+                    }`}
+                  >
+                    <div>
+                      {/* Block Title Header */}
+                      <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-neutral-800">
+                        <div className="w-7 h-7 rounded-lg bg-white text-black font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                          {bIdx === 0 ? '01' : '02'}
+                        </div>
+                        <h3 className="text-base md:text-lg font-bold text-white leading-snug">
+                          {block.title}
+                        </h3>
+                      </div>
+
+                      {/* Items */}
+                      <ul className="space-y-3.5">
+                        {block.items.map((item, iIdx) => {
+                          const highlight = item.highlight
+                          const renderContent = () => {
+                            if (!highlight || !item.text.includes(highlight)) {
+                              return item.text
+                            }
+                            const parts = item.text.split(highlight)
+                            return (
+                              <>
+                                {parts[0]}
+                                <span className="text-white font-semibold underline decoration-neutral-300 underline-offset-4 bg-neutral-800 px-1 py-0.5 rounded">
+                                  {highlight}
+                                </span>
+                                {parts.slice(1).join(highlight)}
+                              </>
+                            )
+                          }
+
+                          return (
+                            <li
+                              key={iIdx}
+                              className="flex items-start gap-3 text-sm md:text-base text-neutral-200 font-light leading-relaxed"
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 mt-2.5" />
+                              <span>{renderContent()}</span>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SLIDE TYPE: LEGACY SPLIT COLUMNS (FALLBACK) */}
           {currentSlide.type === 'split' && (
             <div className="space-y-8 max-w-5xl mx-auto w-full">
               <div className="space-y-3 border-b border-neutral-800 pb-6">
@@ -429,7 +646,6 @@ export default function PresentationPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                {/* Left Column: Desafios */}
                 <div className="p-6 rounded-2xl border border-neutral-800 bg-neutral-900/30 space-y-4">
                   <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-800">
                     <AlertOctagon className="w-5 h-5 text-white" />
@@ -450,7 +666,6 @@ export default function PresentationPage() {
                   </ul>
                 </div>
 
-                {/* Right Column: Como Supero */}
                 <div className="p-6 rounded-2xl border border-neutral-700 bg-neutral-900/80 space-y-4 shadow-xl">
                   <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-700">
                     <CheckCircle2 className="w-5 h-5 text-white" />
