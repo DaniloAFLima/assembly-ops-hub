@@ -264,3 +264,17 @@ export const STAGES_ORDERED: AssemblyStage[] = [
   'quality_control',
   'final_packaging',
 ]
+
+// Work Instructions (Video assembly instructions per bike model and workstation)
+export interface WorkInstruction extends RecordModel {
+  title: string
+  description?: string
+  model: string // bike_models id
+  station: string // workstations id
+  video?: string // file name
+  duration_seconds?: number
+  expand?: {
+    model?: BikeModel
+    station?: Workstation
+  }
+}

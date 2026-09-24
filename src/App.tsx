@@ -22,6 +22,7 @@ import Reports from './pages/Reports'
 import ProductionSimulationPage from './pages/Simulation'
 import Settings from './pages/Settings'
 import PresentationPage from './pages/Presentation'
+import WorkInstructionsPage from './pages/WorkInstructions'
 import NotFound from './pages/NotFound'
 
 const App = () => (
@@ -44,6 +45,7 @@ const App = () => (
 
             <Route element={<Layout />}>
               <Route path="/" element={<Index />} />
+              <Route path="/work-instructions" element={<WorkInstructionsPage />} />
               <Route path="/orders" element={<OrdersList />} />
               <Route path="/orders/new" element={<NewOrder />} />
               <Route path="/orders/:id" element={<OrderDetail />} />

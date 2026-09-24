@@ -317,6 +317,80 @@ export const scrapRecordsService = {
   },
 }
 
+export const workInstructionsService = {
+  async getAll(): Promise<import('@/types/assembly').WorkInstruction[]> {
+    try {
+      return await pb
+        .collection('work_instructions')
+        .getFullList<import('@/types/assembly').WorkInstruction>({
+          sort: '-created',
+          expand: 'model,station',
+        })
+    } catch (err) {
+      // Fallback to local storage cache if table not ready or offline
+      const cached = localStorage.getItem('ecoride_work_instructions_cache')
+      if (cached) {
+        try {
+          return JSON.parse(cached)
+        } catch {
+          /* intentionally ignored */
+        }
+      }
+      return []
+    }
+  },
+
+  async getById(id: string): Promise<import('@/types/assembly').WorkInstruction> {
+    return pb
+      .collection('work_instructions')
+      .getOne<import('@/types/assembly').WorkInstruction>(id, {
+        expand: 'model,station',
+      })
+  },
+
+  async create(
+    data: FormData | Partial<import('@/types/assembly').WorkInstruction>,
+  ): Promise<import('@/types/assembly').WorkInstruction> {
+    return pb
+      .collection('work_instructions')
+      .create<import('@/types/assembly').WorkInstruction>(data, {
+        expand: 'model,station',
+      })
+  },
+
+  async update(
+    id: string,
+    data: FormData | Partial<import('@/types/assembly').WorkInstruction>,
+  ): Promise<import('@/types/assembly').WorkInstruction> {
+    return pb
+      .collection('work_instructions')
+      .update<import('@/types/assembly').WorkInstruction>(id, data, {
+        expand: 'model,station',
+      })
+  },
+
+  async delete(id: string): Promise<boolean> {
+    return pb.collection('work_instructions').delete(id)
+  },
+
+  getVideoUrl(record: {
+    id: string
+    collectionId?: string
+    collectionName?: string
+    video?: string
+  }): string {
+    if (!record.video) return ''
+    if (
+      record.video.startsWith('http://') ||
+      record.video.startsWith('https://') ||
+      record.video.startsWith('blob:')
+    ) {
+      return record.video
+    }
+    return pb.files.getURL(record, record.video)
+  },
+}
+
 export const simulationRunsService = {
   async getLatest(): Promise<import('@/types/assembly').SimulationRunRecord | null> {
     try {

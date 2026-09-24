@@ -21,6 +21,7 @@ import {
   Sparkles,
   Settings as SettingsIcon,
   Presentation as PresentationIcon,
+  Video,
 } from 'lucide-react'
 import ecorideLogo from '@/assets/logo-ecoride-6df9c.png'
 import { useAuth } from '@/context/AuthContext'
@@ -44,6 +45,7 @@ import {
 // Inventory removed from main navigation (Option A) — still accessible by direct URL /inventory
 const navItems = [
   { label: 'Dashboard', path: '/', icon: LayoutDashboard },
+  { label: 'Work Instructions', path: '/work-instructions', icon: Video },
   { label: 'Assembly Orders', path: '/orders', icon: ClipboardList },
   { label: 'Bike Models & BOM', path: '/bike-models', icon: Bike },
   { label: 'Defects & QC', path: '/defects', icon: ShieldAlert },
