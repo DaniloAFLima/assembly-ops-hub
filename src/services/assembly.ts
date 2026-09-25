@@ -319,25 +319,12 @@ export const scrapRecordsService = {
 
 export const workInstructionsService = {
   async getAll(): Promise<import('@/types/assembly').WorkInstruction[]> {
-    try {
-      return await pb
-        .collection('work_instructions')
-        .getFullList<import('@/types/assembly').WorkInstruction>({
-          sort: '-created',
-          expand: 'model,station',
-        })
-    } catch (err) {
-      // Fallback to local storage cache if table not ready or offline
-      const cached = localStorage.getItem('ecoride_work_instructions_cache')
-      if (cached) {
-        try {
-          return JSON.parse(cached)
-        } catch {
-          /* intentionally ignored */
-        }
-      }
-      return []
-    }
+    return pb
+      .collection('work_instructions')
+      .getFullList<import('@/types/assembly').WorkInstruction>({
+        sort: '-created',
+        expand: 'model,station',
+      })
   },
 
   async getById(id: string): Promise<import('@/types/assembly').WorkInstruction> {

@@ -59,54 +59,6 @@ import { useToast } from '@/hooks/use-toast'
 const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024 // 50MB
 const ALLOWED_MIME_TYPES = ['video/mp4', 'video/webm']
 
-// Fallback seed instructions if offline / initial setup
-const DEFAULT_FALLBACK_INSTRUCTIONS: Array<Partial<WorkInstruction>> = [
-  {
-    id: 'wi-demo-1',
-    title: 'Frame Unboxing & Laser Serial Verification',
-    description:
-      'Inspect frame powder coating under inspection lamp, check alignment dropouts, and scan stamped serial barcode into terminal.',
-    model: 'cetguaf33ekzqp6',
-    station: 'gcs05vflcga763u',
-    duration_seconds: 75,
-    created: new Date().toISOString(),
-    updated: new Date().toISOString(),
-  },
-  {
-    id: 'wi-demo-2',
-    title: 'Gates Carbon Belt Installation & Sonic Tension Tuning',
-    description:
-      'Mount rear cog, slide Gates CDX belt, adjust axle tug bolts, and measure acoustic frequency with sonic gauge targeting 45-55 Hz.',
-    model: '3agj7co8q0gzqlh',
-    station: '5crhkeo90hykifg',
-    duration_seconds: 110,
-    created: new Date().toISOString(),
-    updated: new Date().toISOString(),
-  },
-  {
-    id: 'wi-demo-3',
-    title: 'Wiring Harness Central Routing & Rosenberger Coupler',
-    description:
-      'Route 36V central battery wiring through internal down-tube grommets. Fasten Rosenberger connector with 1.8 Nm calibrated torque.',
-    model: '3agj7co8q0gzqlh',
-    station: '6yeknmnh23v92kf',
-    duration_seconds: 90,
-    created: new Date().toISOString(),
-    updated: new Date().toISOString(),
-  },
-  {
-    id: 'wi-demo-4',
-    title: 'Hydraulic Disc Alignment & Automated Dyno Run',
-    description:
-      'Align hydraulic brake calipers with 0.5mm clearance shims, bleed air bubbles, and execute automated 3-minute rolling cutoff cycle.',
-    model: 'kt24v7dkykrv46j',
-    station: '3lpq48e9rsntucz',
-    duration_seconds: 125,
-    created: new Date().toISOString(),
-    updated: new Date().toISOString(),
-  },
-]
-
 export default function WorkInstructionsPage() {
   const { user, isLeadOrAbove } = useAuth()
   const { toast } = useToast()
@@ -119,6 +71,8 @@ export default function WorkInstructionsPage() {
   const [bikeModels, setBikeModels] = useState<BikeModel[]>([])
   const [workstations, setWorkstations] = useState<Workstation[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingMetadata, setIsLoadingMetadata] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   // Worker Viewer selections
   const [selectedModelId, setSelectedModelId] = useState<string>('all')
@@ -155,39 +109,27 @@ export default function WorkInstructionsPage() {
   // Video duration extraction helper ref
   const durationProbeRef = useRef<HTMLVideoElement | null>(null)
 
-  // Load initial data
+  // Load initial data directly from database
   const loadData = async () => {
     setIsLoading(true)
+    setLoadError(null)
     try {
       const [modelsData, stationsData, instructionsData] = await Promise.all([
-        bikeModelsService.getAll().catch(() => []),
-        workstationsService.getAll().catch(() => []),
-        workInstructionsService.getAll().catch(() => []),
+        bikeModelsService.getAll(),
+        workstationsService.getAll(),
+        workInstructionsService.getAll(),
       ])
 
       setBikeModels(modelsData)
       setWorkstations(stationsData)
-
-      if (instructionsData.length > 0) {
-        setInstructions(instructionsData)
-      } else {
-        // Hydrate demo fallback if database has no entries yet
-        const stored = localStorage.getItem('ecoride_work_instructions')
-        if (stored) {
-          try {
-            setInstructions(JSON.parse(stored))
-          } catch (_) {
-            setInstructions(DEFAULT_FALLBACK_INSTRUCTIONS as WorkInstruction[])
-          }
-        } else {
-          setInstructions(DEFAULT_FALLBACK_INSTRUCTIONS as WorkInstruction[])
-        }
-      }
-    } catch (err) {
+      setInstructions(instructionsData)
+    } catch (err: unknown) {
       console.error('Error loading work instructions data:', err)
+      const msg = err instanceof Error ? err.message : 'Could not fetch instructions from database.'
+      setLoadError(msg)
       toast({
-        title: 'Error loading data',
-        description: 'Could not fetch instructions from database. Using local cache.',
+        title: 'Database connection error',
+        description: msg,
         variant: 'destructive',
       })
     } finally {
@@ -198,12 +140,6 @@ export default function WorkInstructionsPage() {
   useEffect(() => {
     loadData()
   }, [])
-
-  // Auto-persist local fallback changes
-  const saveInstructionsState = (updatedList: WorkInstruction[]) => {
-    setInstructions(updatedList)
-    localStorage.setItem('ecoride_work_instructions', JSON.stringify(updatedList))
-  }
 
   // Model & Station lookup maps for display
   const modelMap = useMemo(() => {
@@ -311,20 +247,49 @@ export default function WorkInstructionsPage() {
   }
 
   // Open Create Modal
-  const openCreateModal = () => {
+  const openCreateModal = async () => {
     setEditingInstruction(null)
-    setFormData({
-      title: '',
-      description: '',
-      model: bikeModels[0]?.id || '',
-      station: workstations[0]?.id || '',
-      duration_seconds: '',
-    })
     setVideoFile(null)
     setVideoPreviewUrl(null)
     setDetectedDuration(null)
     setFileError(null)
     setUploadProgress(0)
+
+    let currentModels = bikeModels
+    let currentStations = workstations
+
+    // Fetch live from database whenever modal opens
+    setIsLoadingMetadata(true)
+    try {
+      const [modelsRes, stationsRes] = await Promise.all([
+        bikeModelsService.getAll(),
+        workstationsService.getAll(),
+      ])
+      currentModels = modelsRes
+      currentStations = stationsRes
+      setBikeModels(modelsRes)
+      setWorkstations(stationsRes)
+    } catch (err: unknown) {
+      console.error('Failed to refresh models/workstations for modal:', err)
+      toast({
+        title: 'Error loading selection options',
+        description:
+          err instanceof Error
+            ? err.message
+            : 'Could not fetch models or workstations from database.',
+        variant: 'destructive',
+      })
+    } finally {
+      setIsLoadingMetadata(false)
+    }
+
+    setFormData({
+      title: '',
+      description: '',
+      model: currentModels[0]?.id || '',
+      station: currentStations[0]?.id || '',
+      duration_seconds: '',
+    })
     setIsFormOpen(true)
   }
 
@@ -398,66 +363,30 @@ export default function WorkInstructionsPage() {
       setUploadProgress(60)
 
       if (editingInstruction) {
-        // Update
-        let updated: WorkInstruction
-        try {
-          updated = await workInstructionsService.update(editingInstruction.id, payloadFormData)
-        } catch (dbErr) {
-          // Fallback update in state
-          console.warn('Backend update failed, updating local state cache:', dbErr)
-          updated = {
-            ...editingInstruction,
-            title: formData.title.trim(),
-            description: formData.description.trim(),
-            model: formData.model,
-            station: formData.station,
-            duration_seconds: parsedDuration,
-            video: videoPreviewUrl || editingInstruction.video,
-            updated: new Date().toISOString(),
-          }
+        const updated = await workInstructionsService.update(editingInstruction.id, payloadFormData)
+        setInstructions((prev) => prev.map((i) => (i.id === editingInstruction.id ? updated : i)))
+        if (activeVideoInstruction?.id === editingInstruction.id) {
+          setActiveVideoInstruction(updated)
         }
-        const updatedList = instructions.map((i) => (i.id === editingInstruction.id ? updated : i))
-        saveInstructionsState(updatedList)
         toast({
           title: 'Work instruction updated',
-          description: `"${formData.title}" has been successfully saved.`,
+          description: `"${formData.title}" has been successfully saved to the database.`,
         })
       } else {
-        // Create
-        let created: WorkInstruction
-        try {
-          created = await workInstructionsService.create(payloadFormData)
-        } catch (dbErr) {
-          // Fallback create in state
-          console.warn('Backend create failed, creating in local state cache:', dbErr)
-          created = {
-            id: `wi-${Date.now()}`,
-            collectionId: 'local_work_instructions',
-            collectionName: 'work_instructions',
-            title: formData.title.trim(),
-            description: formData.description.trim(),
-            model: formData.model,
-            station: formData.station,
-            duration_seconds: parsedDuration,
-            video: videoPreviewUrl || undefined,
-            created: new Date().toISOString(),
-            updated: new Date().toISOString(),
-          } as unknown as WorkInstruction
-        }
-        const updatedList = [created, ...instructions]
-        saveInstructionsState(updatedList)
+        const created = await workInstructionsService.create(payloadFormData)
+        setInstructions((prev) => [created, ...prev])
         toast({
           title: 'Work instruction created',
-          description: `"${formData.title}" has been added to the floor repository.`,
+          description: `"${formData.title}" has been saved to the database.`,
         })
       }
 
       setUploadProgress(100)
       setIsFormOpen(false)
     } catch (err: unknown) {
-      console.error('Error saving instruction:', err)
+      console.error('Error saving instruction to database:', err)
       toast({
-        title: 'Save failed',
+        title: 'Database save failed',
         description: err instanceof Error ? err.message : 'Could not save work instruction.',
         variant: 'destructive',
       })
@@ -467,18 +396,13 @@ export default function WorkInstructionsPage() {
     }
   }
 
-  // Delete instruction
+  // Delete instruction from database
   const handleDelete = async () => {
     if (!deleteTarget) return
     setIsDeleting(true)
     try {
-      try {
-        await workInstructionsService.delete(deleteTarget.id)
-      } catch (err) {
-        console.warn('Backend delete failed, removing locally:', err)
-      }
-      const updatedList = instructions.filter((i) => i.id !== deleteTarget.id)
-      saveInstructionsState(updatedList)
+      await workInstructionsService.delete(deleteTarget.id)
+      setInstructions((prev) => prev.filter((i) => i.id !== deleteTarget.id))
 
       if (activeVideoInstruction?.id === deleteTarget.id) {
         setActiveVideoInstruction(null)
@@ -486,13 +410,14 @@ export default function WorkInstructionsPage() {
 
       toast({
         title: 'Instruction deleted',
-        description: `"${deleteTarget.title}" was removed.`,
+        description: `"${deleteTarget.title}" was removed from the database.`,
       })
       setDeleteTarget(null)
-    } catch (err) {
+    } catch (err: unknown) {
+      console.error('Error deleting instruction:', err)
       toast({
         title: 'Delete failed',
-        description: 'Failed to delete work instruction.',
+        description: err instanceof Error ? err.message : 'Failed to delete work instruction.',
         variant: 'destructive',
       })
     } finally {
@@ -559,6 +484,27 @@ export default function WorkInstructionsPage() {
           )}
         </div>
       </div>
+
+      {/* ERROR ALERT BANNER (If database query failed) */}
+      {loadError && (
+        <div className="p-4 bg-red-50 border border-red-300 rounded-xl text-neutral-900 flex items-start justify-between gap-3 font-mono text-xs">
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
+            <div>
+              <p className="font-bold text-red-900">Database Connection Error</p>
+              <p className="text-red-700 font-sans mt-0.5">{loadError}</p>
+            </div>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={loadData}
+            className="text-xs font-mono border-red-300 hover:bg-red-100 text-red-900 h-8"
+          >
+            Retry Connection
+          </Button>
+        </div>
+      )}
 
       {/* ========================================================================= */}
       {/* MODE 1: SHOP-FLOOR CONSUMPTION VIEWER (For workers & assemblers)           */}
@@ -1123,45 +1069,75 @@ export default function WorkInstructionsPage() {
             {/* Target Model & Station */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-mono uppercase tracking-wider text-neutral-700">
-                  Bike Model *
-                </Label>
-                <Select
-                  value={formData.model}
-                  onValueChange={(val) => setFormData({ ...formData, model: val })}
-                >
-                  <SelectTrigger className="text-xs bg-neutral-50 border-neutral-300 font-medium">
-                    <SelectValue placeholder="Select bike model" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-60">
-                    {bikeModels.map((m) => (
-                      <SelectItem key={m.id} value={m.id} className="text-xs">
-                        {m.name} ({m.year})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-mono uppercase tracking-wider text-neutral-700">
+                    Bike Model *
+                  </Label>
+                  <span className="text-[10px] text-neutral-500 font-mono">
+                    {isLoadingMetadata ? 'Loading models...' : `${bikeModels.length} models`}
+                  </span>
+                </div>
+                {bikeModels.length === 0 && !isLoadingMetadata ? (
+                  <div className="p-2 border border-red-200 bg-red-50 rounded text-[11px] text-red-700 font-mono">
+                    No models found in database.
+                  </div>
+                ) : (
+                  <Select
+                    value={formData.model}
+                    onValueChange={(val) => setFormData({ ...formData, model: val })}
+                    disabled={isLoadingMetadata || bikeModels.length === 0}
+                  >
+                    <SelectTrigger className="text-xs bg-neutral-50 border-neutral-300 font-medium">
+                      <SelectValue
+                        placeholder={isLoadingMetadata ? 'Loading models...' : 'Select bike model'}
+                      />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-60">
+                      {bikeModels.map((m) => (
+                        <SelectItem key={m.id} value={m.id} className="text-xs">
+                          {m.name} ({m.year})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-mono uppercase tracking-wider text-neutral-700">
-                  Workstation *
-                </Label>
-                <Select
-                  value={formData.station}
-                  onValueChange={(val) => setFormData({ ...formData, station: val })}
-                >
-                  <SelectTrigger className="text-xs bg-neutral-50 border-neutral-300 font-medium">
-                    <SelectValue placeholder="Select workstation" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-60">
-                    {workstations.map((st) => (
-                      <SelectItem key={st.id} value={st.id} className="text-xs">
-                        {st.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-mono uppercase tracking-wider text-neutral-700">
+                    Workstation *
+                  </Label>
+                  <span className="text-[10px] text-neutral-500 font-mono">
+                    {isLoadingMetadata ? 'Loading stations...' : `${workstations.length} stations`}
+                  </span>
+                </div>
+                {workstations.length === 0 && !isLoadingMetadata ? (
+                  <div className="p-2 border border-red-200 bg-red-50 rounded text-[11px] text-red-700 font-mono">
+                    No workstations found in database.
+                  </div>
+                ) : (
+                  <Select
+                    value={formData.station}
+                    onValueChange={(val) => setFormData({ ...formData, station: val })}
+                    disabled={isLoadingMetadata || workstations.length === 0}
+                  >
+                    <SelectTrigger className="text-xs bg-neutral-50 border-neutral-300 font-medium">
+                      <SelectValue
+                        placeholder={
+                          isLoadingMetadata ? 'Loading stations...' : 'Select workstation'
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-60">
+                      {workstations.map((st) => (
+                        <SelectItem key={st.id} value={st.id} className="text-xs">
+                          {st.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
             </div>
 
