@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24T15:24:24.020Z",
+  "generatedAt": "2026-09-25T14:34:45.333Z",
   "collections": [
     {
       "name": "users",
@@ -29,14 +29,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "github_token",
@@ -49,7 +54,11 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["supervisor", "team_lead", "worker"]
+          "selectValues": [
+            "supervisor",
+            "team_lead",
+            "worker"
+          ]
         },
         {
           "name": "salary_monthly",
@@ -103,14 +112,23 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["high", "medium", "low"]
+          "selectValues": [
+            "high",
+            "medium",
+            "low"
+          ]
         },
         {
           "name": "status",
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["pending", "in_progress", "completed", "delivered"]
+          "selectValues": [
+            "pending",
+            "in_progress",
+            "completed",
+            "delivered"
+          ]
         },
         {
           "name": "stage",
@@ -148,14 +166,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "is_simulation",
@@ -240,14 +263,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -297,7 +325,11 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["operational", "maintenance", "offline"]
+          "selectValues": [
+            "operational",
+            "maintenance",
+            "offline"
+          ]
         },
         {
           "name": "capacity_percentage",
@@ -310,17 +342,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE UNIQUE INDEX idx_workstations_name ON workstations (name)"]
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_workstations_name ON workstations (name)"
+      ]
     },
     {
       "name": "bike_models",
@@ -404,14 +443,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -489,14 +533,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -539,7 +588,11 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["manufacturing", "assembly", "other"]
+          "selectValues": [
+            "manufacturing",
+            "assembly",
+            "other"
+          ]
         },
         {
           "name": "component",
@@ -562,14 +615,24 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["low", "medium", "high", "critical"]
+          "selectValues": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
         },
         {
           "name": "status",
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["open", "in_review", "resolved", "scrapped"]
+          "selectValues": [
+            "open",
+            "in_review",
+            "resolved",
+            "scrapped"
+          ]
         },
         {
           "name": "description",
@@ -618,14 +681,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "is_simulation",
@@ -736,17 +804,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE INDEX idx_simulation_runs_created ON simulation_runs (created)"]
+      "indexes": [
+        "CREATE INDEX idx_simulation_runs_created ON simulation_runs (created)"
+      ]
     },
     {
       "name": "scrap_records",
@@ -786,7 +861,13 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["damaged", "obsolete", "received_damaged", "production_scrap", "other"]
+          "selectValues": [
+            "damaged",
+            "obsolete",
+            "received_damaged",
+            "production_scrap",
+            "other"
+          ]
         },
         {
           "name": "material_cost_sek",
@@ -831,14 +912,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "photo",
@@ -901,14 +987,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -968,17 +1059,98 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE UNIQUE INDEX idx_system_settings_key ON system_settings (key)"]
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_system_settings_key ON system_settings (key)"
+      ]
+    },
+    {
+      "name": "work_instructions",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != ''",
+        "view": "@request.auth.id != ''",
+        "create": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')",
+        "update": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')",
+        "delete": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "model",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "bike_models"
+        },
+        {
+          "name": "station",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "workstations"
+        },
+        {
+          "name": "video",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "duration_seconds",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": [
+            "onCreate"
+          ]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_work_instructions_model ON work_instructions (model)",
+        "CREATE INDEX idx_work_instructions_station ON work_instructions (station)"
+      ]
     }
   ]
 }
