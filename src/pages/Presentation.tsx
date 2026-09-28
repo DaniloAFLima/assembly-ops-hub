@@ -362,26 +362,31 @@ export default function PresentationPage() {
             </div>
           )}
 
-          {/* SLIDE TYPE: NUMBERS (EcoRide Slide 2) */}
+          {/* SLIDE TYPE: NUMBERS (EcoRide Slide 2 - Centered Question with Metric Context) */}
           {currentSlide.type === 'numbers' && (
-            <div className="space-y-8 max-w-5xl mx-auto w-full">
-              {/* Header */}
-              <div className="space-y-2 border-b border-neutral-800 pb-5">
-                <span className="inline-block text-xs font-mono font-bold tracking-widest uppercase text-neutral-400">
-                  {currentSlide.badge}
-                </span>
-                <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
-                  {currentSlide.title}
+            <div className="space-y-6 md:space-y-7 max-w-5xl mx-auto w-full">
+              {/* Central Question Header */}
+              <div className="space-y-3 border-b border-neutral-800 pb-5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-block text-xs font-mono font-bold tracking-widest uppercase text-neutral-400">
+                    {currentSlide.badge}
+                  </span>
+                  <span className="text-[11px] font-mono text-neutral-500 uppercase tracking-wider">
+                    Context: Operational Metrics
+                  </span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+                  “{currentSlide.title}”
                 </h2>
                 {currentSlide.subtitle && (
-                  <p className="text-base md:text-xl text-neutral-400 font-normal leading-relaxed">
+                  <p className="text-sm md:text-base text-neutral-400 font-normal leading-relaxed">
                     {currentSlide.subtitle}
                   </p>
                 )}
               </div>
 
-              {/* Metric Cards Grid: ONLY NUMBERS ON SCREEN */}
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 pt-2">
+              {/* Metric Cards Grid: Operational Context for the Question */}
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 pt-1">
                 {currentSlide.metricCards?.map((metric, idx) => (
                   <div
                     key={idx}
@@ -409,13 +414,24 @@ export default function PresentationPage() {
                 ))}
               </div>
 
-              {/* Bottom tension line */}
-              <div className="p-4 rounded-xl border border-neutral-800 bg-neutral-950/80 flex items-center justify-between text-xs sm:text-sm font-mono text-neutral-300">
-                <span className="text-neutral-400">Capacity Gap:</span>
-                <span className="font-bold text-white">
-                  150 capacity − 60 produced = 90 idle units/day across 1 shift (9h)
-                </span>
-              </div>
+              {/* Bottom Impact Line / Core Dilemma Callout */}
+              {currentSlide.impactLine ? (
+                <div className="p-4 sm:p-5 rounded-2xl border-2 border-white/60 bg-neutral-950 text-center space-y-1 shadow-2xl">
+                  <span className="text-[11px] font-mono uppercase tracking-widest text-neutral-400">
+                    The Floor Dilemma
+                  </span>
+                  <p className="text-base sm:text-xl md:text-2xl font-extrabold text-white font-sans tracking-tight leading-snug">
+                    “{currentSlide.impactLine}”
+                  </p>
+                </div>
+              ) : (
+                <div className="p-4 rounded-xl border border-neutral-800 bg-neutral-950/80 flex items-center justify-between text-xs sm:text-sm font-mono text-neutral-300">
+                  <span className="text-neutral-400">Capacity Gap:</span>
+                  <span className="font-bold text-white">
+                    150 capacity − 60 produced = 90 idle units/day across 1 shift (9h)
+                  </span>
+                </div>
+              )}
             </div>
           )}
 

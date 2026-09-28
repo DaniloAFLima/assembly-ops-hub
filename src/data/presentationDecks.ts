@@ -48,6 +48,7 @@ export interface SlideData {
   liveDemoReminder?: string // e.g. "→ switch to live app now"
   hasLiveDemoPoint?: boolean
   centralQuestion?: string
+  impactLine?: string
   splitLeft?: {
     title: string
     subtitle?: string
@@ -269,13 +270,16 @@ export const ECORIDE_SLIDES: SlideData[] = [
       'Dica: Fale com calma e autoridade humilde. A frase "I built this on my own" desarma ceticismo imediatamente.',
   },
 
-  // Slide 2: The Numbers
+  // Slide 2: The Numbers (Centering on the realistic question of doubling production)
   {
     id: 2,
     type: 'numbers',
-    badge: 'The Reality in Numbers',
-    title: 'The Numbers',
-    subtitle: 'Only raw floor numbers. No adjectives, no speculation.',
+    badge: 'The Question of Scale',
+    title: 'What if we double production next month?',
+    subtitle:
+      'A realistic question for our floor: numbers as operational context, not declarations.',
+    centralQuestion: 'What if we double production next month?',
+    impactLine: 'Would our defects double with it — or would it become an unsolvable problem?',
     metricCards: [
       {
         value: '150',
@@ -291,7 +295,6 @@ export const ECORIDE_SLIDES: SlideData[] = [
         value: '90',
         label: 'Idle Bikes / Day',
         subtext: 'Unrealized capacity disappearing into floor friction',
-        highlight: true,
       },
       {
         value: '1 Shift',
@@ -301,14 +304,14 @@ export const ECORIDE_SLIDES: SlideData[] = [
       {
         value: '+70%',
         label: 'Target Increase',
-        subtext: 'Company growth objective for the upcoming cycle',
+        subtext: 'Company growth objective fueling the question of scale',
         highlight: true,
       },
     ],
     speakerNotes:
-      'The Numbers (Situation): "Look at these numbers on screen. Our plant is designed and staffed for 150 bikes per day. Today we are producing 60. That means 90 potential bikes every single day remain idle in the gap — across a single 9-hour shift. And management just announced a +70% target for the upcoming cycle. You cannot squeeze 70% more output out of an operation when you cannot measure where the first 90 bikes went."',
+      'The Question of Scale (Situation): "Let’s ask ourselves a realistic question before defending any number: what if we double production next month? Look at our reality on screen — our line is rated for 150 bikes per day, yet today we produce 60 across our single 9-hour shift, with a +70% target on the horizon. If we push to double output tomorrow, would our defects simply double with it — or would it turn into an unsolvable problem on the floor because we cannot even see where today’s defects come from?"',
     footerTipPt:
-      'Dica: Deixe os números falarem. Não se apresse neste slide; o contraste entre 150 de capacidade e 60 produzidas cria tensão produtiva.',
+      'Dica: Abra o slide lançando a pergunta diretamente para a mesa antes de apontar os números. A pergunta cria curiosidade e tensão produtiva sobre escala.',
   },
 
   // Slide 3: Situation → Problem
@@ -340,9 +343,9 @@ export const ECORIDE_SLIDES: SlideData[] = [
       ],
     },
     speakerNotes:
-      'Situation → Problem (SPIN): "Here is the question we must answer honestly: As production scales up, how does quality data scale with it? Right now, when a wheel hub binds or a wiring harness snags, the operator solves it quietly. That dedication is admirable, but from a systems perspective, the data vanishes. So what is the single biggest reason for that 90-bike gap? It is not lack of effort from our team — it is complete blindness to where time and scrap are bleeding."',
+      'Situation → Problem (SPIN): "Following up on that question — if we try to scale, how does quality data scale with it? Right now, when a wheel hub binds or a wiring harness snags, the operator solves it quietly. That dedication is admirable, but from a systems perspective, the data vanishes. So what is the single biggest reason for that 90-bike gap? It is not lack of effort from our team — it is complete blindness to where time and scrap are bleeding before we attempt to double volume."',
     footerTipPt:
-      'Dica: Faça a pergunta central olhando diretamente para o gestor. Espere dois segundos de silêncio antes de responder.',
+      'Dica: Conecte diretamente com a pergunta do slide anterior: sem rastreabilidade, qualquer tentativa de dobrar produção dobra a cegueira.',
   },
 
   // Slide 4: Implication
@@ -373,9 +376,9 @@ export const ECORIDE_SLIDES: SlideData[] = [
       ],
     },
     speakerNotes:
-      'Implication (SPIN): "If we add muscle without building a nervous system, every defect that repeats today will double tomorrow. We can buy more stands and hire 10 more operators, but if our data visibility remains frozen in time, we are simply multiplying scrap at higher velocity. When an untested bracket defects at station 2, it wastes labor at stations 3, 4, and final QC before anyone flags it. Added muscle without sensory feedback is just faster, more expensive chaos."',
+      'Implication (SPIN): "Here is the confirmation of what we asked on slide 2: if we add muscle without building a nervous system, every defect that repeats will also double. We can buy more stands and hire 10 more operators to double production, but if our data visibility remains frozen in time, we are simply multiplying defects and scrap at higher velocity. When an uninspected bracket defects at station 2, it wastes labor across the entire line before anyone flags it. Added muscle without sensory feedback turns into an unsolvable problem."',
     footerTipPt:
-      'Dica: Use a metáfora muscular versus sistema nervoso com convicção. É a chave conceitual que justifica um software interno.',
+      'Dica: Reitere a frase-chave com firmeza: "Every defect that repeats will also double". Confirma exatamente a pergunta levantada no slide 2.',
   },
 
   // Slide 5: Proof
