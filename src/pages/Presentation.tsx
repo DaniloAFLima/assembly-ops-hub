@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,223 +8,51 @@ import {
   FileText,
   ArrowLeft,
   Bike,
-  Sparkles,
-  Layers,
-  Wrench,
   CheckCircle2,
-  Target,
   AlertOctagon,
-  Workflow,
   HelpCircle,
-  Lightbulb,
+  ExternalLink,
+  Presentation as PresentationIcon,
+  Sparkles,
+  TrendingUp,
+  Activity,
+  Layers,
+  Check,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import ecorideLogo from '@/assets/logo-ecoride-6df9c.png'
-
-interface ChallengeStrategyPair {
-  challenge: string
-  strategy: string
-}
-
-interface ResultsBlock {
-  title: string
-  items: Array<{
-    text: string
-    highlight?: string
-  }>
-}
-
-interface SlideData {
-  id: number
-  type: 'title' | 'standard' | 'split' | 'challenges' | 'results' | 'closing'
-  badge?: string
-  title: string
-  subtitle?: string
-  bullets?: Array<string | { text: string; highlight?: string }>
-  challengePairs?: ChallengeStrategyPair[]
-  resultBlocks?: ResultsBlock[]
-  splitLeft?: {
-    title: string
-    items: string[]
-  }
-  splitRight?: {
-    title: string
-    items: string[]
-  }
-  speakerNotes: string
-}
-
-const SLIDES: SlideData[] = [
-  {
-    id: 1,
-    type: 'title',
-    badge: 'Sessão de Validação de Ideia • Transição de Carreira',
-    title: 'EcoRide Assembly Management',
-    subtitle: 'Gestão de produção para montagem de e-bikes',
-    bullets: [
-      'Apresentação de projeto — validação de ideia',
-      'Foco em operações industriais reais e rastreabilidade ponta a ponta',
-    ],
-    speakerNotes:
-      'Abertura da sessão: apresentar-se ao coach de carreira e introduzir o projeto. Explicar brevemente o objetivo da reunião: validar o posicionamento do produto, a narrativa de transição e o valor técnico/estratégico demonstrado no sistema EcoRide Assembly Management.',
-  },
-  {
-    id: 2,
-    type: 'standard',
-    badge: '1. Motivação',
-    title: 'Minha Motivação',
-    subtitle: 'Uma dor real, repetida todos os dias.',
-    bullets: [
-      'Os mesmos problemas se repetem em praticamente todos os lotes de montagem',
-      'Os problemas até são resolvidos — mas de forma informal, sem registro',
-      'Sem formalização, nada é medido: a empresa não sabe o custo nem a frequência das falhas',
-      'Decidi unir o aprendizado técnico do curso a uma dor que eu vivo no trabalho — e construir a solução',
-    ],
-    speakerNotes:
-      'A motivação veio de uma dor que sentimos no dia a dia da empresa: os mesmos problemas se repetem em praticamente todos os lotes de montagem, e não há resolução definitiva porque eles nunca são formalizados. Cada turno resolve do jeito que consegue, o problema desaparece por um tempo — e volta. Sem um sistema de controle, isso é imensurável: a empresa não sabe quanto custa, com que frequência acontece, nem qual estação gera mais. Percebi que estava aprendendo tecnologias novas no curso e decidi aplicá-las exatamente nessa dor — estudar resolvendo um problema real, e não um exercício fictício.',
-  },
-  {
-    id: 3,
-    type: 'standard',
-    badge: '2. Problema',
-    title: 'O Problema',
-    subtitle: 'A rotina da operação sem controle e rastreabilidade formal',
-    bullets: [
-      'Problemas recorrentes em todos os lotes, tratados caso a caso',
-      'Zero formalização: sem registro de defeito, causa ou responsável',
-      'Sem dados, não há métrica — o que não é medido se repete',
-      'Decisões baseadas em memória e percepção, não em histórico',
-    ],
-    speakerNotes:
-      'O problema central é operacional e cultural: problemas recorrentes surgem em todos os lotes e continuam sendo tratados caso a caso, na base do improviso. Há zero formalização — não temos registro de tipo de defeito, causa raiz ou responsável pela tratativa. Sem dados consistentes, não há métrica: o que não é medido se repete continuamente e consome recursos silenciosamente. As decisões da liderança acabam sendo tomadas com base em memória recente e percepção individual, nunca em um histórico confiável de dados da fábrica.',
-  },
-  {
-    id: 4,
-    type: 'standard',
-    badge: '3. Para Quem',
-    title: 'Para Quem',
-    subtitle: 'Público-alvo: a própria Ecoride AB.',
-    bullets: [
-      'Solução desenhada exclusivamente para a nossa realidade — não para um mercado genérico',
-      'Espelha o fluxo de trabalho atual: mesmo vocabulário, mesmas etapas, mesmos papéis',
-      'Ninguém precisa aprender uma nova rotina: o app organiza o que já é feito',
-      'A implantação vira apenas a formalização do trabalho diário — barreira de adoção quase zero',
-    ],
-    speakerNotes:
-      'O público beneficiado é a própria Ecoride AB. Escolhi assim de propósito: em vez de construir uma ferramenta genérica, desenhei cada tela para refletir o nosso dia a dia — as estações são as estações reais, as etapas de montagem são as etapas que já seguimos, e o fluxo de uma ordem é o fluxo que a produção já conhece. Por isso a implantação não exige mudança de rotina: o sistema apenas formaliza o trabalho que hoje é informal. É exatamente isso que faz a ferramenta ser adotada de verdade, e não abandonada depois de duas semanas.',
-  },
-  {
-    id: 5,
-    type: 'standard',
-    badge: '4. Minha Solução',
-    title: 'Minha Solução',
-    subtitle: 'Um sistema que se molda à fábrica — não o contrário.',
-    bullets: [
-      'Cada problema do lote vira um registro formal: defeito, estação, causa e foto',
-      'Ordens rastreadas pelas 5 etapas reais da produção',
-      'O mapa de estações mostra a carga real de cada linha em tempo real',
-      {
-        text: 'Modelável às mudanças da empresa: nova linha, nova etapa, novo tipo de registro — o sistema acompanha',
-        highlight: 'Modelável às mudanças da empresa',
-      },
-      'Exemplo real: o registro de peças descartadas (scrap) foi solicitado e implementado',
-    ],
-    speakerNotes:
-      'A solução formaliza o que hoje é informal: cada problema do lote vira um registro com defeito, estação, causa e foto; as ordens são rastreadas pelas cinco etapas reais da produção; e o mapa mostra a carga de cada estação em tempo real. Mas o ponto que considero mais importante é outro: o sistema foi feito para se moldar à empresa, não para a empresa se moldar a ele. Se a Ecoride incluir uma linha nova, incluímos uma etapa nova no fluxo. Quando foi solicitado o registro de peças descartadas, ele foi adicionado ao sistema. Ou seja: o app acompanha os padrões que forem solicitados — ele cresce junto com a operação.',
-  },
-  {
-    id: 6,
-    type: 'challenges',
-    badge: '5 & 6. Desafios & Estratégias',
-    title: 'Desafios e Como Superá-los',
-    subtitle: 'Alinhando iniciativa técnica, operação real e usabilidade no chão de fábrica',
-    challengePairs: [
-      {
-        challenge:
-          'Implantação sem respaldo de cargo — meu cargo atual não é equivalente à minha vontade de implantar; a iniciativa vem de baixo para cima',
-        strategy:
-          'Entregar valor visível desde o primeiro uso — o sistema começa formalizando o que já existe, sem pedir nada em troca; o resultado convence mais que a proposta',
-      },
-      {
-        challenge:
-          'Cadastro inicial de dados reais — nomes, processos e peças reais precisam ser incluídos um a um; a dificuldade inicial de qualquer app',
-        strategy:
-          'Modelagem espelhando o vocabulário da fábrica, e cadastros simples o suficiente para qualquer um alimentar — o sistema nasce pronto para receber a operação real',
-      },
-      {
-        challenge:
-          'Acertar a usabilidade — filtrar como o sistema deve ser usado e melhorar continuamente conforme o uso mostra o que precisa mudar',
-        strategy:
-          'Iteração com quem usa: observo o uso real e ajusto a interface a cada ciclo, em vez de decidir tudo antes',
-      },
-    ],
-    speakerNotes:
-      'Os desafios aqui não são só técnicos. O primeiro é humano: meu cargo não é equivalente à minha vontade de implantar — então o processo é mais difícil, porque a iniciativa nasce de baixo. Minha estratégia é deixar o sistema provar seu valor: ele começa formalizando o que a equipe já faz, sem exigir mudança de rotina, e o resultado fala por si. O segundo é o clássico de qualquer aplicação: o cadastro inicial — incluir os nomes reais, os processos reais e as peças reais, um a um. Para isso, modelei tudo com o vocabulário da fábrica e cadastros simples o bastante para qualquer pessoa alimentar. O terceiro é usabilidade: eu não consigo filtrar de cabeça como o sistema deve ser usado — então a estratégia é iterar: usar, observar o que fica estranho, e melhorar a cada ciclo. O app que existe hoje já passou por várias dessas rodadas.',
-  },
-  {
-    id: 7,
-    type: 'results',
-    badge: '7. Resultados & Futuro',
-    title: 'Resultados',
-    subtitle: 'Do diagnóstico simulado ao impacto financeiro e operacional na Ecoride',
-    resultBlocks: [
-      {
-        title: 'O sistema entregou o que eu procurei: números concretos.',
-        items: [
-          {
-            text: 'Os processos simulados mostraram exatamente o que eu buscava: visibilidade sobre o problema principal',
-            highlight: 'visibilidade',
-          },
-          {
-            text: 'Números concretos provam que a empresa perde dinheiro sem controle profundo desse item',
-            highlight: 'prova que a empresa perde dinheiro',
-          },
-          {
-            text: 'Rastreabilidade com foto, mapa de carga por estação, registro de scrap e histórico auditável já funcionam hoje',
-          },
-        ],
-      },
-      {
-        title: 'O futuro, se eu conseguir implantar:',
-        items: [
-          {
-            text: 'Com números reais, criar automações de avisos e notificações alimentando os líderes de cada estação',
-            highlight: 'automações de avisos e notificações',
-          },
-          {
-            text: 'Agir sobre o problema antes dele acontecer',
-          },
-          {
-            text: 'ROI real para a empresa — e organização para um crescimento mais saudável',
-            highlight: 'ROI real',
-          },
-        ],
-      },
-    ],
-    speakerNotes:
-      'Analisando os números dos processos simulados, vejo que o app atingiu as expectativas do que eu estava procurando: dar visibilidade ao problema principal — transformar aquilo que era invisível em números concretos, e provar que a empresa está perdendo dinheiro por não ter um controle mais profundo desse item. Hoje o sistema já entrega rastreabilidade com foto, mapa de carga por estação, registro de peças descartadas e um histórico auditável. E a intenção, se um dia eu conseguir implantar, vai além: com números reais acumulados, podemos criar automações de avisos e notificações para alimentar os líderes de cada estação — atacar o problema antes dele acontecer, e não registrar depois que já custou caro. É aí que entra o ROI real: menos retrabalho, menos sucata, mais previsibilidade — e uma organização preparada para crescer de forma mais saudável.',
-  },
-  {
-    id: 8,
-    type: 'closing',
-    badge: 'Conclusão',
-    title: 'Obrigado!',
-    subtitle: 'Pronto para perguntas e feedback',
-    speakerNotes:
-      'Agradecer a atenção do coach. Convidar para rodada de perguntas, feedbacks sobre apresentação, postura, clareza técnica e direcionamento para oportunidades de mercado na área de tecnologia e produto.',
-  },
-]
+import { PRESENTATION_DECKS, SlideData, PresentationDeck } from '@/data/presentationDecks'
+import { ResponseMapOverlay } from '@/components/presentation/ResponseMapOverlay'
 
 export default function PresentationPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { user } = useAuth()
+
+  // Deck selector: 'course' or 'ecoride' (default to 'ecoride' for the requested new presentation, or respect URL param)
+  const deckParam = searchParams.get('deck')
+  const initialDeckId = deckParam === 'course' ? 'course' : 'ecoride'
+
+  const [selectedDeckId, setSelectedDeckId] = useState<'course' | 'ecoride'>(initialDeckId)
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0)
   const [showNotes, setShowNotes] = useState(false)
+  const [showResponseMap, setShowResponseMap] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
 
+  const activeDeck: PresentationDeck =
+    PRESENTATION_DECKS[selectedDeckId] || PRESENTATION_DECKS.ecoride
+  const slides = activeDeck.slides
+  const totalSlides = slides.length
+  const currentSlide: SlideData = slides[currentSlideIndex] || slides[0]
   const presenterName = user?.name || 'Danilo Lima'
-  const currentSlide = SLIDES[currentSlideIndex]
-  const totalSlides = SLIDES.length
+
+  // Switch deck cleanly, resetting index to 0
+  const handleSelectDeck = (deckId: 'course' | 'ecoride') => {
+    if (deckId === selectedDeckId) return
+    setSelectedDeckId(deckId)
+    setCurrentSlideIndex(0)
+    setSearchParams({ deck: deckId }, { replace: true })
+  }
 
   const goToNextSlide = useCallback(() => {
     setCurrentSlideIndex((prev) => Math.min(prev + 1, totalSlides - 1))
@@ -237,6 +65,11 @@ export default function PresentationPage() {
   const exitPresentation = useCallback(() => {
     navigate('/')
   }, [navigate])
+
+  const openLiveApp = useCallback(() => {
+    // Open the live dashboard in a new tab so presentation remains untouched
+    window.open('/', '_blank')
+  }, [])
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -265,10 +98,17 @@ export default function PresentationPage() {
         goToPrevSlide()
       } else if (e.key === 'Escape') {
         e.preventDefault()
-        exitPresentation()
+        if (showResponseMap) {
+          setShowResponseMap(false)
+        } else {
+          exitPresentation()
+        }
       } else if (e.key === 'n' || e.key === 'N') {
         e.preventDefault()
         setShowNotes((prev) => !prev)
+      } else if (e.key === 'm' || e.key === 'M' || e.key === '?') {
+        e.preventDefault()
+        setShowResponseMap((prev) => !prev)
       } else if (e.key === 'f' || e.key === 'F') {
         e.preventDefault()
         toggleFullscreen()
@@ -282,7 +122,7 @@ export default function PresentationPage() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [goToNextSlide, goToPrevSlide, exitPresentation, totalSlides])
+  }, [goToNextSlide, goToPrevSlide, exitPresentation, totalSlides, showResponseMap])
 
   // Track fullscreen state changes
   useEffect(() => {
@@ -298,45 +138,92 @@ export default function PresentationPage() {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-black text-white select-none overflow-hidden font-sans">
       {/* Top utility bar */}
-      <header className="h-14 px-6 flex items-center justify-between border-b border-neutral-800 bg-[#0B0F19]/90 backdrop-blur-sm shrink-0">
-        <div className="flex items-center gap-4">
+      <header className="h-14 px-4 sm:px-6 flex items-center justify-between border-b border-neutral-800 bg-[#0B0F19]/95 backdrop-blur-sm shrink-0 z-20">
+        {/* Left: Back button & brand */}
+        <div className="flex items-center gap-3">
           <button
             onClick={exitPresentation}
             className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-neutral-400 hover:text-white px-2.5 py-1.5 rounded border border-neutral-800 hover:border-neutral-600 transition"
-            title="Voltar ao Dashboard (Esc)"
+            title="Return to Dashboard (Esc)"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Dashboard</span>
+            <span className="hidden sm:inline">Dashboard</span>
             <kbd className="hidden sm:inline-block ml-1 text-[10px] text-neutral-500 bg-neutral-900 px-1 py-0.5 rounded border border-neutral-800">
               Esc
             </kbd>
           </button>
 
-          <div className="hidden sm:flex items-center gap-2.5 pl-3 border-l border-neutral-800">
-            <div className="bg-white px-2 py-0.5 rounded flex items-center justify-center">
+          <div className="hidden md:flex items-center gap-2.5 pl-3 border-l border-neutral-800">
+            <div className="bg-white px-2 py-0.5 rounded flex items-center justify-center shadow-sm">
               <img src={ecorideLogo} alt="EcoRide" className="h-4 w-auto object-contain" />
             </div>
-            <span className="text-xs font-mono text-neutral-400">Deck de Validação de Ideia</span>
+            <span className="text-xs font-mono text-neutral-400 truncate max-w-[140px] xl:max-w-none">
+              Assembly Management
+            </span>
           </div>
         </div>
 
-        {/* Center slide counter */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-bold tracking-widest text-neutral-200">
-            {currentSlideIndex + 1} / {totalSlides}
-          </span>
+        {/* Center: Presentation Switcher (EcoRide Presentation vs Course Presentation) */}
+        <div className="flex items-center gap-1 p-1 bg-neutral-900/90 rounded-lg border border-neutral-800">
+          <button
+            onClick={() => handleSelectDeck('ecoride')}
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded text-xs font-mono uppercase tracking-wider transition ${
+              selectedDeckId === 'ecoride'
+                ? 'bg-white text-black font-bold shadow'
+                : 'text-neutral-400 hover:text-neutral-200'
+            }`}
+            title="Switch to EcoRide Executive Pitch (SPIN structure)"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span className="hidden xs:inline sm:inline">EcoRide</span>
+            <span className="inline xs:hidden sm:hidden">EcoRide</span>
+            <span className="hidden lg:inline text-[10px] font-normal opacity-80">
+              (SPIN Pitch)
+            </span>
+          </button>
+
+          <button
+            onClick={() => handleSelectDeck('course')}
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded text-xs font-mono uppercase tracking-wider transition ${
+              selectedDeckId === 'course'
+                ? 'bg-white text-black font-bold shadow'
+                : 'text-neutral-400 hover:text-neutral-200'
+            }`}
+            title="Switch to Course Presentation (Idea Validation Deck)"
+          >
+            <PresentationIcon className="w-3.5 h-3.5" />
+            <span className="hidden xs:inline sm:inline">Course</span>
+            <span className="inline xs:hidden sm:hidden">Course</span>
+            <span className="hidden lg:inline text-[10px] font-normal opacity-80">
+              (Validation)
+            </span>
+          </button>
         </div>
 
         {/* Right actions */}
         <div className="flex items-center gap-2">
+          {/* Response Map Cheatsheet button */}
+          <button
+            onClick={() => setShowResponseMap(true)}
+            className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider px-2.5 py-1.5 rounded border border-neutral-800 hover:border-neutral-600 text-neutral-300 hover:text-white bg-neutral-900/60 transition"
+            title="Open Speaker Response Map & Cheatsheet (Press M or ?)"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-neutral-300" />
+            <span className="hidden sm:inline">Response Map</span>
+            <kbd className="text-[10px] px-1 py-0.2 rounded bg-neutral-950 text-neutral-400 border border-neutral-800">
+              M
+            </kbd>
+          </button>
+
+          {/* Notes toggle */}
           <button
             onClick={() => setShowNotes(!showNotes)}
             className={`flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider px-2.5 py-1.5 rounded border transition ${
               showNotes
                 ? 'bg-white text-black border-white font-bold'
-                : 'text-neutral-300 border-neutral-800 hover:text-white hover:border-neutral-600'
+                : 'text-neutral-300 border-neutral-800 hover:text-white hover:border-neutral-600 bg-neutral-900/60'
             }`}
-            title="Alternar Speaker Notes (tecla N)"
+            title="Toggle Speaker Notes (Key N)"
           >
             <FileText className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Notes</span>
@@ -344,17 +231,18 @@ export default function PresentationPage() {
               className={`text-[10px] px-1 py-0.2 rounded border ${
                 showNotes
                   ? 'bg-neutral-200 text-black border-neutral-400'
-                  : 'bg-neutral-900 text-neutral-500 border-neutral-800'
+                  : 'bg-neutral-950 text-neutral-400 border border-neutral-800'
               }`}
             >
               N
             </kbd>
           </button>
 
+          {/* Fullscreen toggle */}
           <button
             onClick={toggleFullscreen}
-            className="hidden sm:flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-neutral-300 hover:text-white px-2.5 py-1.5 rounded border border-neutral-800 hover:border-neutral-600 transition"
-            title="Alternar tela cheia (F)"
+            className="hidden sm:flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-neutral-300 hover:text-white px-2.5 py-1.5 rounded border border-neutral-800 hover:border-neutral-600 bg-neutral-900/60 transition"
+            title="Toggle Fullscreen (F)"
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5" />
@@ -367,7 +255,7 @@ export default function PresentationPage() {
       </header>
 
       {/* Main Slide Presentation Stage */}
-      <main className="flex-1 relative flex items-center justify-center p-6 md:p-12 lg:p-16 overflow-hidden">
+      <main className="flex-1 relative flex items-center justify-center p-4 sm:p-8 md:p-12 lg:p-16 overflow-hidden">
         {/* Subtle grid background Scandinavian style */}
         <div
           className="absolute inset-0 opacity-[0.03] pointer-events-none"
@@ -378,21 +266,41 @@ export default function PresentationPage() {
           }}
         />
 
+        {/* Live Demo Banner Indicator (Displayed prominently on Slides 1 and 5 when present) */}
+        {currentSlide.hasLiveDemoPoint && (
+          <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 animate-in fade-in slide-in-from-top-2 duration-300">
+            <button
+              onClick={openLiveApp}
+              className="group flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-neutral-600 bg-neutral-900/95 hover:bg-white hover:text-black hover:border-white shadow-xl transition-all"
+              title="Click to switch to live app in a new tab"
+            >
+              <span className="w-2 h-2 rounded-full bg-white group-hover:bg-black animate-pulse" />
+              <span className="text-xs font-mono font-bold uppercase tracking-wider">
+                Live Demo Point
+              </span>
+              <span className="text-[11px] font-mono text-neutral-400 group-hover:text-neutral-700">
+                {currentSlide.liveDemoReminder || '→ switch to live app now'}
+              </span>
+              <ExternalLink className="w-3.5 h-3.5 text-neutral-400 group-hover:text-black ml-0.5" />
+            </button>
+          </div>
+        )}
+
         {/* Active Slide content card */}
         <div
-          key={currentSlide.id}
+          key={`${selectedDeckId}-${currentSlide.id}`}
           className="w-full max-w-5xl mx-auto flex flex-col justify-center animate-in fade-in duration-300 transition-all"
         >
-          {/* SLIDE TYPE 1: TITLE COVER */}
+          {/* SLIDE TYPE: TITLE COVER */}
           {currentSlide.type === 'title' && (
-            <div className="flex flex-col items-center text-center space-y-8 py-8">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-neutral-700 bg-neutral-900 text-neutral-300 text-xs font-mono uppercase tracking-widest">
+            <div className="flex flex-col items-center text-center space-y-6 md:space-y-8 py-6 md:py-8">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-neutral-700 bg-neutral-900 text-neutral-300 text-xs font-mono uppercase tracking-widest shadow">
                 <Bike className="w-4 h-4 text-white" />
                 <span>{currentSlide.badge}</span>
               </div>
 
               <div className="space-y-4 max-w-3xl">
-                <div className="flex justify-center mb-6">
+                <div className="flex justify-center mb-4 md:mb-6">
                   <div className="bg-white px-5 py-3 rounded-xl shadow-2xl border border-neutral-300">
                     <img
                       src={ecorideLogo}
@@ -405,22 +313,205 @@ export default function PresentationPage() {
                 <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-tight">
                   {currentSlide.title}
                 </h1>
-                <p className="text-xl md:text-2xl text-neutral-300 font-light max-w-2xl mx-auto leading-relaxed">
+                <p className="text-xl md:text-2xl text-neutral-300 font-light max-w-2xl mx-auto leading-relaxed italic">
                   {currentSlide.subtitle}
                 </p>
               </div>
 
+              {/* Bullets if present */}
+              {currentSlide.bullets && currentSlide.bullets.length > 0 && (
+                <div className="max-w-2xl w-full pt-2">
+                  <div className="grid grid-cols-1 gap-2.5 text-left">
+                    {currentSlide.bullets.map((bullet, idx) => {
+                      const text = typeof bullet === 'string' ? bullet : bullet.text
+                      return (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-3 p-3 rounded-lg border border-neutral-800 bg-neutral-900/40 text-neutral-300 text-sm font-sans"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
+                          <span>{text}</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Live demo prompt pill on Slide 1 */}
+              {currentSlide.hasLiveDemoPoint && (
+                <div className="pt-2">
+                  <button
+                    onClick={openLiveApp}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-neutral-900 border border-neutral-700 hover:border-white text-xs font-mono text-neutral-200 hover:text-white transition shadow-lg"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+                    <span>Live app ready on floor laptop</span>
+                    <span className="text-white font-bold underline">→ switch to live app now</span>
+                  </button>
+                </div>
+              )}
+
               <div className="pt-6 border-t border-neutral-800/80 w-full max-w-xl flex flex-col sm:flex-row items-center justify-between text-neutral-400 text-sm font-mono gap-3">
                 <span className="font-semibold text-white uppercase tracking-wider">
-                  Apresentação de projeto — validação de ideia
+                  {activeDeck.tagline}
                 </span>
                 <span className="text-neutral-500">•</span>
-                <span className="text-neutral-300">Danilo Lima</span>
+                <span className="text-neutral-300">{presenterName}</span>
               </div>
             </div>
           )}
 
-          {/* SLIDE TYPE 2: STANDARD BULLETS */}
+          {/* SLIDE TYPE: NUMBERS (EcoRide Slide 2) */}
+          {currentSlide.type === 'numbers' && (
+            <div className="space-y-8 max-w-5xl mx-auto w-full">
+              {/* Header */}
+              <div className="space-y-2 border-b border-neutral-800 pb-5">
+                <span className="inline-block text-xs font-mono font-bold tracking-widest uppercase text-neutral-400">
+                  {currentSlide.badge}
+                </span>
+                <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+                  {currentSlide.title}
+                </h2>
+                {currentSlide.subtitle && (
+                  <p className="text-base md:text-xl text-neutral-400 font-normal leading-relaxed">
+                    {currentSlide.subtitle}
+                  </p>
+                )}
+              </div>
+
+              {/* Metric Cards Grid: ONLY NUMBERS ON SCREEN */}
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 pt-2">
+                {currentSlide.metricCards?.map((metric, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex flex-col justify-between p-4 sm:p-5 rounded-2xl border transition ${
+                      metric.highlight
+                        ? 'border-white bg-neutral-900/90 shadow-2xl ring-1 ring-white/20'
+                        : 'border-neutral-800 bg-neutral-900/40 hover:border-neutral-700'
+                    } ${idx === 4 ? 'col-span-2 md:col-span-1' : ''}`}
+                  >
+                    <div className="space-y-1">
+                      <div className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-mono tracking-tight text-white">
+                        {metric.value}
+                      </div>
+                      <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-neutral-200 mt-2 font-mono">
+                        {metric.label}
+                      </div>
+                    </div>
+
+                    {metric.subtext && (
+                      <div className="pt-3 border-t border-neutral-800/80 text-[11px] font-sans text-neutral-400 leading-snug">
+                        {metric.subtext}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Bottom tension line */}
+              <div className="p-4 rounded-xl border border-neutral-800 bg-neutral-950/80 flex items-center justify-between text-xs sm:text-sm font-mono text-neutral-300">
+                <span className="text-neutral-400">Capacity Gap:</span>
+                <span className="font-bold text-white">
+                  150 capacity − 60 produced = 90 idle units/day across 1 shift (9h)
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* SLIDE TYPE: SPIN-SPLIT (Situation -> Problem with central question) */}
+          {currentSlide.type === 'spin-split' && (
+            <div className="space-y-6 md:space-y-8 max-w-5xl mx-auto w-full">
+              <div className="space-y-2 border-b border-neutral-800 pb-4">
+                <span className="inline-block text-xs font-mono font-bold tracking-widest uppercase text-neutral-400">
+                  {currentSlide.badge}
+                </span>
+                <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+                  {currentSlide.title}
+                </h2>
+                {currentSlide.subtitle && (
+                  <p className="text-base md:text-xl text-neutral-300 font-light leading-relaxed">
+                    “{currentSlide.subtitle}”
+                  </p>
+                )}
+              </div>
+
+              {/* 2 Column Comparison: Situation vs Problem */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Left: Situation */}
+                <div className="p-5 md:p-6 rounded-2xl border border-neutral-800 bg-neutral-900/40 space-y-4">
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-800">
+                    <Activity className="w-5 h-5 text-neutral-300" />
+                    <div>
+                      <h3 className="text-base md:text-lg font-bold text-white font-mono uppercase tracking-wide">
+                        {currentSlide.splitLeft?.title}
+                      </h3>
+                      {currentSlide.splitLeft?.subtitle && (
+                        <span className="text-xs text-neutral-400 font-normal">
+                          {currentSlide.splitLeft.subtitle}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <ul className="space-y-3">
+                    {currentSlide.splitLeft?.items.map((item, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-3 text-sm md:text-base text-neutral-300 font-light leading-relaxed"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-neutral-400 shrink-0 mt-2" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Right: Core Problem */}
+                <div className="p-5 md:p-6 rounded-2xl border border-neutral-700 bg-neutral-900/80 space-y-4 shadow-xl">
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-700">
+                    <AlertOctagon className="w-5 h-5 text-white" />
+                    <div>
+                      <h3 className="text-base md:text-lg font-bold text-white font-mono uppercase tracking-wide">
+                        {currentSlide.splitRight?.title}
+                      </h3>
+                      {currentSlide.splitRight?.subtitle && (
+                        <span className="text-xs text-neutral-400 font-normal">
+                          {currentSlide.splitRight.subtitle}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <ul className="space-y-3">
+                    {currentSlide.splitRight?.items.map((item, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-3 text-sm md:text-base text-white font-normal leading-relaxed"
+                      >
+                        <span className="w-5 h-5 rounded bg-white text-black text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          !
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              {/* Central Question callout */}
+              {currentSlide.centralQuestion && (
+                <div className="p-4 sm:p-5 rounded-2xl border-2 border-white/60 bg-neutral-950 text-center space-y-1.5 shadow-2xl">
+                  <span className="text-[11px] font-mono uppercase tracking-widest text-neutral-400">
+                    Central Question for Management
+                  </span>
+                  <p className="text-lg sm:text-2xl font-extrabold text-white font-sans tracking-tight">
+                    “{currentSlide.centralQuestion}”
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* SLIDE TYPE: STANDARD BULLETS */}
           {currentSlide.type === 'standard' && (
             <div className="space-y-8 max-w-4xl mx-auto w-full">
               {/* Slide Header */}
@@ -479,10 +570,89 @@ export default function PresentationPage() {
             </div>
           )}
 
-          {/* SLIDE TYPE 3: CHALLENGES & HOW TO OVERCOME (2 COLUMNS: DESAFIO -> ESTRATÉGIA) */}
-          {currentSlide.type === 'challenges' && (
-            <div className="space-y-6 md:space-y-7 max-w-5xl mx-auto w-full">
-              <div className="space-y-2 border-b border-neutral-800 pb-4 md:pb-5">
+          {/* SLIDE TYPE: SPLIT (Muscle vs. Nervous System / Slide 4) */}
+          {currentSlide.type === 'split' && (
+            <div className="space-y-6 md:space-y-8 max-w-5xl mx-auto w-full">
+              <div className="space-y-2 border-b border-neutral-800 pb-5">
+                <span className="inline-block text-xs font-mono font-bold tracking-widest uppercase text-neutral-400">
+                  {currentSlide.badge}
+                </span>
+                <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+                  {currentSlide.title}
+                </h2>
+                {currentSlide.subtitle && (
+                  <p className="text-base md:text-xl text-neutral-300 font-serif italic leading-relaxed">
+                    {currentSlide.subtitle}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+                {/* Left: Muscle */}
+                <div className="p-5 md:p-6 rounded-2xl border border-neutral-800 bg-neutral-900/40 space-y-4">
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-800">
+                    <TrendingUp className="w-5 h-5 text-neutral-400" />
+                    <div>
+                      <h3 className="text-lg md:text-xl font-bold text-white font-mono uppercase tracking-wide">
+                        {currentSlide.splitLeft?.title}
+                      </h3>
+                      {currentSlide.splitLeft?.subtitle && (
+                        <span className="text-xs text-neutral-400 font-normal">
+                          {currentSlide.splitLeft.subtitle}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <ul className="space-y-3.5">
+                    {currentSlide.splitLeft?.items.map((item, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-3 text-sm md:text-base text-neutral-300 font-light leading-relaxed"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-neutral-400 shrink-0 mt-2" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Right: Nervous System */}
+                <div className="p-5 md:p-6 rounded-2xl border border-neutral-600 bg-neutral-900/80 space-y-4 shadow-xl">
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-600">
+                    <Activity className="w-5 h-5 text-white" />
+                    <div>
+                      <h3 className="text-lg md:text-xl font-bold text-white font-mono uppercase tracking-wide">
+                        {currentSlide.splitRight?.title}
+                      </h3>
+                      {currentSlide.splitRight?.subtitle && (
+                        <span className="text-xs text-neutral-300 font-normal">
+                          {currentSlide.splitRight.subtitle}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <ul className="space-y-3.5">
+                    {currentSlide.splitRight?.items.map((item, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-3 text-sm md:text-base text-white font-normal leading-relaxed"
+                      >
+                        <span className="w-5 h-5 rounded bg-white text-black text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          ✓
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SLIDE TYPE: THE VISION ACROSS 5 SECTORS (Slide 6) */}
+          {currentSlide.type === 'vision' && (
+            <div className="space-y-6 max-w-5xl mx-auto w-full">
+              <div className="space-y-2 border-b border-neutral-800 pb-4">
                 <span className="inline-block text-xs font-mono font-bold tracking-widest uppercase text-neutral-400">
                   {currentSlide.badge}
                 </span>
@@ -496,55 +666,30 @@ export default function PresentationPage() {
                 )}
               </div>
 
-              {/* Column labels */}
-              <div className="hidden md:grid md:grid-cols-2 gap-5 px-1 font-mono text-xs uppercase tracking-wider text-neutral-400">
-                <div className="flex items-center gap-2">
-                  <AlertOctagon className="w-4 h-4 text-neutral-300" />
-                  <span className="font-bold text-white">Desafio Enfrentado</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-white" />
-                  <span className="font-bold text-white">Estratégia Adotada</span>
-                </div>
-              </div>
-
-              {/* 3 Challenge -> Strategy cards */}
-              <div className="space-y-4">
-                {currentSlide.challengePairs?.map((pair, idx) => (
+              {/* 5 Sectors List: One clean row per sector with its alignment quote */}
+              <div className="space-y-2.5">
+                {currentSlide.visionSectors?.map((v, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 p-4 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:border-neutral-700 transition"
+                    className="p-3 sm:p-4 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:border-neutral-600 hover:bg-neutral-900/80 transition flex flex-col md:flex-row md:items-center justify-between gap-3"
                   >
-                    {/* Left: Desafio */}
-                    <div className="space-y-1.5 p-3 rounded-lg bg-neutral-950/60 border border-neutral-800/80">
-                      <div className="flex items-center gap-2 md:hidden text-xs font-mono font-bold uppercase text-neutral-400">
-                        <AlertOctagon className="w-3.5 h-3.5 text-neutral-300" />
-                        <span>Desafio {idx + 1}</span>
+                    <div className="flex items-center gap-3 md:w-48 shrink-0">
+                      <div className="w-7 h-7 rounded-lg bg-white text-black font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                        0{idx + 1}
                       </div>
-                      <div className="flex items-start gap-2.5">
-                        <span className="w-5 h-5 rounded-full bg-neutral-800 text-neutral-300 text-xs font-mono font-semibold flex items-center justify-center shrink-0 mt-0.5">
-                          {idx + 1}
-                        </span>
-                        <p className="text-sm md:text-base text-neutral-300 font-light leading-relaxed">
-                          {pair.challenge}
-                        </p>
+                      <div>
+                        <div className="text-sm font-bold uppercase tracking-wider font-mono text-white">
+                          {v.sector}
+                        </div>
+                        <div className="text-[11px] text-neutral-400">{v.role}</div>
                       </div>
                     </div>
 
-                    {/* Right: Estratégia */}
-                    <div className="space-y-1.5 p-3 rounded-lg bg-neutral-900/90 border border-neutral-700/80 shadow-md">
-                      <div className="flex items-center gap-2 md:hidden text-xs font-mono font-bold uppercase text-white">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                        <span>Estratégia {idx + 1}</span>
-                      </div>
-                      <div className="flex items-start gap-2.5">
-                        <span className="w-5 h-5 rounded bg-white text-black text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
-                          ✓
-                        </span>
-                        <p className="text-sm md:text-base text-white font-normal leading-relaxed">
-                          {pair.strategy}
-                        </p>
-                      </div>
+                    <div className="flex-1 border-l md:border-l border-neutral-800 pl-3 md:pl-4 space-y-1">
+                      <p className="text-xs sm:text-sm font-serif italic text-neutral-200">
+                        {v.alignmentQuote}
+                      </p>
+                      <p className="text-[11px] font-mono text-neutral-400">{v.metricOrFocus}</p>
                     </div>
                   </div>
                 ))}
@@ -552,7 +697,7 @@ export default function PresentationPage() {
             </div>
           )}
 
-          {/* SLIDE TYPE: RESULTS (2 DISTINCT BLOCKS) */}
+          {/* SLIDE TYPE: RESULTS / PROOF */}
           {currentSlide.type === 'results' && (
             <div className="space-y-6 md:space-y-7 max-w-5xl mx-auto w-full">
               <div className="space-y-2 border-b border-neutral-800 pb-4 md:pb-5">
@@ -628,102 +773,131 @@ export default function PresentationPage() {
             </div>
           )}
 
-          {/* SLIDE TYPE: LEGACY SPLIT COLUMNS (FALLBACK) */}
-          {currentSlide.type === 'split' && (
-            <div className="space-y-8 max-w-5xl mx-auto w-full">
-              <div className="space-y-3 border-b border-neutral-800 pb-6">
+          {/* SLIDE TYPE: CHALLENGES & HOW TO OVERCOME */}
+          {currentSlide.type === 'challenges' && (
+            <div className="space-y-6 md:space-y-7 max-w-5xl mx-auto w-full">
+              <div className="space-y-2 border-b border-neutral-800 pb-4 md:pb-5">
                 <span className="inline-block text-xs font-mono font-bold tracking-widest uppercase text-neutral-400">
                   {currentSlide.badge}
                 </span>
-                <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
                   {currentSlide.title}
                 </h2>
                 {currentSlide.subtitle && (
-                  <p className="text-base md:text-xl text-neutral-400 font-normal leading-relaxed">
+                  <p className="text-sm md:text-base text-neutral-400 font-normal leading-relaxed">
                     {currentSlide.subtitle}
                   </p>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                <div className="p-6 rounded-2xl border border-neutral-800 bg-neutral-900/30 space-y-4">
-                  <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-800">
-                    <AlertOctagon className="w-5 h-5 text-white" />
-                    <h3 className="text-lg md:text-xl font-bold text-white font-mono uppercase tracking-wide">
-                      {currentSlide.splitLeft?.title}
-                    </h3>
-                  </div>
-                  <ul className="space-y-3.5">
-                    {currentSlide.splitLeft?.items.map((item, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-3 text-sm md:text-base text-neutral-300 font-light leading-relaxed"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 mt-2" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+              {/* Column labels */}
+              <div className="hidden md:grid md:grid-cols-2 gap-5 px-1 font-mono text-xs uppercase tracking-wider text-neutral-400">
+                <div className="flex items-center gap-2">
+                  <AlertOctagon className="w-4 h-4 text-neutral-300" />
+                  <span className="font-bold text-white">Challenge Faced</span>
                 </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-white" />
+                  <span className="font-bold text-white">Strategy Deployed</span>
+                </div>
+              </div>
 
-                <div className="p-6 rounded-2xl border border-neutral-700 bg-neutral-900/80 space-y-4 shadow-xl">
-                  <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-700">
-                    <CheckCircle2 className="w-5 h-5 text-white" />
-                    <h3 className="text-lg md:text-xl font-bold text-white font-mono uppercase tracking-wide">
-                      {currentSlide.splitRight?.title}
-                    </h3>
-                  </div>
-                  <ul className="space-y-3.5">
-                    {currentSlide.splitRight?.items.map((item, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-3 text-sm md:text-base text-white font-normal leading-relaxed"
-                      >
+              {/* 3 Challenge -> Strategy cards */}
+              <div className="space-y-4">
+                {currentSlide.challengePairs?.map((pair, idx) => (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 p-4 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:border-neutral-700 transition"
+                  >
+                    {/* Left: Challenge */}
+                    <div className="space-y-1.5 p-3 rounded-lg bg-neutral-950/60 border border-neutral-800/80">
+                      <div className="flex items-center gap-2 md:hidden text-xs font-mono font-bold uppercase text-neutral-400">
+                        <AlertOctagon className="w-3.5 h-3.5 text-neutral-300" />
+                        <span>Challenge {idx + 1}</span>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-5 h-5 rounded-full bg-neutral-800 text-neutral-300 text-xs font-mono font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                          {idx + 1}
+                        </span>
+                        <p className="text-sm md:text-base text-neutral-300 font-light leading-relaxed">
+                          {pair.challenge}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Right: Strategy */}
+                    <div className="space-y-1.5 p-3 rounded-lg bg-neutral-900/90 border border-neutral-700/80 shadow-md">
+                      <div className="flex items-center gap-2 md:hidden text-xs font-mono font-bold uppercase text-white">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                        <span>Strategy {idx + 1}</span>
+                      </div>
+                      <div className="flex items-start gap-2.5">
                         <span className="w-5 h-5 rounded bg-white text-black text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">
                           ✓
                         </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                        <p className="text-sm md:text-base text-white font-normal leading-relaxed">
+                          {pair.strategy}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
 
-          {/* SLIDE TYPE 4: CLOSING THANK YOU */}
+          {/* SLIDE TYPE: CLOSING */}
           {currentSlide.type === 'closing' && (
-            <div className="flex flex-col items-center text-center space-y-8 py-10">
-              <div className="w-20 h-20 rounded-full bg-white text-black flex items-center justify-center shadow-2xl mb-2">
-                <CheckCircle2 className="w-10 h-10" />
+            <div className="flex flex-col items-center text-center space-y-6 md:space-y-8 py-8 md:py-10">
+              <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-white text-black flex items-center justify-center shadow-2xl mb-1">
+                <CheckCircle2 className="w-8 h-8 md:w-10 md:h-10" />
               </div>
 
-              <div className="space-y-4 max-w-2xl">
-                <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight">
+              <div className="space-y-3 max-w-2xl">
+                <span className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-400">
+                  {currentSlide.badge}
+                </span>
+                <h1 className="text-4xl md:text-6xl font-extrabold text-white tracking-tight">
                   {currentSlide.title}
                 </h1>
-                <div className="h-px w-24 bg-neutral-700 mx-auto my-4" />
-                <p className="text-xl md:text-3xl font-mono text-neutral-200">
-                  EcoRide Assembly Management — {presenterName}
-                </p>
-                <p className="text-lg md:text-xl text-neutral-400 font-light pt-2">
+                <p className="text-xl md:text-3xl font-serif italic text-neutral-200">
                   {currentSlide.subtitle}
                 </p>
               </div>
 
-              <div className="pt-8 flex flex-col sm:flex-row items-center gap-4">
+              {/* Bullets if present */}
+              {currentSlide.bullets && currentSlide.bullets.length > 0 && (
+                <div className="max-w-xl w-full pt-1">
+                  <div className="space-y-2.5 text-left">
+                    {currentSlide.bullets.map((b, idx) => {
+                      const text = typeof b === 'string' ? b : b.text
+                      return (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-3 p-3 rounded-lg border border-neutral-800 bg-neutral-900/60 text-sm font-sans text-neutral-300"
+                        >
+                          <span className="w-2 h-2 rounded-full bg-white shrink-0" />
+                          <span>{text}</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-4 flex flex-col sm:flex-row items-center gap-3">
                 <button
                   onClick={exitPresentation}
-                  className="px-6 py-3 rounded-lg bg-white text-black font-semibold text-sm hover:bg-neutral-200 transition font-mono uppercase tracking-wider flex items-center gap-2"
+                  className="px-6 py-3 rounded-lg bg-white text-black font-semibold text-sm hover:bg-neutral-200 transition font-mono uppercase tracking-wider flex items-center gap-2 shadow-lg"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  Voltar ao App / Dashboard
+                  Return to Dashboard
                 </button>
                 <button
                   onClick={() => setCurrentSlideIndex(0)}
                   className="px-5 py-3 rounded-lg border border-neutral-700 text-neutral-300 font-mono text-xs hover:text-white hover:border-neutral-500 transition uppercase tracking-wider"
                 >
-                  Reiniciar Apresentação (Slide 1)
+                  Restart Deck (Slide 1)
                 </button>
               </div>
             </div>
@@ -733,31 +907,50 @@ export default function PresentationPage() {
 
       {/* SPEAKER NOTES DRAWER / OVERLAY */}
       {showNotes && (
-        <div className="shrink-0 border-t border-neutral-700 bg-[#111827] text-neutral-200 p-4 md:px-8 max-h-56 overflow-y-auto animate-in slide-in-from-bottom-2 duration-200 shadow-2xl">
-          <div className="max-w-5xl mx-auto">
-            <div className="flex items-center justify-between pb-2 mb-2 border-b border-neutral-800">
+        <aside
+          aria-label="Speaker notes"
+          className="shrink-0 border-t border-neutral-700 bg-[#111827] text-neutral-200 p-4 md:px-8 max-h-64 overflow-y-auto animate-in slide-in-from-bottom-2 duration-200 shadow-2xl z-30"
+        >
+          <div className="max-w-5xl mx-auto space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-neutral-800">
               <div className="flex items-center gap-2">
                 <span className="inline-block w-2 h-2 rounded-full bg-white" />
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-white">
-                  Speaker Notes (Notas de Fala) — Slide {currentSlide.id}: {currentSlide.title}
+                  Speaker Notes (SPIN Script) — Slide {currentSlide.id}: {currentSlide.title}
+                </span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-800 text-neutral-400 border border-neutral-700">
+                  {activeDeck.title}
                 </span>
               </div>
               <button
                 onClick={() => setShowNotes(false)}
                 className="text-neutral-400 hover:text-white text-xs font-mono uppercase"
               >
-                Fechar [N]
+                Close [N]
               </button>
             </div>
-            <p className="text-sm md:text-base text-neutral-300 font-sans leading-relaxed">
+
+            {/* English speech notes */}
+            <p className="text-sm md:text-base text-neutral-200 font-sans leading-relaxed">
               {currentSlide.speakerNotes}
             </p>
+
+            {/* Portuguese tip footer at the bottom of the notes */}
+            {currentSlide.footerTipPt && (
+              <div className="pt-2 border-t border-neutral-800/80 flex items-start gap-2 text-xs font-mono text-neutral-400 bg-neutral-900/60 p-2.5 rounded-lg border border-neutral-800">
+                <span className="text-white font-bold shrink-0">Dica em Português:</span>
+                <span className="text-neutral-300">{currentSlide.footerTipPt}</span>
+              </div>
+            )}
           </div>
-        </div>
+        </aside>
       )}
 
+      {/* Response Map Cheatsheet Modal */}
+      <ResponseMapOverlay isOpen={showResponseMap} onClose={() => setShowResponseMap(false)} />
+
       {/* Footer Navigation Bar */}
-      <footer className="h-16 px-6 border-t border-neutral-800 bg-[#0B0F19] flex items-center justify-between shrink-0 relative">
+      <footer className="h-16 px-4 sm:px-6 border-t border-neutral-800 bg-[#0B0F19] flex items-center justify-between shrink-0 relative z-20">
         {/* Progress Bar Line */}
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-neutral-800">
           <div
@@ -766,24 +959,30 @@ export default function PresentationPage() {
           />
         </div>
 
-        {/* Left: Quick slide dots */}
-        <div className="flex items-center gap-1.5 overflow-x-auto py-1">
-          {SLIDES.map((s, idx) => (
-            <button
-              key={s.id}
-              onClick={() => setCurrentSlideIndex(idx)}
-              aria-label={`Slide ${idx + 1}`}
-              className={`h-2 rounded-full transition-all ${
-                idx === currentSlideIndex
-                  ? 'w-8 bg-white'
-                  : 'w-2 bg-neutral-700 hover:bg-neutral-500'
-              }`}
-              title={`Ir para slide ${idx + 1}: ${s.title}`}
-            />
-          ))}
+        {/* Left: Quick slide dots + numbering */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+            {slides.map((s, idx) => (
+              <button
+                key={s.id}
+                onClick={() => setCurrentSlideIndex(idx)}
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-2 rounded-full transition-all ${
+                  idx === currentSlideIndex
+                    ? 'w-8 bg-white'
+                    : 'w-2 bg-neutral-700 hover:bg-neutral-500'
+                }`}
+                title={`Go to slide ${idx + 1}: ${s.title}`}
+              />
+            ))}
+          </div>
+
+          <span className="text-xs font-mono font-bold tracking-widest text-neutral-300 pl-2 border-l border-neutral-800">
+            {currentSlideIndex + 1} / {totalSlides}
+          </span>
         </div>
 
-        {/* Keyboard hints */}
+        {/* Center: Keyboard hints */}
         <div className="hidden lg:flex items-center gap-4 text-[11px] font-mono text-neutral-500">
           <span>
             <kbd className="bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded text-neutral-400 mr-1">
@@ -792,19 +991,25 @@ export default function PresentationPage() {
             <kbd className="bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded text-neutral-400 mr-1">
               →
             </kbd>
-            Navegar
+            Navigate
           </span>
           <span>
             <kbd className="bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded text-neutral-400 mr-1">
               N
             </kbd>
-            Notas
+            Notes
+          </span>
+          <span>
+            <kbd className="bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded text-neutral-400 mr-1">
+              M
+            </kbd>
+            Response Map
           </span>
           <span>
             <kbd className="bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded text-neutral-400 mr-1">
               Esc
             </kbd>
-            Sair
+            Exit
           </span>
         </div>
 
@@ -822,7 +1027,7 @@ export default function PresentationPage() {
           <button
             onClick={goToNextSlide}
             disabled={currentSlideIndex === totalSlides - 1}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-mono uppercase font-bold tracking-wider hover:bg-neutral-200 disabled:opacity-30 disabled:pointer-events-none transition"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-mono uppercase font-bold tracking-wider hover:bg-neutral-200 disabled:opacity-30 disabled:pointer-events-none transition shadow"
             aria-label="Next slide"
           >
             <span className="hidden sm:inline">Next</span>
