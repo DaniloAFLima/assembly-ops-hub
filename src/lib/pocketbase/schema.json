@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-28T17:00:31.571Z",
+  "generatedAt": "2026-09-29T14:47:26.494Z",
   "collections": [
     {
       "name": "users",
@@ -1042,6 +1042,24 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "key_point",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "photos",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "photo_captions",
+          "type": "json",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [

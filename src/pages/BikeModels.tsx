@@ -252,13 +252,38 @@ export function BikeModelsPage() {
         toast({ title: 'Model Created', description: `${created.name} added successfully.` })
       }
       setModelDialogOpen(false)
-    } catch (err) {
+    } catch (err: unknown) {
+      console.error('Failed to save bike model:', err)
       toast({
         title: 'Save failed',
-        description: 'Only Team Leads and Supervisors can modify bike models.',
+        description:
+          err instanceof Error
+            ? err.message
+            : 'Only Team Leads and Supervisors can modify bike models.',
         variant: 'destructive',
       })
     }
+  }
+
+  const openEditModel = (model: BikeModel, e?: React.MouseEvent) => {
+    if (e) {
+      e.stopPropagation()
+    }
+    setEditingModel(model)
+    setModelForm({
+      name: model.name,
+      brand: model.brand,
+      year: model.year,
+      category: model.category || 'Comfort / City',
+      driveline: model.driveline || 'Chain',
+      motor_type: model.motor_type || 'Hub motor',
+      brake_type: model.brake_type || 'Foot brake',
+      price_sek: model.price_sek || 24995,
+      description: model.description || '',
+      image_url: model.image_url || '',
+      active: model.active ?? true,
+    })
+    setModelDialogOpen(true)
   }
 
   // Delete Model
@@ -487,10 +512,22 @@ export function BikeModelsPage() {
                         </span>
                       </div>
 
-                      {/* Name */}
-                      <h3 className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-1 leading-snug">
-                        {m.name}
-                      </h3>
+                      {/* Name + Inline quick-edit icon */}
+                      <div className="flex items-center justify-between gap-1">
+                        <h3 className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-1 leading-snug">
+                          {m.name}
+                        </h3>
+                        {isLeadOrAbove && (
+                          <button
+                            type="button"
+                            onClick={(e) => openEditModel(m, e)}
+                            className="p-1 text-neutral-400 hover:text-black hover:bg-neutral-200 rounded-sm transition shrink-0"
+                            title="Edit model"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
 
                       {/* Specifications snippet */}
                       <p className="text-[11px] text-gray-500 truncate mt-0.5">
@@ -678,24 +715,8 @@ export function BikeModelsPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => {
-                          setEditingModel(selectedModel)
-                          setModelForm({
-                            name: selectedModel.name,
-                            brand: selectedModel.brand,
-                            year: selectedModel.year,
-                            category: selectedModel.category || 'Comfort / City',
-                            driveline: selectedModel.driveline || 'Chain',
-                            motor_type: selectedModel.motor_type || 'Hub motor',
-                            brake_type: selectedModel.brake_type || 'Foot brake',
-                            price_sek: selectedModel.price_sek || 24995,
-                            description: selectedModel.description || '',
-                            image_url: selectedModel.image_url || '',
-                            active: selectedModel.active ?? true,
-                          })
-                          setModelDialogOpen(true)
-                        }}
-                        className="text-xs h-8 border-gray-200"
+                        onClick={() => openEditModel(selectedModel)}
+                        className="text-xs h-8 border-gray-200 font-mono font-bold"
                       >
                         <Edit2 className="w-3.5 h-3.5 mr-1" /> Edit Model
                       </Button>

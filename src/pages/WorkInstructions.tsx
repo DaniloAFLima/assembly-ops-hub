@@ -23,6 +23,10 @@ import {
   Maximize2,
   Film,
   Sparkles,
+  Camera,
+  Image as ImageIcon,
+  Key,
+  Flame,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import {
@@ -55,9 +59,17 @@ import { Textarea } from '@/components/ui/textarea'
 import { Progress } from '@/components/ui/progress'
 import { useToast } from '@/hooks/use-toast'
 
-// Max video upload size: 50MB
+// Max video upload size: 50MB; Max photo upload size: 10MB
 const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024 // 50MB
 const ALLOWED_MIME_TYPES = ['video/mp4', 'video/webm']
+const MAX_PHOTO_SIZE_BYTES = 10 * 1024 * 1024 // 10MB
+
+interface PhotoEntry {
+  file?: File
+  previewUrl: string
+  existingFilename?: string
+  caption: string
+}
 
 export default function WorkInstructionsPage() {
   const { user, isLeadOrAbove } = useAuth()
@@ -91,6 +103,7 @@ export default function WorkInstructionsPage() {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
+    key_point: '',
     model: '',
     station: '',
     duration_seconds: '',
@@ -101,6 +114,17 @@ export default function WorkInstructionsPage() {
   const [uploadProgress, setUploadProgress] = useState<number>(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [fileError, setFileError] = useState<string | null>(null)
+
+  // Photos state in modal
+  const [photoEntries, setPhotoEntries] = useState<PhotoEntry[]>([])
+  const [photoError, setPhotoError] = useState<string | null>(null)
+
+  // Photo viewer lightbox
+  const [lightboxPhoto, setLightboxPhoto] = useState<{
+    url: string
+    caption?: string
+    title?: string
+  } | null>(null)
 
   // Delete modal state
   const [deleteTarget, setDeleteTarget] = useState<WorkInstruction | null>(null)
@@ -246,6 +270,45 @@ export default function WorkInstructionsPage() {
     }
   }
 
+  // Photos helper: handle adding new photos from device
+  const handlePhotoFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPhotoError(null)
+    const files = Array.from(e.target.files || [])
+    if (!files.length) return
+
+    const newEntries: PhotoEntry[] = []
+    for (const f of files) {
+      if (!f.type.startsWith('image/')) {
+        setPhotoError('Only image files (JPG, PNG, WebP) are allowed for photos.')
+        continue
+      }
+      if (f.size > MAX_PHOTO_SIZE_BYTES) {
+        setPhotoError(
+          `Photo ${f.name} exceeds 10MB limit. Please compress or choose a smaller image.`,
+        )
+        continue
+      }
+      newEntries.push({
+        file: f,
+        previewUrl: URL.createObjectURL(f),
+        caption: '',
+      })
+    }
+
+    setPhotoEntries((prev) => [...prev, ...newEntries].slice(0, 10))
+    e.target.value = ''
+  }
+
+  const handleRemovePhotoEntry = (index: number) => {
+    setPhotoEntries((prev) => prev.filter((_, idx) => idx !== index))
+  }
+
+  const handleUpdatePhotoCaption = (index: number, caption: string) => {
+    setPhotoEntries((prev) =>
+      prev.map((entry, idx) => (idx === index ? { ...entry, caption } : entry)),
+    )
+  }
+
   // Open Create Modal
   const openCreateModal = async () => {
     setEditingInstruction(null)
@@ -253,6 +316,8 @@ export default function WorkInstructionsPage() {
     setVideoPreviewUrl(null)
     setDetectedDuration(null)
     setFileError(null)
+    setPhotoError(null)
+    setPhotoEntries([])
     setUploadProgress(0)
 
     let currentModels = bikeModels
@@ -286,6 +351,7 @@ export default function WorkInstructionsPage() {
     setFormData({
       title: '',
       description: '',
+      key_point: '',
       model: currentModels[0]?.id || '',
       station: currentStations[0]?.id || '',
       duration_seconds: '',
@@ -293,12 +359,13 @@ export default function WorkInstructionsPage() {
     setIsFormOpen(true)
   }
 
-  // Open Edit Modal
+  // Open Edit Modal (loads all existing fields, video preview, photos and captions)
   const openEditModal = (item: WorkInstruction) => {
     setEditingInstruction(item)
     setFormData({
       title: item.title,
       description: item.description || '',
+      key_point: item.key_point || '',
       model: item.model,
       station: item.station,
       duration_seconds: item.duration_seconds ? String(item.duration_seconds) : '',
@@ -307,7 +374,32 @@ export default function WorkInstructionsPage() {
     setVideoPreviewUrl(item.video ? workInstructionsService.getVideoUrl(item) : null)
     setDetectedDuration(item.duration_seconds || null)
     setFileError(null)
+    setPhotoError(null)
     setUploadProgress(0)
+
+    // Parse existing photos & captions
+    const existingEntries: PhotoEntry[] = []
+    if (Array.isArray(item.photos)) {
+      item.photos.forEach((fname, idx) => {
+        let caption = ''
+        if (item.photo_captions) {
+          if (Array.isArray(item.photo_captions)) {
+            caption = item.photo_captions[idx] || ''
+          } else if (typeof item.photo_captions === 'object') {
+            caption =
+              (item.photo_captions as Record<string, string>)[fname] ||
+              (item.photo_captions as Record<string, string>)[String(idx)] ||
+              ''
+          }
+        }
+        existingEntries.push({
+          existingFilename: fname,
+          previewUrl: workInstructionsService.getPhotoUrl(item, fname),
+          caption,
+        })
+      })
+    }
+    setPhotoEntries(existingEntries)
     setIsFormOpen(true)
   }
 
@@ -346,6 +438,7 @@ export default function WorkInstructionsPage() {
       const payloadFormData = new FormData()
       payloadFormData.append('title', formData.title.trim())
       payloadFormData.append('description', formData.description.trim())
+      payloadFormData.append('key_point', formData.key_point.trim())
       payloadFormData.append('model', formData.model)
       payloadFormData.append('station', formData.station)
 
@@ -359,6 +452,42 @@ export default function WorkInstructionsPage() {
       if (videoFile) {
         payloadFormData.append('video', videoFile)
       }
+
+      // Handle photos and captions
+      // Map of captions: dictionary with existing filename or generated index
+      const captionsMap: Record<string, string> = {}
+
+      // In PocketBase, if editing, we need to handle existing photos vs new file uploads
+      // In PocketBase file fields (multiple): appending new File objects will add them.
+      // If we want to keep specific existing files, we append them by filename or handle deletion.
+      if (editingInstruction) {
+        const existingFnamesToKeep = photoEntries
+          .filter((p) => p.existingFilename)
+          .map((p) => p.existingFilename!)
+
+        // If some existing files were deleted by user, send the remaining ones
+        if (Array.isArray(editingInstruction.photos)) {
+          for (const oldFname of editingInstruction.photos) {
+            if (!existingFnamesToKeep.includes(oldFname)) {
+              // In PocketBase, setting photos- = filename removes that specific file
+              payloadFormData.append('photos-', oldFname)
+            }
+          }
+        }
+      }
+
+      // Append new photo files
+      photoEntries.forEach((entry, idx) => {
+        if (entry.file) {
+          payloadFormData.append('photos', entry.file)
+        }
+        const key = entry.existingFilename || entry.file?.name || String(idx)
+        if (entry.caption.trim()) {
+          captionsMap[key] = entry.caption.trim()
+        }
+      })
+
+      payloadFormData.append('photo_captions', JSON.stringify(captionsMap))
 
       setUploadProgress(60)
 
@@ -713,6 +842,28 @@ export default function WorkInstructionsPage() {
                     </p>
                   </div>
 
+                  {/* TWI Key Point Alert Box */}
+                  {activeVideoInstruction.key_point && (
+                    <div className="col-span-1 md:col-span-3 rounded-lg border-2 border-black bg-neutral-100 p-3 flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <Key className="w-4 h-4" />
+                      </div>
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-mono font-bold uppercase tracking-wider text-black">
+                            TWI Key Point (Ponto de Atenção)
+                          </span>
+                          <Badge className="bg-black text-white text-[9px] font-mono py-0 px-1.5">
+                            Quality & Safety Critical
+                          </Badge>
+                        </div>
+                        <p className="text-xs font-semibold text-neutral-900 font-sans leading-snug">
+                          {activeVideoInstruction.key_point}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
                   {activeVideoInstruction.description && (
                     <div className="col-span-1 md:col-span-3 pt-2 border-t border-neutral-200">
                       <span className="text-[10px] text-neutral-500 uppercase tracking-wider font-bold block mb-1">
@@ -723,6 +874,79 @@ export default function WorkInstructionsPage() {
                       </p>
                     </div>
                   )}
+
+                  {/* Multiple Photos Gallery / Miniatures */}
+                  {Array.isArray(activeVideoInstruction.photos) &&
+                    activeVideoInstruction.photos.length > 0 && (
+                      <div className="col-span-1 md:col-span-3 pt-3 border-t border-neutral-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] text-neutral-500 uppercase tracking-wider font-bold flex items-center gap-1.5">
+                            <Camera className="w-3.5 h-3.5 text-black" />
+                            Reference Photos & Zoom Inspection (
+                            {activeVideoInstruction.photos.length})
+                          </span>
+                          <span className="text-[10px] text-neutral-400 font-mono">
+                            Click photo to enlarge
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                          {activeVideoInstruction.photos.map((fname, pIdx) => {
+                            const photoUrl = workInstructionsService.getPhotoUrl(
+                              activeVideoInstruction,
+                              fname,
+                            )
+                            let caption = ''
+                            if (activeVideoInstruction.photo_captions) {
+                              if (Array.isArray(activeVideoInstruction.photo_captions)) {
+                                caption = activeVideoInstruction.photo_captions[pIdx] || ''
+                              } else if (
+                                typeof activeVideoInstruction.photo_captions === 'object'
+                              ) {
+                                caption =
+                                  (activeVideoInstruction.photo_captions as Record<string, string>)[
+                                    fname
+                                  ] ||
+                                  (activeVideoInstruction.photo_captions as Record<string, string>)[
+                                    String(pIdx)
+                                  ] ||
+                                  ''
+                              }
+                            }
+
+                            return (
+                              <button
+                                key={fname || pIdx}
+                                type="button"
+                                onClick={() =>
+                                  setLightboxPhoto({
+                                    url: photoUrl,
+                                    caption,
+                                    title: activeVideoInstruction.title,
+                                  })
+                                }
+                                className="group relative aspect-square rounded-lg border border-neutral-300 overflow-hidden bg-neutral-100 hover:border-black transition focus:outline-none focus:ring-2 focus:ring-black text-left flex flex-col"
+                              >
+                                <img
+                                  src={photoUrl}
+                                  alt={caption || `Step reference ${pIdx + 1}`}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                  loading="lazy"
+                                />
+                                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                  <Maximize2 className="w-4 h-4 text-white" />
+                                </div>
+                                {caption && (
+                                  <span className="absolute bottom-0 inset-x-0 bg-black/80 text-white text-[9px] font-sans px-1.5 py-0.5 truncate">
+                                    {caption}
+                                  </span>
+                                )}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
                 </div>
               </CardContent>
             </Card>
@@ -826,25 +1050,81 @@ export default function WorkInstructionsPage() {
                       <span className="absolute top-2 left-2 bg-black/80 text-white text-[10px] font-mono px-2 py-0.5 rounded border border-neutral-700">
                         {stationObj?.name?.split('—')[0] || 'Workstation'}
                       </span>
+
+                      {/* Photo count indicator */}
+                      {Array.isArray(item.photos) && item.photos.length > 0 && (
+                        <span className="absolute top-2 right-2 bg-neutral-900/90 text-white text-[10px] font-mono px-1.5 py-0.5 rounded border border-neutral-700 flex items-center gap-1">
+                          <Camera className="w-3 h-3" />
+                          {item.photos.length}
+                        </span>
+                      )}
                     </div>
 
                     {/* CONTENT BODY */}
                     <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
                       <div className="space-y-1.5">
-                        <h4 className="text-sm font-bold text-neutral-900 group-hover:underline line-clamp-2">
-                          {item.title}
-                        </h4>
+                        <div className="flex items-start justify-between gap-1">
+                          <h4 className="text-sm font-bold text-neutral-900 group-hover:underline line-clamp-2">
+                            {item.title}
+                          </h4>
+                          {isLeadOrAbove && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                openEditModal(item)
+                              }}
+                              className="p-1 text-neutral-400 hover:text-black hover:bg-neutral-100 rounded-sm transition shrink-0"
+                              title="Edit instruction"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {/* TWI key point badge if present */}
+                        {item.key_point && (
+                          <div className="flex items-center gap-1 text-[11px] font-mono text-black font-semibold bg-neutral-100 px-2 py-0.5 rounded border border-neutral-300">
+                            <Key className="w-3 h-3 shrink-0" />
+                            <span className="truncate">{item.key_point}</span>
+                          </div>
+                        )}
+
                         <p className="text-xs text-neutral-600 line-clamp-2 font-sans">
                           {item.description || 'Standard shop-floor assembly procedure.'}
                         </p>
                       </div>
+
+                      {/* Thumbnail mini photo preview row if item has photos */}
+                      {Array.isArray(item.photos) && item.photos.length > 0 && (
+                        <div className="flex items-center gap-1.5 pt-1 overflow-x-auto">
+                          {item.photos.slice(0, 4).map((fname, idx) => (
+                            <div
+                              key={idx}
+                              className="w-7 h-7 rounded border border-neutral-300 overflow-hidden bg-neutral-100 shrink-0"
+                            >
+                              <img
+                                src={workInstructionsService.getPhotoUrl(item, fname)}
+                                alt=""
+                                className="w-full h-full object-cover"
+                                loading="lazy"
+                              />
+                            </div>
+                          ))}
+                          {item.photos.length > 4 && (
+                            <span className="text-[10px] font-mono text-neutral-500">
+                              +{item.photos.length - 4}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       <div className="pt-3 border-t border-neutral-200 flex items-center justify-between text-[11px] font-mono text-neutral-600">
                         <span className="truncate max-w-[170px] font-semibold text-neutral-800">
                           {modelObj?.name || 'Bike Model'}
                         </span>
                         <span className="flex items-center gap-1 text-black font-semibold">
-                          Watch SOP <ChevronRight className="w-3 h-3" />
+                          View SOP <ChevronRight className="w-3 h-3" />
                         </span>
                       </div>
                     </div>
@@ -937,10 +1217,10 @@ export default function WorkInstructionsPage() {
                   <thead className="bg-neutral-100 text-neutral-700 uppercase font-mono text-[10px] border-b border-neutral-200">
                     <tr>
                       <th className="py-3 px-4">Title & Details</th>
+                      <th className="py-3 px-4">Key Point (TWI)</th>
                       <th className="py-3 px-4">Model</th>
                       <th className="py-3 px-4">Station</th>
-                      <th className="py-3 px-4">Duration</th>
-                      <th className="py-3 px-4">Video Status</th>
+                      <th className="py-3 px-4">Media</th>
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
@@ -959,32 +1239,50 @@ export default function WorkInstructionsPage() {
                               </p>
                             )}
                           </td>
+                          <td className="py-3.5 px-4">
+                            {item.key_point ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-black bg-neutral-100 border border-neutral-300 px-2 py-0.5 rounded max-w-xs truncate">
+                                <Key className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{item.key_point}</span>
+                              </span>
+                            ) : (
+                              <span className="text-neutral-400 text-xs">—</span>
+                            )}
+                          </td>
                           <td className="py-3.5 px-4 text-neutral-800 font-semibold text-xs">
                             {modelObj?.name || '—'}
                           </td>
                           <td className="py-3.5 px-4 text-neutral-700 text-xs">
                             {stationObj?.name || '—'}
                           </td>
-                          <td className="py-3.5 px-4 text-neutral-700 text-xs">
-                            {formatDuration(item.duration_seconds)}
-                          </td>
                           <td className="py-3.5 px-4">
-                            {item.video ? (
-                              <Badge
-                                variant="outline"
-                                className="bg-neutral-100 text-neutral-800 border-neutral-300 font-mono text-[10px] flex items-center gap-1 w-fit"
-                              >
-                                <CheckCircle2 className="w-3 h-3 text-black" />
-                                Uploaded
-                              </Badge>
-                            ) : (
-                              <Badge
-                                variant="outline"
-                                className="bg-neutral-50 text-neutral-400 border-neutral-200 font-mono text-[10px] w-fit"
-                              >
-                                Pending Clip
-                              </Badge>
-                            )}
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {item.video ? (
+                                <Badge
+                                  variant="outline"
+                                  className="bg-neutral-100 text-neutral-800 border-neutral-300 font-mono text-[10px] flex items-center gap-1"
+                                >
+                                  <Video className="w-3 h-3 text-black" />
+                                  {formatDuration(item.duration_seconds)}
+                                </Badge>
+                              ) : (
+                                <Badge
+                                  variant="outline"
+                                  className="bg-neutral-50 text-neutral-400 border-neutral-200 font-mono text-[10px]"
+                                >
+                                  No Video
+                                </Badge>
+                              )}
+                              {Array.isArray(item.photos) && item.photos.length > 0 && (
+                                <Badge
+                                  variant="outline"
+                                  className="bg-neutral-100 text-black border-neutral-400 font-mono text-[10px] flex items-center gap-1"
+                                >
+                                  <Camera className="w-3 h-3" />
+                                  {item.photos.length} photos
+                                </Badge>
+                              )}
+                            </div>
                           </td>
                           <td className="py-3.5 px-4 text-right">
                             <div className="flex items-center justify-end gap-1">
@@ -1141,14 +1439,36 @@ export default function WorkInstructionsPage() {
               </div>
             </div>
 
+            {/* Key Point (TWI - Training Within Industry) */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-mono uppercase tracking-wider text-neutral-900 font-bold flex items-center gap-1.5">
+                  <Key className="w-3.5 h-3.5 text-black" />
+                  Key Point / Ponto de Atenção (TWI)
+                </Label>
+                <span className="text-[10px] text-neutral-500 font-mono">
+                  Optional • Highlighted on floor
+                </span>
+              </div>
+              <Input
+                placeholder="e.g.: Torque 12 Nm com torquímetro calibrado, conector trava ao clique sonoro"
+                value={formData.key_point}
+                onChange={(e) => setFormData({ ...formData, key_point: e.target.value })}
+                className="text-xs bg-neutral-50 border-neutral-300 font-sans focus:ring-1 focus:ring-black"
+              />
+              <span className="text-[10px] text-neutral-500 font-mono block">
+                Standard TWI practice: critical quality or safety tip that makes or breaks the step.
+              </span>
+            </div>
+
             {/* Description */}
             <div className="space-y-1.5">
               <Label className="text-xs font-mono uppercase tracking-wider text-neutral-700">
-                Procedure Description / Safety Notes
+                Procedure Description / Detailed Instructions
               </Label>
               <Textarea
                 rows={3}
-                placeholder="Key torque values, required tools, sequence of operations..."
+                placeholder="Step-by-step sequence of operations, tools, routing guidelines..."
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 className="text-xs bg-neutral-50 border-neutral-300 font-sans focus:ring-1 focus:ring-black"
@@ -1234,6 +1554,94 @@ export default function WorkInstructionsPage() {
               )}
             </div>
 
+            {/* Photos Upload & Gallery Section */}
+            <div className="space-y-3 pt-3 border-t border-neutral-200">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-mono uppercase tracking-wider text-neutral-900 font-bold flex items-center gap-1.5">
+                  <Camera className="w-3.5 h-3.5 text-black" />
+                  Step Reference Photos (JPG / PNG up to 10MB each)
+                </Label>
+                <span className="text-[10px] text-neutral-500 font-mono">
+                  {photoEntries.length} / 10 photos
+                </span>
+              </div>
+
+              <div className="border-2 border-dashed border-neutral-300 rounded-lg p-3.5 bg-neutral-50 hover:bg-neutral-100/60 transition text-center">
+                <input
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                  id="instruction-photos-upload"
+                  onChange={handlePhotoFilesSelected}
+                  className="hidden"
+                  disabled={photoEntries.length >= 10}
+                />
+                <label
+                  htmlFor="instruction-photos-upload"
+                  className={`cursor-pointer flex flex-col items-center justify-center space-y-1 ${
+                    photoEntries.length >= 10 ? 'opacity-50 pointer-events-none' : ''
+                  }`}
+                >
+                  <ImageIcon className="w-5 h-5 text-neutral-500" />
+                  <span className="text-xs font-mono text-neutral-900 font-semibold underline">
+                    Select mobile photos or take camera snapshot
+                  </span>
+                  <span className="text-[10px] text-neutral-400 font-mono">
+                    Upload multiple photos showing component alignment, wiring clips, torque marks
+                  </span>
+                </label>
+              </div>
+
+              {photoError && (
+                <div className="p-2 bg-neutral-100 border border-neutral-400 rounded text-neutral-900 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{photoError}</span>
+                </div>
+              )}
+
+              {/* List of staged/existing photos with caption inputs */}
+              {photoEntries.length > 0 && (
+                <div className="space-y-2.5 pt-1">
+                  {photoEntries.map((entry, idx) => (
+                    <div
+                      key={entry.existingFilename || idx}
+                      className="flex items-center gap-3 p-2 bg-neutral-50 rounded-lg border border-neutral-200 text-xs"
+                    >
+                      <div className="w-14 h-14 rounded border border-neutral-300 overflow-hidden bg-black shrink-0 relative">
+                        <img
+                          src={entry.previewUrl}
+                          alt="Staged"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-mono text-neutral-500 uppercase">
+                            Photo #{idx + 1}{' '}
+                            {entry.existingFilename ? '(Saved)' : `(${entry.file?.name || 'New'})`}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemovePhotoEntry(idx)}
+                            className="text-neutral-400 hover:text-red-600 p-0.5 transition"
+                            title="Remove photo"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <Input
+                          placeholder="Optional photo caption (e.g., Alinhamento do conector principal)"
+                          value={entry.caption}
+                          onChange={(e) => handleUpdatePhotoCaption(idx, e.target.value)}
+                          className="h-7 text-xs bg-white border-neutral-300"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
             {/* Upload Progress Bar */}
             {isSubmitting && (
               <div className="space-y-1 pt-2">
@@ -1270,6 +1678,34 @@ export default function WorkInstructionsPage() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* ========================================================================= */}
+      {/* LIGHTBOX: ENLARGED PHOTO PREVIEW                                         */}
+      {/* ========================================================================= */}
+      <Dialog open={!!lightboxPhoto} onOpenChange={(open) => !open && setLightboxPhoto(null)}>
+        <DialogContent className="max-w-4xl p-2 sm:p-4 bg-neutral-950 border-neutral-800 text-white">
+          <DialogHeader className="px-2 pt-2 pb-0 flex flex-row items-center justify-between">
+            <DialogTitle className="text-sm font-mono font-bold text-neutral-200">
+              {lightboxPhoto?.title || 'Instruction Photo Detail'}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="relative flex flex-col items-center justify-center p-2">
+            {lightboxPhoto && (
+              <img
+                src={lightboxPhoto.url}
+                alt={lightboxPhoto.caption || 'Enlarged photo'}
+                className="max-h-[75vh] w-auto max-w-full rounded-lg object-contain border border-neutral-800 shadow-2xl"
+              />
+            )}
+            {lightboxPhoto?.caption && (
+              <div className="mt-3 px-4 py-2 bg-neutral-900 border border-neutral-800 rounded-md text-xs font-sans text-neutral-200 text-center max-w-xl">
+                {lightboxPhoto.caption}
+              </div>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 

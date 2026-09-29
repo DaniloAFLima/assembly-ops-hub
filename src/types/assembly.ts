@@ -273,6 +273,9 @@ export interface WorkInstruction extends RecordModel {
   station: string // workstations id
   video?: string // file name
   duration_seconds?: number
+  key_point?: string // TWI Key Point (ponto de atenção da etapa: torque, conector, etc.)
+  photos?: string[] // Multiple photo file names in PocketBase
+  photo_captions?: Record<string, string> | string[] // Optional caption per photo
   expand?: {
     model?: BikeModel
     station?: Workstation

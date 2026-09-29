@@ -96,6 +96,42 @@ export const workstationsService = {
     return pb.collection('workstations').update<Workstation>(id, data)
   },
 
+  /**
+   * Updates station name and syncs all linked assembly orders that store the station name as text,
+   * preserving full historical linkage.
+   */
+  async updateStationAndSyncOrders(
+    id: string,
+    currentName: string,
+    data: Partial<Workstation>,
+  ): Promise<Workstation> {
+    const updated = await pb.collection('workstations').update<Workstation>(id, data)
+
+    // If name changed, update assembly_orders assigned_workstation text to keep orders in sync
+    if (data.name && data.name.trim() !== currentName.trim()) {
+      try {
+        const oldName = currentName.trim()
+        const newName = data.name.trim()
+        const linkedOrders = await pb.collection('assembly_orders').getFullList<AssemblyOrder>({
+          filter: `assigned_workstation ~ "${oldName}"`,
+        })
+
+        for (const order of linkedOrders) {
+          if (order.assigned_workstation) {
+            const replaced = order.assigned_workstation.replace(oldName, newName)
+            await pb.collection('assembly_orders').update(order.id, {
+              assigned_workstation: replaced,
+            })
+          }
+        }
+      } catch (syncErr) {
+        console.warn('Warning: Failed to sync some linked orders assigned_workstation:', syncErr)
+      }
+    }
+
+    return updated
+  },
+
   async delete(id: string): Promise<boolean> {
     return pb.collection('workstations').delete(id)
   },
@@ -375,6 +411,23 @@ export const workInstructionsService = {
       return record.video
     }
     return pb.files.getURL(record, record.video)
+  },
+
+  getPhotoUrl(
+    record: { id: string; collectionId?: string; collectionName?: string },
+    filename: string,
+    thumb?: string,
+  ): string {
+    if (!filename) return ''
+    if (
+      filename.startsWith('http://') ||
+      filename.startsWith('https://') ||
+      filename.startsWith('blob:') ||
+      filename.startsWith('data:')
+    ) {
+      return filename
+    }
+    return pb.files.getURL(record, filename, thumb ? { thumb } : undefined)
   },
 }
 

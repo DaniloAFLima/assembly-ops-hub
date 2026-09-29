@@ -10,9 +10,12 @@ import {
   ClipboardList,
   RotateCw,
   LayoutGrid,
+  Edit2,
+  Check,
 } from 'lucide-react'
 import { useRealtime } from '@/hooks/use-realtime'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useAuth } from '@/context/AuthContext'
 import {
   workstationsService,
   assemblyOrdersService,
@@ -56,6 +59,7 @@ type ViewMode = 'map' | 'cards'
 
 export default function Workstations() {
   const navigate = useNavigate()
+  const { isLeadOrAbove } = useAuth()
   const { toast } = useToast()
   const isMobile = useIsMobile()
 
@@ -63,7 +67,7 @@ export default function Workstations() {
   const [orders, setOrders] = useState<AssemblyOrder[]>([])
   const [parts, setParts] = useState<InventoryPart[]>([])
   const [defects, setDefects] = useState<DefectRecord[]>([])
-  const [loading, setLoading] = useState(true)
+  const [_loading, setLoading] = useState(true)
 
   // View mode: Map (default) vs Cards
   const [viewMode, setViewMode] = useState<ViewMode>('map')
@@ -78,6 +82,14 @@ export default function Workstations() {
   const [newStationType, setNewStationType] = useState<StationType>('frame_assembly')
   const [newOperator, setNewOperator] = useState('')
   const [newStatus, setNewStatus] = useState<StationStatus>('operational')
+
+  // Edit station modal
+  const [editModalOpen, setEditModalOpen] = useState(false)
+  const [editingStation, setEditingStation] = useState<Workstation | null>(null)
+  const [editStationName, setEditStationName] = useState('')
+  const [editStationOperator, setEditStationOperator] = useState('')
+  const [editStationStatus, setEditStationStatus] = useState<StationStatus>('operational')
+  const [isUpdatingStation, setIsUpdatingStation] = useState(false)
 
   // Station Detail Modal (used in Card mode)
   const [cardDetailModalOpen, setCardDetailModalOpen] = useState(false)
@@ -147,6 +159,57 @@ export default function Workstations() {
         description: 'Failed to create workstation. Please check that the name is unique.',
         variant: 'destructive',
       })
+    }
+  }
+
+  const openEditStationModal = (station: Workstation, e?: React.MouseEvent) => {
+    if (e) {
+      e.stopPropagation()
+    }
+    setEditingStation(station)
+    setEditStationName(station.name)
+    setEditStationOperator(station.operator_name || '')
+    setEditStationStatus(station.status)
+    setEditModalOpen(true)
+  }
+
+  const handleUpdateStation = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingStation || !editStationName.trim()) return
+
+    setIsUpdatingStation(true)
+    try {
+      const updated = await workstationsService.updateStationAndSyncOrders(
+        editingStation.id,
+        editingStation.name,
+        {
+          name: editStationName.trim(),
+          operator_name: editStationOperator.trim() || undefined,
+          status: editStationStatus,
+        },
+      )
+
+      toast({
+        title: 'Station Updated',
+        description: `Station "${updated.name}" updated and linked orders preserved.`,
+      })
+
+      setEditModalOpen(false)
+      if (selectedStation?.id === updated.id) {
+        setSelectedStation(updated)
+      }
+      if (cardActiveStation?.id === updated.id) {
+        setCardActiveStation(updated)
+      }
+      await loadData()
+    } catch (_err) {
+      toast({
+        title: 'Error updating station',
+        description: 'Failed to update workstation. Please ensure the name is unique.',
+        variant: 'destructive',
+      })
+    } finally {
+      setIsUpdatingStation(false)
     }
   }
 
@@ -342,6 +405,9 @@ export default function Workstations() {
                   parts={parts}
                   defects={defects}
                   onClose={() => setSelectedStation(null)}
+                  onEditStation={
+                    isLeadOrAbove ? () => openEditStationModal(selectedStation) : undefined
+                  }
                 />
               </div>
             )}
@@ -364,14 +430,26 @@ export default function Workstations() {
               <Card
                 key={ws.id}
                 onClick={() => openCardStationDetail(ws)}
-                className="border-neutral-300 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all cursor-pointer flex flex-col justify-between group bg-white font-mono"
+                className="border-neutral-300 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all cursor-pointer flex flex-col justify-between group bg-white font-mono relative"
               >
                 <CardHeader className="pb-3 border-b border-neutral-200">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <CardTitle className="text-base font-bold text-neutral-900 group-hover:text-black transition font-sans">
-                        {ws.name}
-                      </CardTitle>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <CardTitle className="text-base font-bold text-neutral-900 group-hover:text-black transition font-sans truncate">
+                          {ws.name}
+                        </CardTitle>
+                        {isLeadOrAbove && (
+                          <button
+                            type="button"
+                            onClick={(e) => openEditStationModal(ws, e)}
+                            className="p-1 text-neutral-400 hover:text-black hover:bg-neutral-100 rounded-sm transition shrink-0"
+                            title="Edit station"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                       <span
                         className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border mt-1.5 ${
                           typeConfig?.bgLight ||
@@ -432,6 +510,9 @@ export default function Workstations() {
               defects={defects}
               onClose={() => setMobileDrawerOpen(false)}
               isMobileModal={true}
+              onEditStation={
+                isLeadOrAbove ? () => openEditStationModal(selectedStation) : undefined
+              }
             />
           )}
         </DialogContent>
@@ -536,7 +617,23 @@ export default function Workstations() {
                 </div>
               </div>
 
-              <DialogFooter>
+              <DialogFooter className="flex items-center justify-between sm:justify-between w-full">
+                {isLeadOrAbove ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setCardDetailModalOpen(false)
+                      openEditStationModal(cardActiveStation)
+                    }}
+                    className="text-xs font-mono"
+                  >
+                    <Edit2 className="w-3.5 h-3.5 mr-1.5" />
+                    Edit Station
+                  </Button>
+                ) : (
+                  <div />
+                )}
                 <Button
                   variant="outline"
                   size="sm"
@@ -548,6 +645,89 @@ export default function Workstations() {
               </DialogFooter>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Station Modal */}
+      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+        <DialogContent className="max-w-md">
+          <form onSubmit={handleUpdateStation}>
+            <DialogHeader>
+              <DialogTitle className="text-base font-bold text-gray-900">
+                Edit Workstation
+              </DialogTitle>
+              <DialogDescription className="text-xs text-gray-500">
+                Update workstation name, operator, or status. Linked orders will stay preserved.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4 py-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="edit_ws_name" className="text-xs font-semibold text-gray-700">
+                  Station Name *
+                </Label>
+                <Input
+                  id="edit_ws_name"
+                  required
+                  placeholder="e.g. Station 02 — Frame Assembly"
+                  value={editStationName}
+                  onChange={(e) => setEditStationName(e.target.value)}
+                  className="h-9 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit_ws_operator" className="text-xs font-semibold text-gray-700">
+                  Assigned Lead Operator
+                </Label>
+                <Input
+                  id="edit_ws_operator"
+                  placeholder="e.g. Elena Rostova"
+                  value={editStationOperator}
+                  onChange={(e) => setEditStationOperator(e.target.value)}
+                  className="h-9 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-gray-700">Operational Status</Label>
+                <Select
+                  value={editStationStatus}
+                  onValueChange={(v) => setEditStationStatus(v as StationStatus)}
+                >
+                  <SelectTrigger className="h-9 text-xs bg-white border-gray-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="operational">Operational</SelectItem>
+                    <SelectItem value="maintenance">Maintenance</SelectItem>
+                    <SelectItem value="offline">Offline</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <DialogFooter className="gap-2 sm:gap-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setEditModalOpen(false)}
+                className="text-xs"
+                disabled={isUpdatingStation}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={isUpdatingStation || !editStationName.trim()}
+                className="text-xs bg-black hover:bg-neutral-800 text-white font-mono font-bold"
+              >
+                {isUpdatingStation ? 'Saving Changes...' : 'Save Changes'}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 

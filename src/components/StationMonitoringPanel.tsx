@@ -14,6 +14,7 @@ import {
   Clock,
   ChevronRight,
   TrendingUp,
+  Edit2,
 } from 'lucide-react'
 import type {
   Workstation,
@@ -34,6 +35,7 @@ interface StationMonitoringPanelProps {
   defects: DefectRecord[]
   onClose: () => void
   isMobileModal?: boolean
+  onEditStation?: () => void
 }
 
 export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
@@ -43,6 +45,7 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
   defects,
   onClose,
   isMobileModal = false,
+  onEditStation,
 }) => {
   const navigate = useNavigate()
 
@@ -176,9 +179,21 @@ export const StationMonitoringPanel: React.FC<StationMonitoringPanelProps> = ({
             </span>
             <span className="text-xs font-mono text-neutral-500">ID #{station.id.slice(0, 6)}</span>
           </div>
-          <h2 className="text-lg font-bold text-neutral-900 tracking-tight font-sans">
-            {station.name}
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-bold text-neutral-900 tracking-tight font-sans">
+              {station.name}
+            </h2>
+            {onEditStation && (
+              <button
+                type="button"
+                onClick={onEditStation}
+                className="p-1 text-neutral-400 hover:text-black hover:bg-neutral-200 rounded-sm transition"
+                title="Edit station"
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
           <div className="pt-0.5">{getStatusBadge(station.status)}</div>
         </div>
         <Button
