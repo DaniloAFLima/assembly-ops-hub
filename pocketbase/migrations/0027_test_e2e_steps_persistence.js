@@ -27,9 +27,9 @@ migrate(
     s1.set('instruction', wi.id)
     s1.set('step_number', 1)
     s1.set('text', 'Position the carbon belt onto the front sprocket')
-    s1.set('key_point', 'Não torcer nem dobrar a correia em raio menor que 10 cm')
-    s1.set('reason', 'Evita quebra microscópica dos filamentos internos de carbono')
-    s1.set('photo_caption', 'Alinhamento dente a dente sem forçar com chave')
+    s1.set('key_point', '')
+    s1.set('reason', '')
+    s1.set('photo_caption', '')
     app.save(s1)
 
     // Step 2
@@ -37,19 +37,19 @@ migrate(
     s2.set('instruction', wi.id)
     s2.set('step_number', 2)
     s2.set('text', 'Slide rear wheel and adjust tension screws evenly')
-    s2.set('key_point', 'Tensão alvo: 45–60 Hz no frequencímetro sônico Gates')
-    s2.set('reason', 'Tensão excessiva desgasta rolamentos; frouxa pula dente na arrancada')
-    s2.set('photo_caption', 'Posição do sensor a 1 cm do centro da correia')
+    s2.set('key_point', '')
+    s2.set('reason', '')
+    s2.set('photo_caption', '')
     app.save(s2)
 
     // Step 3
     const s3 = new Record(stepsCol)
     s3.set('instruction', wi.id)
     s3.set('step_number', 3)
-    s3.set('text', 'Torque axle nuts to 35 Nm with calibrated torque wrench')
-    s3.set('key_point', 'Apertar alternadamente esquerda/direita em 2 etapas')
-    s3.set('reason', 'Garante paralelismo exato da roda com a linha de centro do quadro')
-    s3.set('photo_caption', 'Trava mecânica de torque conferida')
+    s3.set('text', 'Torque axle nuts to specified value with calibrated torque wrench')
+    s3.set('key_point', '')
+    s3.set('reason', '')
+    s3.set('photo_caption', '')
     app.save(s3)
 
     // NOW test REORDER: swap Step 1 and Step 2
@@ -58,9 +58,9 @@ migrate(
     app.save(s1)
     app.save(s2)
 
-    // NOW test EDIT: update Step 3 text and reason
-    s3.set('text', 'Torque axle nuts to 35 Nm and apply safety check mark')
-    s3.set('reason', 'Evita desalinhamento da roda e facilita inspeção visual de qualidade na QC')
+    // NOW test EDIT: update Step 3 text
+    s3.set('text', 'Torque axle nuts to specified value and apply safety check mark')
+    s3.set('reason', '')
     app.save(s3)
 
     // NOW test REMOVE: delete Step 2 (the old Step 1 that was moved to 2) and re-number

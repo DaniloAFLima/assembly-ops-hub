@@ -36,12 +36,9 @@ migrate(
       step1.set('instruction', wi.id)
       step1.set('step_number', 1)
       step1.set('text', 'Hang the pre-assembled frame onto the suspension hook')
-      step1.set(
-        'photo_caption',
-        'Alinhamento do gancho de suspensão com ponto de ancoragem do quadro',
-      )
-      step1.set('key_point', 'Trava do gancho deve fechar com clique auditivo')
-      step1.set('reason', 'Evita queda acidental do quadro durante manuseio da caixa de carga')
+      step1.set('photo_caption', '')
+      step1.set('key_point', '')
+      step1.set('reason', '')
       app.save(step1)
     }
 
@@ -57,15 +54,9 @@ migrate(
       step2.set('instruction', wi.id)
       step2.set('step_number', 2)
       step2.set('text', 'Position the cargo box and align central pivot')
-      step2.set('photo_caption', 'Pivô central alinhado na bucha de bronze sinterizado')
-      step2.set(
-        'key_point',
-        'Torque 14 Nm com torquímetro calibrado; aplicar trava-rosca médio (azul)',
-      )
-      step2.set(
-        'reason',
-        'Garante rigidez torsional sem travar a articulação da direção e evita folga no cubo',
-      )
+      step2.set('photo_caption', '')
+      step2.set('key_point', '')
+      step2.set('reason', '')
       app.save(step2)
     }
 
@@ -81,15 +72,9 @@ migrate(
       step3.set('instruction', wi.id)
       step3.set('step_number', 3)
       step3.set('text', 'Tighten the lower cross-bolts and verify wheel clearance')
-      step3.set('photo_caption', 'Folga mínima de 15 mm entre caixa e pneus dianteiros')
-      step3.set(
-        'key_point',
-        'Girar guidão de batente a batente: verificar ausência de atrito no chicote',
-      )
-      step3.set(
-        'reason',
-        'Previne rompimento prematuro da fiação dos faróis e freios em curvas fechadas',
-      )
+      step3.set('photo_caption', '')
+      step3.set('key_point', '')
+      step3.set('reason', '')
       app.save(step3)
     }
   },

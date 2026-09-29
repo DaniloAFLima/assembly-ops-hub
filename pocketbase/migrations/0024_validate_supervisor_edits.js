@@ -16,14 +16,8 @@ migrate(
         'title',
         'Attach the cargo box to the frame',
       )
-      wi.set(
-        'key_point',
-        'Torque 14 Nm com torquímetro calibrado. Verificar trava mecânica do pivô central antes de liberar a fixação.',
-      )
-      wi.set('photo_captions', {
-        'step1.jpg': 'Alinhamento do gancho de suspensão com o ponto de ancoragem do quadro',
-        'step2.jpg': 'Encaixe do pivô central com trava de segurança em posição fechada',
-      })
+      wi.set('key_point', '')
+      wi.set('photo_captions', {})
       app.save(wi)
     } catch (_) {}
   },
