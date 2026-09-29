@@ -29,6 +29,8 @@ import type { UserRole } from '@/context/AuthContext'
 import { useRealtime } from '@/hooks/use-realtime'
 import { assemblyOrdersService, defectsService } from '@/services/assembly'
 import type { AssemblyOrder, DefectRecord } from '@/types/assembly'
+import { menuCustomizationsService } from '@/services/settings'
+import { pb } from '@/lib/pocketbase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -76,9 +78,56 @@ export default function Layout() {
   const [openDefects, setOpenDefects] = useState<DefectRecord[]>([])
   const [matchingOrders, setMatchingOrders] = useState<AssemblyOrder[]>([])
   const [matchingDefects, setMatchingDefects] = useState<DefectRecord[]>([])
+  const [menuLabelsMap, setMenuLabelsMap] = useState<Record<string, string>>({})
   const [allOrders, setAllOrders] = useState<AssemblyOrder[]>([])
   const [allDefects, setAllDefects] = useState<DefectRecord[]>([])
   const searchContainerRef = useRef<HTMLDivElement>(null)
+
+  // Fetch custom menu labels from database
+  const loadMenuLabels = async () => {
+    try {
+      const customs = await menuCustomizationsService.getAll()
+      const map: Record<string, string> = {}
+      for (const item of customs) {
+        if (item.custom_label) {
+          map[item.path] = item.custom_label
+        }
+      }
+      setMenuLabelsMap(map)
+    } catch (err) {
+      console.warn('Failed to load menu label customizations:', err)
+    }
+  }
+
+  useEffect(() => {
+    loadMenuLabels()
+    // Subscribe to menu customization updates
+    const sub = pb
+      .collection('menu_customizations')
+      .subscribe('*', () => {
+        loadMenuLabels()
+      })
+      .catch(() => {})
+
+    return () => {
+      pb.collection('menu_customizations')
+        .unsubscribe('*')
+        .catch(() => {})
+    }
+  }, [])
+
+  // Filter out Settings for workers - only supervisor or team_lead can see Settings
+  const visibleNavItems = navItems
+    .filter((item) => {
+      if (item.path === '/settings') {
+        return isLeadOrAbove
+      }
+      return true
+    })
+    .map((item) => ({
+      ...item,
+      label: menuLabelsMap[item.path] || item.label,
+    }))
 
   // Fetch defect alerts and searchable data
   const loadAlertsAndSearchData = async () => {
@@ -208,7 +257,7 @@ export default function Layout() {
 
         {/* Navigation Links */}
         <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon
             const isActive =
               item.path === '/'
@@ -403,7 +452,7 @@ export default function Layout() {
             </div>
 
             <nav className="flex-1 py-4 px-2 space-y-1">
-              {navItems.map((item) => {
+              {visibleNavItems.map((item) => {
                 const Icon = item.icon
                 const isActive =
                   item.path === '/'
