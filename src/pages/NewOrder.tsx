@@ -2,6 +2,12 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Check, AlertCircle } from 'lucide-react'
 import { assemblyOrdersService, workstationsService, bikeModelsService } from '@/services/assembly'
+import {
+  productionStagesService,
+  orderPrioritiesService,
+  type ProductionStageRecord,
+  type OrderPriorityRecord,
+} from '@/services/settings'
 import type { OrderPriority, OrderStatus, AssemblyStage, Workstation } from '@/types/assembly'
 import { extractFieldErrors, getErrorMessage } from '@/lib/pocketbase/errors'
 import { Button } from '@/components/ui/button'
@@ -20,15 +26,17 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 export default function NewOrder() {
   const navigate = useNavigate()
   const [workstations, setWorkstations] = useState<Workstation[]>([])
+  const [liveStages, setLiveStages] = useState<ProductionStageRecord[]>([])
+  const [livePriorities, setLivePriorities] = useState<OrderPriorityRecord[]>([])
 
   // Form fields
   const [orderId, setOrderId] = useState(`ECO-${Math.floor(2050 + Math.random() * 500)}`)
   const [bikeModel, setBikeModel] = useState('Ambassador 3')
   const [availableModels, setAvailableModels] = useState<string[]>([])
   const [quantity, setQuantity] = useState(1)
-  const [priority, setPriority] = useState<OrderPriority>('medium')
+  const [priority, setPriority] = useState<string>('medium')
   const [status, setStatus] = useState<OrderStatus>('pending')
-  const [stage, setStage] = useState<AssemblyStage>('parts_receiving')
+  const [stage, setStage] = useState<string>('parts_receiving')
   const [assignedWorkstation, setAssignedWorkstation] = useState('Station 01 — Parts Receiving')
   const [estimatedCompletion, setEstimatedCompletion] = useState('')
   const [notes, setNotes] = useState('')
@@ -50,6 +58,29 @@ export default function NewOrder() {
         setBikeModel(data[0].name)
       }
     })
+    orderPrioritiesService
+      .getAll()
+      .then((data) => {
+        setLivePriorities(data)
+        const defaultP =
+          data.find((p) => p.is_active && p.key === 'medium') || data.find((p) => p.is_active)
+        if (defaultP) {
+          setPriority(defaultP.key)
+        }
+      })
+      .catch((err) => console.warn('Could not load order priorities:', err))
+    productionStagesService
+      .getAll()
+      .then((data) => {
+        setLiveStages(data)
+        const defaultS =
+          data.find((s) => s.is_active && s.key === 'parts_receiving') ||
+          data.find((s) => s.is_active)
+        if (defaultS) {
+          setStage(defaultS.key)
+        }
+      })
+      .catch((err) => console.warn('Could not load production stages:', err))
   }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,9 +94,9 @@ export default function NewOrder() {
         order_id: orderId.trim(),
         bike_model: bikeModel.trim(),
         quantity: Number(quantity),
-        priority,
+        priority: priority as OrderPriority,
         status,
-        stage,
+        stage: stage as AssemblyStage,
         assigned_workstation: assignedWorkstation || undefined,
         estimated_completion: estimatedCompletion
           ? new Date(estimatedCompletion).toISOString()
@@ -207,14 +238,26 @@ export default function NewOrder() {
               {/* Priority */}
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-gray-700">Priority Level *</Label>
-                <Select value={priority} onValueChange={(v) => setPriority(v as OrderPriority)}>
+                <Select value={priority} onValueChange={(v) => setPriority(v)}>
                   <SelectTrigger className="h-9 text-xs bg-white border-gray-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="low">Low Priority</SelectItem>
-                    <SelectItem value="medium">Medium Priority</SelectItem>
-                    <SelectItem value="high">High Priority</SelectItem>
+                    {livePriorities.length > 0 ? (
+                      livePriorities
+                        .filter((p) => p.is_active !== false)
+                        .map((p) => (
+                          <SelectItem key={p.id} value={p.key}>
+                            {p.name}
+                          </SelectItem>
+                        ))
+                    ) : (
+                      <>
+                        <SelectItem value="low">Low Priority</SelectItem>
+                        <SelectItem value="medium">Medium Priority</SelectItem>
+                        <SelectItem value="high">High Priority</SelectItem>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -222,16 +265,29 @@ export default function NewOrder() {
               {/* Initial Stage */}
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-gray-700">Initial Stage *</Label>
-                <Select value={stage} onValueChange={(v) => setStage(v as AssemblyStage)}>
+                <Select value={stage} onValueChange={(v) => setStage(v)}>
                   <SelectTrigger className="h-9 text-xs bg-white border-gray-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="parts_receiving">1. Parts Receiving</SelectItem>
-                    <SelectItem value="frame_assembly">2. Frame Assembly</SelectItem>
-                    <SelectItem value="electrical_wiring">3. Electrical Wiring</SelectItem>
-                    <SelectItem value="quality_control">4. Quality Control</SelectItem>
-                    <SelectItem value="final_packaging">5. Final Packaging</SelectItem>
+                    {liveStages.length > 0 ? (
+                      liveStages
+                        .filter((s) => s.is_active !== false)
+                        .sort((a, b) => a.step_number - b.step_number)
+                        .map((s) => (
+                          <SelectItem key={s.id} value={s.key}>
+                            {s.step_number}. {s.name}
+                          </SelectItem>
+                        ))
+                    ) : (
+                      <>
+                        <SelectItem value="parts_receiving">1. Parts Receiving</SelectItem>
+                        <SelectItem value="frame_assembly">2. Frame Assembly</SelectItem>
+                        <SelectItem value="electrical_wiring">3. Electrical Wiring</SelectItem>
+                        <SelectItem value="quality_control">4. Quality Control</SelectItem>
+                        <SelectItem value="final_packaging">5. Final Packaging</SelectItem>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
               </div>

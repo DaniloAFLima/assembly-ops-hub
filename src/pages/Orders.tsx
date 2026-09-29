@@ -14,6 +14,12 @@ import {
 } from 'lucide-react'
 import { useRealtime } from '@/hooks/use-realtime'
 import { assemblyOrdersService, workstationsService } from '@/services/assembly'
+import {
+  orderPrioritiesService,
+  productionStagesService,
+  type OrderPriorityRecord,
+  type ProductionStageRecord,
+} from '@/services/settings'
 import type {
   AssemblyOrder,
   OrderStatus,
@@ -48,6 +54,8 @@ export default function OrdersList() {
   const [priorityFilter, setPriorityFilter] = useState<string>('all')
   const [stageFilter, setStageFilter] = useState<string>('all')
   const [page, setPage] = useState(1)
+  const [livePriorities, setLivePriorities] = useState<OrderPriorityRecord[]>([])
+  const [liveStages, setLiveStages] = useState<ProductionStageRecord[]>([])
 
   const fetchOrders = async () => {
     try {
@@ -62,6 +70,14 @@ export default function OrdersList() {
 
   useEffect(() => {
     fetchOrders()
+    orderPrioritiesService
+      .getAll()
+      .then((data) => setLivePriorities(data))
+      .catch((e) => console.warn(e))
+    productionStagesService
+      .getAll()
+      .then((data) => setLiveStages(data))
+      .catch((e) => console.warn(e))
   }, [])
 
   useRealtime<AssemblyOrder>('assembly_orders', () => {
@@ -220,9 +236,21 @@ export default function OrdersList() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Priorities</SelectItem>
-              <SelectItem value="high">High</SelectItem>
-              <SelectItem value="medium">Medium</SelectItem>
-              <SelectItem value="low">Low</SelectItem>
+              {livePriorities.length > 0 ? (
+                livePriorities
+                  .filter((p) => p.is_active !== false)
+                  .map((p) => (
+                    <SelectItem key={p.id} value={p.key}>
+                      {p.name}
+                    </SelectItem>
+                  ))
+              ) : (
+                <>
+                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="low">Low</SelectItem>
+                </>
+              )}
             </SelectContent>
           </Select>
 
@@ -233,11 +261,20 @@ export default function OrdersList() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Stages</SelectItem>
-              {STAGES_ORDERED.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {STAGE_CONFIG[s].label}
-                </SelectItem>
-              ))}
+              {liveStages.length > 0
+                ? liveStages
+                    .filter((s) => s.is_active !== false)
+                    .sort((a, b) => a.step_number - b.step_number)
+                    .map((s) => (
+                      <SelectItem key={s.id} value={s.key}>
+                        {s.step_number}. {s.name}
+                      </SelectItem>
+                    ))
+                : STAGES_ORDERED.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {STAGE_CONFIG[s].label}
+                    </SelectItem>
+                  ))}
             </SelectContent>
           </Select>
         </div>

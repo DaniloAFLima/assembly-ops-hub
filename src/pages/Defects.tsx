@@ -38,6 +38,7 @@ import type {
   DefectComponent,
   ScrapReason,
 } from '@/types/assembly'
+import { defectTypesService, type DefectTypeRecord } from '@/services/settings'
 import { useAuth } from '@/context/AuthContext'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -90,6 +91,7 @@ export default function DefectsPage() {
   const [orders, setOrders] = useState<AssemblyOrder[]>([])
   const [photosByDefect, setPhotosByDefect] = useState<Record<string, DefectPhoto[]>>({})
   const [loading, setLoading] = useState(true)
+  const [liveDefectTypes, setLiveDefectTypes] = useState<DefectTypeRecord[]>([])
   const [highlightedDefectId, setHighlightedDefectId] = useState<string | null>(null)
 
   // Defects Filters
@@ -97,6 +99,7 @@ export default function DefectsPage() {
   const [severityFilter, setSeverityFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [componentFilter, setComponentFilter] = useState('all')
+  const [defectTypeFilter, setDefectTypeFilter] = useState('all')
 
   // Scrap Filters
   const [scrapSearch, setScrapSearch] = useState('')
@@ -191,15 +194,17 @@ export default function DefectsPage() {
 
   const loadData = async () => {
     try {
-      const [defectList, scrapList, orderList, photoList] = await Promise.all([
+      const [defectList, scrapList, orderList, photoList, typesList] = await Promise.all([
         defectsService.getAll(),
         scrapRecordsService.getAll(),
         assemblyOrdersService.getAll(),
         defectPhotosService.getAll().catch(() => [] as DefectPhoto[]),
+        defectTypesService.getAll().catch(() => [] as DefectTypeRecord[]),
       ])
       setDefects(defectList)
       setScrapRecords(scrapList)
       setOrders(orderList)
+      setLiveDefectTypes(typesList)
 
       const grouped: Record<string, DefectPhoto[]> = {}
       for (const p of photoList) {
@@ -238,6 +243,7 @@ export default function DefectsPage() {
     setSeverityFilter('all')
     setStatusFilter('all')
     setComponentFilter('all')
+    setDefectTypeFilter('all')
     setSearch('')
 
     // Check if defect is in current loaded list
@@ -374,7 +380,8 @@ export default function DefectsPage() {
     const matchesSeverity = severityFilter === 'all' || d.severity === severityFilter
     const matchesStatus = statusFilter === 'all' || d.status === statusFilter
     const matchesComponent = componentFilter === 'all' || d.component === componentFilter
-    return matchesSearch && matchesSeverity && matchesStatus && matchesComponent
+    const matchesType = defectTypeFilter === 'all' || d.defect_type === defectTypeFilter
+    return matchesSearch && matchesSeverity && matchesStatus && matchesComponent && matchesType
   })
 
   // Filtered scrap records
@@ -1080,7 +1087,7 @@ export default function DefectsPage() {
         <TabsContent value="defects" className="space-y-4 mt-0">
           {/* Defects Filters */}
           <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <Input
@@ -1091,6 +1098,30 @@ export default function DefectsPage() {
                   className="pl-9 text-xs h-9 bg-neutral-100 border-neutral-300 focus-visible:ring-1 focus-visible:ring-black font-mono"
                 />
               </div>
+
+              <Select value={defectTypeFilter} onValueChange={setDefectTypeFilter}>
+                <SelectTrigger className="h-9 text-xs bg-gray-50 border-gray-200">
+                  <SelectValue placeholder="Defect Type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Defect Types</SelectItem>
+                  {liveDefectTypes.length > 0 ? (
+                    liveDefectTypes
+                      .filter((dt) => dt.is_active !== false)
+                      .map((dt) => (
+                        <SelectItem key={dt.id} value={dt.key}>
+                          {dt.name}
+                        </SelectItem>
+                      ))
+                  ) : (
+                    <>
+                      <SelectItem value="assembly">Assembly Workstation</SelectItem>
+                      <SelectItem value="manufacturing">Supplier / Manufacturing</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </>
+                  )}
+                </SelectContent>
+              </Select>
 
               <Select value={severityFilter} onValueChange={setSeverityFilter}>
                 <SelectTrigger className="h-9 text-xs bg-gray-50 border-gray-200">
@@ -1499,17 +1530,27 @@ export default function DefectsPage() {
                 <Label>Defect Type</Label>
                 <Select
                   value={newDefect.defect_type}
-                  onValueChange={(val: DefectType) =>
-                    setNewDefect({ ...newDefect, defect_type: val })
-                  }
+                  onValueChange={(val: any) => setNewDefect({ ...newDefect, defect_type: val })}
                 >
                   <SelectTrigger className="text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="assembly">Assembly Workstation</SelectItem>
-                    <SelectItem value="manufacturing">Supplier / Manufacturing</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    {liveDefectTypes.length > 0 ? (
+                      liveDefectTypes
+                        .filter((dt) => dt.is_active !== false)
+                        .map((dt) => (
+                          <SelectItem key={dt.id} value={dt.key}>
+                            {dt.name}
+                          </SelectItem>
+                        ))
+                    ) : (
+                      <>
+                        <SelectItem value="assembly">Assembly Workstation</SelectItem>
+                        <SelectItem value="manufacturing">Supplier / Manufacturing</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
               </div>

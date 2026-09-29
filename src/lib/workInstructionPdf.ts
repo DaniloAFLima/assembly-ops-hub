@@ -1,0 +1,726 @@
+import { workInstructionsService, instructionStepsService } from '@/services/assembly'
+import type { WorkInstruction, InstructionStep, BikeModel, Workstation } from '@/types/assembly'
+
+interface GeneratePdfOptions {
+  instruction: WorkInstruction
+  steps: InstructionStep[]
+  model?: BikeModel
+  station?: Workstation
+}
+
+export function printWorkInstructionPdf({
+  instruction,
+  steps,
+  model,
+  station,
+}: GeneratePdfOptions) {
+  const modelName = model?.name || 'All Compatible E-Bike Models'
+  const modelYear = model?.year ? `(${model.year})` : ''
+  const stationName = station?.name || 'General Assembly Workstation'
+  const videoUrl = instruction.video ? workInstructionsService.getVideoUrl(instruction) : ''
+  const instructionPhotos = Array.isArray(instruction.photos) ? instruction.photos : []
+
+  // Sort steps by step_number
+  const sortedSteps = [...steps].sort((a, b) => (a.step_number || 0) - (b.step_number || 0))
+
+  const printWindow = window.open('', '_blank', 'width=1000,height=900')
+  if (!printWindow) {
+    alert('Please allow popups for this site to open and print the Work Instruction PDF.')
+    return
+  }
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SOP: ${instruction.title} — EcoRide TWI Standard</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 14mm 14mm 16mm 14mm;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0a0a0a;
+      background: #ffffff;
+      line-height: 1.35;
+      font-size: 11pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .mono {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    }
+
+    /* Print Header Banner */
+    .header {
+      border: 2px solid #000000;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand-title {
+      font-size: 14pt;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+    }
+    .brand-sub {
+      font-size: 7.5pt;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      color: #404040;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .doc-meta {
+      text-align: right;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7.5pt;
+      line-height: 1.3;
+    }
+    .doc-meta strong {
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .doc-title-row {
+      margin-top: 4px;
+    }
+    .doc-sop-badge {
+      display: inline-block;
+      background: #000000;
+      color: #ffffff;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7.5pt;
+      font-weight: 700;
+      padding: 2px 6px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+    .doc-title {
+      font-size: 15pt;
+      font-weight: 800;
+      color: #000000;
+      line-height: 1.15;
+    }
+
+    /* Target Specs Grid */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1fr;
+      border: 1.5px solid #000000;
+      background: #f5f5f5;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+    }
+    .spec-cell {
+      padding: 6px 10px;
+      border-right: 1.5px solid #000000;
+    }
+    .spec-cell:last-child {
+      border-right: none;
+    }
+    .spec-label {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7pt;
+      text-transform: uppercase;
+      color: #525252;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .spec-value {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    /* Overall TWI Key Point Callout */
+    .critical-callout {
+      border: 2px solid #000000;
+      background: #ffffff;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      page-break-inside: avoid;
+    }
+    .callout-badge {
+      background: #000000;
+      color: #ffffff;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7pt;
+      font-weight: 800;
+      padding: 3px 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+    .callout-body {
+      flex: 1;
+    }
+    .callout-label {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      color: #000000;
+      margin-bottom: 2px;
+    }
+    .callout-text {
+      font-size: 9.5pt;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #000000;
+    }
+
+    /* Overview description */
+    .overview-box {
+      border: 1px solid #737373;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      font-size: 8.5pt;
+      color: #262626;
+      line-height: 1.35;
+      background: #fafafa;
+      page-break-inside: avoid;
+    }
+    .overview-title {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #000000;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    /* Media link block (Video link / QR indicator) */
+    .video-ref-bar {
+      border: 1px dashed #000000;
+      padding: 6px 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7.5pt;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .video-ref-title {
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .video-ref-url {
+      color: #000000;
+      text-decoration: underline;
+      max-width: 480px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* TWI Steps Section */
+    .section-title {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 9pt;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .section-sub {
+      font-size: 7.5pt;
+      font-weight: 500;
+      color: #525252;
+    }
+
+    /* TWI Table layout */
+    .twi-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+    }
+    .twi-table th {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: #000000;
+      color: #ffffff;
+      padding: 5px 8px;
+      text-align: left;
+      border: 1px solid #000000;
+    }
+    .twi-table td {
+      border: 1px solid #737373;
+      padding: 8px 8px;
+      vertical-align: top;
+      font-size: 8.5pt;
+      page-break-inside: avoid;
+    }
+    .twi-table tr {
+      page-break-inside: avoid;
+    }
+    .step-num-cell {
+      text-align: center;
+      width: 38px;
+      background: #f5f5f5;
+    }
+    .step-num {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      border-radius: 4px;
+      background: #000000;
+      color: #ffffff;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-weight: 900;
+      font-size: 9pt;
+      text-align: center;
+    }
+    .step-act-col {
+      width: 32%;
+    }
+    .step-act-text {
+      font-weight: 700;
+      font-size: 9pt;
+      color: #000000;
+      line-height: 1.25;
+    }
+    .step-key-col {
+      width: 38%;
+      background: #fafafa;
+    }
+    .key-badge {
+      display: inline-block;
+      background: #000000;
+      color: #ffffff;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 6pt;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 2px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      letter-spacing: 0.5px;
+    }
+    .key-text {
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.2;
+      font-size: 8.5pt;
+    }
+    .step-rsn-col {
+      width: 30%;
+    }
+    .rsn-label {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 6.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #525252;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .rsn-text {
+      font-style: italic;
+      color: #262626;
+      line-height: 1.25;
+      font-size: 8pt;
+    }
+
+    /* Step visual photo column */
+    .step-photo-thumb {
+      max-width: 90px;
+      max-height: 65px;
+      object-fit: cover;
+      border: 1px solid #000000;
+      display: block;
+      margin-top: 4px;
+    }
+    .step-caption {
+      font-size: 6.5pt;
+      color: #525252;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    /* Visual Reference Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+    }
+    .gallery-item {
+      border: 1px solid #000000;
+      padding: 4px;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .gallery-img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+      border-bottom: 1px solid #737373;
+    }
+    .gallery-caption {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7pt;
+      color: #000000;
+      padding: 4px 2px 2px 2px;
+      line-height: 1.2;
+    }
+
+    /* Footer Sign-off Block */
+    .footer-signoff {
+      border-top: 2px solid #000000;
+      padding-top: 10px;
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7.5pt;
+      page-break-inside: avoid;
+    }
+    .signoff-box {
+      border-bottom: 1px solid #000000;
+      padding-bottom: 28px;
+      position: relative;
+    }
+    .signoff-label {
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #525252;
+      font-size: 6.5pt;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .signoff-note {
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      font-size: 6.5pt;
+      color: #737373;
+    }
+
+    /* Print control toolbar (hidden in print) */
+    .no-print {
+      background: #171717;
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .no-print button {
+      background: #ffffff;
+      color: #000000;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-weight: 800;
+      font-size: 9pt;
+      border: none;
+      padding: 6px 14px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .no-print button:hover {
+      background: #e5e5e5;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Print Controls Toolbar -->
+  <div class="no-print">
+    <div style="font-family: 'SFMono-Regular', Consolas, monospace; font-size: 9pt;">
+      <strong>EcoRide Work Instruction Sheet</strong> — Standard Work Combination Sheet (TWI)
+    </div>
+    <div>
+      <button onclick="window.print()">Print / Save as PDF</button>
+      <button onclick="window.close()" style="background: transparent; color: #fff; margin-left: 8px; border: 1px solid #525252;">Close</button>
+    </div>
+  </div>
+
+  <!-- Header Banner -->
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-title">EcoRide AB</span>
+        <span class="brand-sub">Gothenburg Assembly Plant • Quality Management System</span>
+      </div>
+      <div class="doc-meta">
+        <div>DOC: <strong>SOP-TWI-${instruction.id.slice(-6).toUpperCase()}</strong></div>
+        <div>REV: <strong>2026.1</strong></div>
+        <div>DATE: <strong>${new Date().toLocaleDateString('en-GB')}</strong></div>
+        <div>STATUS: <strong>RELEASED / ACTIVE</strong></div>
+      </div>
+    </div>
+
+    <div class="doc-title-row">
+      <span class="doc-sop-badge">Standard Operating Procedure • TWI Job Instruction</span>
+      <h1 class="doc-title">${escapeHtml(instruction.title)}</h1>
+    </div>
+  </header>
+
+  <!-- Key Target Specifications Grid -->
+  <section class="specs-grid">
+    <div class="spec-cell">
+      <span class="spec-label">Target E-Bike Model</span>
+      <div class="spec-value">${escapeHtml(modelName)} ${escapeHtml(modelYear)}</div>
+    </div>
+    <div class="spec-cell">
+      <span class="spec-label">Workstation</span>
+      <div class="spec-value">${escapeHtml(stationName)}</div>
+    </div>
+    <div class="spec-cell">
+      <span class="spec-label">Standard Pace</span>
+      <div class="spec-value mono">${instruction.duration_seconds ? formatDuration(instruction.duration_seconds) : 'Standard Pace'}</div>
+    </div>
+  </section>
+
+  <!-- Instruction-level TWI Key Point Callout -->
+  ${
+    instruction.key_point
+      ? `
+  <section class="critical-callout">
+    <span class="callout-badge">Safety & Quality Critical</span>
+    <div class="callout-body">
+      <span class="callout-label">TWI Key Point (Critical Attention Focus):</span>
+      <div class="callout-text">${escapeHtml(instruction.key_point)}</div>
+    </div>
+  </section>`
+      : ''
+  }
+
+  <!-- Description / Procedure Checkpoints -->
+  ${
+    instruction.description
+      ? `
+  <section class="overview-box">
+    <span class="overview-title">Process Scope & Pre-requisites</span>
+    <p>${escapeHtml(instruction.description).replace(/\n/g, '<br>')}</p>
+  </section>`
+      : ''
+  }
+
+  <!-- Video SOP Reference Bar -->
+  ${
+    videoUrl
+      ? `
+  <div class="video-ref-bar">
+    <div>
+      <span class="video-ref-title">Digital Video Reference:</span>
+      <span style="color: #525252; margin-left: 4px;">Direct training clip available on workstation terminal</span>
+    </div>
+    <div class="video-ref-url mono">${escapeHtml(videoUrl)}</div>
+  </div>`
+      : ''
+  }
+
+  <!-- TWI STEPS SEQUENCE TABLE -->
+  <section>
+    <div class="section-title">
+      <span>Assembly Execution Steps (TWI Standard Sequence)</span>
+      <span class="section-sub">${sortedSteps.length} Sequential Execution ${sortedSteps.length === 1 ? 'Step' : 'Steps'}</span>
+    </div>
+
+    ${
+      sortedSteps.length > 0
+        ? `
+    <table class="twi-table">
+      <thead>
+        <tr>
+          <th style="width: 38px; text-align: center;">#</th>
+          <th class="step-act-col">1. Important Step (What to do)</th>
+          <th class="step-key-col">2. Key Point (How to do it — Quality & Safety)</th>
+          <th class="step-rsn-col">3. Reason (Why it matters)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sortedSteps
+          .map((st) => {
+            const stepPhotoUrl = st.photo ? instructionStepsService.getPhotoUrl(st) : ''
+            return `
+        <tr>
+          <td class="step-num-cell">
+            <span class="step-num">${st.step_number || 1}</span>
+          </td>
+          <td class="step-act-col">
+            <div class="step-act-text">${escapeHtml(st.text || 'Perform assembly step')}</div>
+            ${
+              stepPhotoUrl
+                ? `
+              <div style="margin-top: 6px;">
+                <img src="${escapeHtml(stepPhotoUrl)}" alt="Step ${st.step_number}" class="step-photo-thumb" />
+                ${
+                  st.photo_caption
+                    ? `<div class="step-caption mono">${escapeHtml(st.photo_caption)}</div>`
+                    : ''
+                }
+              </div>`
+                : ''
+            }
+          </td>
+          <td class="step-key-col">
+            ${
+              st.key_point
+                ? `
+              <div>
+                <span class="key-badge">Key Point</span>
+                <div class="key-text">${escapeHtml(st.key_point)}</div>
+              </div>`
+                : '<span style="color: #888;">—</span>'
+            }
+          </td>
+          <td class="step-rsn-col">
+            ${
+              st.reason
+                ? `
+              <div>
+                <span class="rsn-label">Reason:</span>
+                <div class="rsn-text">${escapeHtml(st.reason)}</div>
+              </div>`
+                : '<span style="color: #888;">—</span>'
+            }
+          </td>
+        </tr>`
+          })
+          .join('')}
+      </tbody>
+    </table>`
+        : `
+    <div class="overview-box" style="text-align: center; color: #525252;">
+      <em>No numbered TWI steps recorded yet. Follow overall procedural description above.</em>
+    </div>`
+    }
+  </section>
+
+  <!-- Visual Reference Gallery (Photos attached to work instruction) -->
+  ${
+    instructionPhotos.length > 0
+      ? `
+  <section style="margin-top: 14px;">
+    <div class="section-title">
+      <span>Workstation Reference Photos & Calibration Checkpoints</span>
+      <span class="section-sub">${instructionPhotos.length} Reference Views</span>
+    </div>
+    <div class="gallery-grid">
+      ${instructionPhotos
+        .map((fname, idx) => {
+          const photoUrl = workInstructionsService.getPhotoUrl(instruction, fname)
+          let caption = `Figure ${idx + 1}`
+          if (instruction.photo_captions) {
+            if (Array.isArray(instruction.photo_captions)) {
+              caption = instruction.photo_captions[idx] || caption
+            } else if (typeof instruction.photo_captions === 'object') {
+              caption =
+                (instruction.photo_captions as Record<string, string>)[fname] ||
+                (instruction.photo_captions as Record<string, string>)[String(idx)] ||
+                caption
+            }
+          }
+          return `
+        <div class="gallery-item">
+          <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(caption)}" class="gallery-img" />
+          <div class="gallery-caption">${escapeHtml(caption)}</div>
+        </div>`
+        })
+        .join('')}
+    </div>
+  </section>`
+      : ''
+  }
+
+  <!-- Footer Sign-off Block for Station Compliance -->
+  <footer class="footer-signoff">
+    <div class="signoff-box">
+      <span class="signoff-label">Operator Verification</span>
+      <span class="signoff-note">Sign & Date on completion</span>
+    </div>
+    <div class="signoff-box">
+      <span class="signoff-label">Team Lead / Supervisor Audit</span>
+      <span class="signoff-note">Torque / QC validation</span>
+    </div>
+    <div class="signoff-box">
+      <span class="signoff-label">Plant Quality Assurance</span>
+      <span class="signoff-note">EcoRide Gothenburg Line 01</span>
+    </div>
+  </footer>
+
+  <script>
+    // Automatically trigger print dialog when loaded
+    window.addEventListener('load', function() {
+      // Short delay to let any images render cleanly
+      setTimeout(function() {
+        window.print();
+      }, 350);
+    });
+  </script>
+</body>
+</html>`
+
+  printWindow.document.open()
+  printWindow.document.write(html)
+  printWindow.document.close()
+}
+
+function escapeHtml(str: string): string {
+  if (!str) return ''
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function formatDuration(seconds?: number): string {
+  if (!seconds || seconds <= 0) return '0:00'
+  const m = Math.floor(seconds / 60)
+  const s = Math.floor(seconds % 60)
+  return `${m}:${s.toString().padStart(2, '0')}`
+}

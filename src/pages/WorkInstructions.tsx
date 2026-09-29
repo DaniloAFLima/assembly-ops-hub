@@ -36,8 +36,9 @@ import {
   workstationsService,
 } from '@/services/assembly'
 import type { WorkInstruction, InstructionStep, BikeModel, Workstation } from '@/types/assembly'
-import { ArrowUp, ArrowDown, ListOrdered } from 'lucide-react'
+import { ArrowUp, ArrowDown, ListOrdered, Printer, FileDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { printWorkInstructionPdf } from '@/lib/workInstructionPdf'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -1079,14 +1080,33 @@ export default function WorkInstructionsPage() {
                     {activeVideoInstruction.title}
                   </CardTitle>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setActiveVideoInstruction(null)}
-                  className="text-neutral-400 hover:text-white hover:bg-neutral-800"
-                >
-                  <X className="w-5 h-5" />
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      printWorkInstructionPdf({
+                        instruction: activeVideoInstruction,
+                        steps: stepsByInstructionId.get(activeVideoInstruction.id) || [],
+                        model: modelMap.get(activeVideoInstruction.model),
+                        station: stationMap.get(activeVideoInstruction.station),
+                      })
+                    }
+                    className="h-8 px-2.5 text-xs font-mono font-bold bg-white text-black border-white hover:bg-neutral-200 transition flex items-center gap-1.5"
+                    title="Generate and print clean TWI Work Instruction PDF"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Download PDF</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setActiveVideoInstruction(null)}
+                    className="text-neutral-400 hover:text-white hover:bg-neutral-800 h-8 w-8 p-0"
+                  >
+                    <X className="w-5 h-5" />
+                  </Button>
+                </div>
               </CardHeader>
 
               <CardContent className="p-0 bg-neutral-900 flex flex-col items-center justify-center">
@@ -1750,6 +1770,23 @@ export default function WorkInstructionsPage() {
                           </td>
                           <td className="py-3.5 px-4 text-right">
                             <div className="flex items-center justify-end gap-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  printWorkInstructionPdf({
+                                    instruction: item,
+                                    steps: stepsByInstructionId.get(item.id) || [],
+                                    model: modelMap.get(item.model),
+                                    station: stationMap.get(item.station),
+                                  })
+                                }
+                                title="Download PDF / Print SOP Sheet"
+                                className="h-8 w-8 p-0 text-neutral-600 hover:text-black hover:bg-neutral-100"
+                              >
+                                <FileDown className="w-4 h-4" />
+                              </Button>
+
                               <Button
                                 variant="ghost"
                                 size="sm"

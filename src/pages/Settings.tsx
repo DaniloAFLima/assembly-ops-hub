@@ -40,7 +40,7 @@ import {
   type OrderPriorityRecord,
   type MenuCustomizationRecord,
 } from '@/services/settings'
-import { pb } from '@/lib/pocketbase/client'
+import pb from '@/lib/pocketbase/client'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'

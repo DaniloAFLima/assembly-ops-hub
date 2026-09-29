@@ -55,14 +55,7 @@ const App = () => (
               <Route path="/inventory" element={<Inventory />} />
               <Route path="/reports" element={<Reports />} />
               <Route path="/simulation" element={<ProductionSimulationPage />} />
-              <Route
-                path="/settings"
-                element={
-                  <ProtectedRoute allowedRoles={['supervisor', 'team_lead']}>
-                    <Settings />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/settings" element={<Settings />} />
             </Route>
           </Route>
 
