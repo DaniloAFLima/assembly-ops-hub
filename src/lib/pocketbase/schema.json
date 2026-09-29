@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-29T14:47:26.494Z",
+  "generatedAt": "2026-09-29T15:08:08.574Z",
   "collections": [
     {
       "name": "users",
@@ -1065,6 +1065,80 @@
       "indexes": [
         "CREATE INDEX idx_work_instructions_model ON work_instructions (model)",
         "CREATE INDEX idx_work_instructions_station ON work_instructions (station)"
+      ]
+    },
+    {
+      "name": "instruction_steps",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != ''",
+        "view": "@request.auth.id != ''",
+        "create": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')",
+        "update": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')",
+        "delete": "@request.auth.id != '' && (@request.auth.role = 'supervisor' || @request.auth.role = 'team_lead')"
+      },
+      "fields": [
+        {
+          "name": "instruction",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "work_instructions"
+        },
+        {
+          "name": "step_number",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "photo",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "photo_caption",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "key_point",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_instruction_steps_instruction ON instruction_steps (instruction)",
+        "CREATE INDEX idx_instruction_steps_order ON instruction_steps (instruction, step_number)"
       ]
     }
   ]

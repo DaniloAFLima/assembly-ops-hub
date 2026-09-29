@@ -281,3 +281,17 @@ export interface WorkInstruction extends RecordModel {
     station?: Workstation
   }
 }
+
+// Numbered Instruction Steps following TWI (Step -> Key Point -> Reason)
+export interface InstructionStep extends RecordModel {
+  instruction: string // work_instructions id
+  step_number: number // 1, 2, 3...
+  text: string // short one-phrase instruction of what to do
+  photo?: string // optional file name
+  photo_caption?: string // optional caption
+  key_point?: string // optional attention point (e.g. 'torque 12 Nm', 'conector trava ao clique')
+  reason?: string // optional why (e.g. 'evita folga no cubo')
+  expand?: {
+    instruction?: WorkInstruction
+  }
+}

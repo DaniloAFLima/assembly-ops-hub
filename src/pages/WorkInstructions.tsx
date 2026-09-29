@@ -31,10 +31,12 @@ import {
 import { useAuth } from '@/context/AuthContext'
 import {
   workInstructionsService,
+  instructionStepsService,
   bikeModelsService,
   workstationsService,
 } from '@/services/assembly'
-import type { WorkInstruction, BikeModel, Workstation } from '@/types/assembly'
+import type { WorkInstruction, InstructionStep, BikeModel, Workstation } from '@/types/assembly'
+import { ArrowUp, ArrowDown, ListOrdered } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -71,6 +73,20 @@ interface PhotoEntry {
   caption: string
 }
 
+export interface ModalStepEntry {
+  id?: string // existing instruction_step id if saved in PB
+  tempId: string // client-side identifier for keying
+  step_number: number
+  text: string
+  photo?: string // existing filename
+  photoFile?: File // newly picked file
+  previewUrl?: string // preview url for display
+  photo_caption: string
+  key_point: string
+  reason: string
+  markedForDelete?: boolean
+}
+
 export default function WorkInstructionsPage() {
   const { user, isLeadOrAbove } = useAuth()
   const { toast } = useToast()
@@ -82,6 +98,7 @@ export default function WorkInstructionsPage() {
   const [instructions, setInstructions] = useState<WorkInstruction[]>([])
   const [bikeModels, setBikeModels] = useState<BikeModel[]>([])
   const [workstations, setWorkstations] = useState<Workstation[]>([])
+  const [allSteps, setAllSteps] = useState<InstructionStep[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadingMetadata, setIsLoadingMetadata] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -119,6 +136,10 @@ export default function WorkInstructionsPage() {
   const [photoEntries, setPhotoEntries] = useState<PhotoEntry[]>([])
   const [photoError, setPhotoError] = useState<string | null>(null)
 
+  // Steps state in modal (Rodada B: TWI Steps: Step -> Key Point -> Reason)
+  const [modalSteps, setModalSteps] = useState<ModalStepEntry[]>([])
+  const [stepError, setStepError] = useState<string | null>(null)
+
   // Photo viewer lightbox
   const [lightboxPhoto, setLightboxPhoto] = useState<{
     url: string
@@ -138,15 +159,20 @@ export default function WorkInstructionsPage() {
     setIsLoading(true)
     setLoadError(null)
     try {
-      const [modelsData, stationsData, instructionsData] = await Promise.all([
+      const [modelsData, stationsData, instructionsData, stepsData] = await Promise.all([
         bikeModelsService.getAll(),
         workstationsService.getAll(),
         workInstructionsService.getAll(),
+        instructionStepsService.getAll().catch((err) => {
+          console.warn('Could not fetch instruction steps:', err)
+          return [] as InstructionStep[]
+        }),
       ])
 
       setBikeModels(modelsData)
       setWorkstations(stationsData)
       setInstructions(instructionsData)
+      setAllSteps(stepsData)
     } catch (err: unknown) {
       console.error('Error loading work instructions data:', err)
       const msg = err instanceof Error ? err.message : 'Could not fetch instructions from database.'
@@ -177,6 +203,21 @@ export default function WorkInstructionsPage() {
     workstations.forEach((s) => map.set(s.id, s))
     return map
   }, [workstations])
+
+  // Group steps by instruction ID for instant access
+  const stepsByInstructionId = useMemo(() => {
+    const map = new Map<string, InstructionStep[]>()
+    allSteps.forEach((st) => {
+      const existing = map.get(st.instruction) || []
+      existing.push(st)
+      map.set(st.instruction, existing)
+    })
+    // Sort each group by step_number
+    map.forEach((list) => {
+      list.sort((a, b) => a.step_number - b.step_number)
+    })
+    return map
+  }, [allSteps])
 
   // Helper to format duration seconds to mm:ss
   const formatDuration = (seconds?: number) => {
@@ -309,6 +350,133 @@ export default function WorkInstructionsPage() {
     )
   }
 
+  // =========================================================================
+  // STEPS MANAGEMENT HELPERS (Modal)
+  // =========================================================================
+  const handleAddStep = () => {
+    setStepError(null)
+    setModalSteps((prev) => {
+      const activeCount = prev.filter((s) => !s.markedForDelete).length
+      const newStep: ModalStepEntry = {
+        tempId: 'new_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        step_number: activeCount + 1,
+        text: '',
+        photo_caption: '',
+        key_point: '',
+        reason: '',
+      }
+      return [...prev, newStep]
+    })
+  }
+
+  const handleUpdateStepField = (
+    tempId: string,
+    field: 'text' | 'key_point' | 'reason' | 'photo_caption',
+    value: string,
+  ) => {
+    setModalSteps((prev) =>
+      prev.map((step) => (step.tempId === tempId ? { ...step, [field]: value } : step)),
+    )
+  }
+
+  const handleStepPhotoSelected = (tempId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    setStepError(null)
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      setStepError('Only JPG, PNG or WebP images are allowed.')
+      e.target.value = ''
+      return
+    }
+
+    if (file.size > MAX_PHOTO_SIZE_BYTES) {
+      setStepError(`Photo exceeds 10MB limit (${(file.size / (1024 * 1024)).toFixed(1)}MB).`)
+      e.target.value = ''
+      return
+    }
+
+    const previewUrl = URL.createObjectURL(file)
+    setModalSteps((prev) =>
+      prev.map((step) =>
+        step.tempId === tempId
+          ? {
+              ...step,
+              photoFile: file,
+              previewUrl,
+            }
+          : step,
+      ),
+    )
+    e.target.value = ''
+  }
+
+  const handleRemoveStepPhoto = (tempId: string) => {
+    setModalSteps((prev) =>
+      prev.map((step) =>
+        step.tempId === tempId
+          ? {
+              ...step,
+              photo: undefined,
+              photoFile: undefined,
+              previewUrl: undefined,
+            }
+          : step,
+      ),
+    )
+  }
+
+  const handleRemoveStep = (tempId: string) => {
+    setModalSteps((prev) => {
+      const target = prev.find((s) => s.tempId === tempId)
+      let nextList: ModalStepEntry[] = []
+      if (target?.id) {
+        // Mark for deletion if it exists on PB
+        nextList = prev.map((s) => (s.tempId === tempId ? { ...s, markedForDelete: true } : s))
+      } else {
+        // Remove outright if it was newly added
+        nextList = prev.filter((s) => s.tempId !== tempId)
+      }
+
+      // Re-number active steps sequentially
+      let currentNumber = 1
+      return nextList.map((s) => {
+        if (!s.markedForDelete) {
+          const updated = { ...s, step_number: currentNumber }
+          currentNumber++
+          return updated
+        }
+        return s
+      })
+    })
+  }
+
+  const handleMoveStep = (tempId: string, direction: 'up' | 'down') => {
+    setModalSteps((prev) => {
+      const activeSteps = prev.filter((s) => !s.markedForDelete)
+      const currentIndex = activeSteps.findIndex((s) => s.tempId === tempId)
+      if (currentIndex === -1) return prev
+      if (direction === 'up' && currentIndex === 0) return prev
+      if (direction === 'down' && currentIndex === activeSteps.length - 1) return prev
+
+      const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1
+      const swapped = [...activeSteps]
+      const temp = swapped[currentIndex]
+      swapped[currentIndex] = swapped[targetIndex]
+      swapped[targetIndex] = temp
+
+      // Reassign sequential step numbers
+      const updatedActive = swapped.map((step, idx) => ({
+        ...step,
+        step_number: idx + 1,
+      }))
+
+      // Merge back with marked-for-delete items
+      const deletedSteps = prev.filter((s) => s.markedForDelete)
+      return [...updatedActive, ...deletedSteps]
+    })
+  }
+
   // Open Create Modal
   const openCreateModal = async () => {
     setEditingInstruction(null)
@@ -318,6 +486,8 @@ export default function WorkInstructionsPage() {
     setFileError(null)
     setPhotoError(null)
     setPhotoEntries([])
+    setModalSteps([])
+    setStepError(null)
     setUploadProgress(0)
 
     let currentModels = bikeModels
@@ -359,8 +529,8 @@ export default function WorkInstructionsPage() {
     setIsFormOpen(true)
   }
 
-  // Open Edit Modal (loads all existing fields, video preview, photos and captions)
-  const openEditModal = (item: WorkInstruction) => {
+  // Open Edit Modal (loads all existing fields, video preview, photos, captions and steps)
+  const openEditModal = async (item: WorkInstruction) => {
     setEditingInstruction(item)
     setFormData({
       title: item.title,
@@ -375,6 +545,7 @@ export default function WorkInstructionsPage() {
     setDetectedDuration(item.duration_seconds || null)
     setFileError(null)
     setPhotoError(null)
+    setStepError(null)
     setUploadProgress(0)
 
     // Parse existing photos & captions
@@ -400,6 +571,40 @@ export default function WorkInstructionsPage() {
       })
     }
     setPhotoEntries(existingEntries)
+
+    // Load steps for this instruction
+    // Use cached in allSteps or fetch fresh from PocketBase
+    try {
+      const liveSteps = await instructionStepsService.getByInstructionId(item.id)
+      const mappedSteps: ModalStepEntry[] = liveSteps.map((st) => ({
+        id: st.id,
+        tempId: 'step_' + st.id,
+        step_number: st.step_number,
+        text: st.text,
+        photo: st.photo,
+        previewUrl: st.photo ? instructionStepsService.getPhotoUrl(st) : undefined,
+        photo_caption: st.photo_caption || '',
+        key_point: st.key_point || '',
+        reason: st.reason || '',
+      }))
+      setModalSteps(mappedSteps)
+    } catch (stepLoadErr) {
+      console.warn('Could not load live steps for editing:', stepLoadErr)
+      const cached = stepsByInstructionId.get(item.id) || []
+      const mappedSteps: ModalStepEntry[] = cached.map((st) => ({
+        id: st.id,
+        tempId: 'step_' + st.id,
+        step_number: st.step_number,
+        text: st.text,
+        photo: st.photo,
+        previewUrl: st.photo ? instructionStepsService.getPhotoUrl(st) : undefined,
+        photo_caption: st.photo_caption || '',
+        key_point: st.key_point || '',
+        reason: st.reason || '',
+      }))
+      setModalSteps(mappedSteps)
+    }
+
     setIsFormOpen(true)
   }
 
@@ -489,26 +694,82 @@ export default function WorkInstructionsPage() {
 
       payloadFormData.append('photo_captions', JSON.stringify(captionsMap))
 
+      setUploadProgress(40)
+
+      let savedInstruction: WorkInstruction
+      if (editingInstruction) {
+        savedInstruction = await workInstructionsService.update(
+          editingInstruction.id,
+          payloadFormData,
+        )
+        setInstructions((prev) =>
+          prev.map((i) => (i.id === editingInstruction.id ? savedInstruction : i)),
+        )
+        if (activeVideoInstruction?.id === editingInstruction.id) {
+          setActiveVideoInstruction(savedInstruction)
+        }
+      } else {
+        savedInstruction = await workInstructionsService.create(payloadFormData)
+        setInstructions((prev) => [savedInstruction, ...prev])
+      }
+
       setUploadProgress(60)
 
-      if (editingInstruction) {
-        const updated = await workInstructionsService.update(editingInstruction.id, payloadFormData)
-        setInstructions((prev) => prev.map((i) => (i.id === editingInstruction.id ? updated : i)))
-        if (activeVideoInstruction?.id === editingInstruction.id) {
-          setActiveVideoInstruction(updated)
+      // =========================================================================
+      // PERSIST STEPS (Rodada B: instruction_steps)
+      // =========================================================================
+      // 1. Delete steps marked for deletion
+      const stepsToDelete = modalSteps.filter((s) => s.markedForDelete && s.id)
+      for (const step of stepsToDelete) {
+        try {
+          await instructionStepsService.delete(step.id!)
+        } catch (delErr) {
+          console.warn('Could not delete step:', step.id, delErr)
         }
-        toast({
-          title: 'Work instruction updated',
-          description: `"${formData.title}" has been successfully saved to the database.`,
-        })
-      } else {
-        const created = await workInstructionsService.create(payloadFormData)
-        setInstructions((prev) => [created, ...prev])
-        toast({
-          title: 'Work instruction created',
-          description: `"${formData.title}" has been saved to the database.`,
-        })
       }
+
+      // 2. Create or Update active steps
+      const activeSteps = modalSteps.filter((s) => !s.markedForDelete && s.text.trim())
+      for (let i = 0; i < activeSteps.length; i++) {
+        const step = activeSteps[i]
+        const stepNum = i + 1
+
+        const stepFormData = new FormData()
+        stepFormData.append('instruction', savedInstruction.id)
+        stepFormData.append('step_number', String(stepNum))
+        stepFormData.append('text', step.text.trim())
+        stepFormData.append('photo_caption', (step.photo_caption || '').trim())
+        stepFormData.append('key_point', (step.key_point || '').trim())
+        stepFormData.append('reason', (step.reason || '').trim())
+
+        if (step.photoFile) {
+          stepFormData.append('photo', step.photoFile)
+        } else if (!step.photo && step.id) {
+          // Photo was cleared
+          stepFormData.append('photo', '')
+        }
+
+        if (step.id) {
+          await instructionStepsService.update(step.id, stepFormData)
+        } else {
+          await instructionStepsService.create(stepFormData)
+        }
+      }
+
+      setUploadProgress(85)
+
+      // Refresh all steps from database so listing and worker view are fully synchronized
+      try {
+        const freshSteps = await instructionStepsService.getAll()
+        setAllSteps(freshSteps)
+      } catch (stepsRefreshErr) {
+        console.warn('Could not refresh steps after save:', stepsRefreshErr)
+      }
+
+      toast({
+        title: editingInstruction ? 'Work instruction updated' : 'Work instruction created',
+        description: `"${formData.title}" and its steps were successfully saved to the database.`,
+      })
 
       setUploadProgress(100)
       setIsFormOpen(false)
@@ -532,6 +793,8 @@ export default function WorkInstructionsPage() {
     try {
       await workInstructionsService.delete(deleteTarget.id)
       setInstructions((prev) => prev.filter((i) => i.id !== deleteTarget.id))
+      // Cascade delete in PB or state cleanup
+      setAllSteps((prev) => prev.filter((s) => s.instruction !== deleteTarget.id))
 
       if (activeVideoInstruction?.id === deleteTarget.id) {
         setActiveVideoInstruction(null)
@@ -842,7 +1105,7 @@ export default function WorkInstructionsPage() {
                     </p>
                   </div>
 
-                  {/* TWI Key Point Alert Box */}
+                  {/* TWI Key Point Alert Box (Instruction-level) */}
                   {activeVideoInstruction.key_point && (
                     <div className="col-span-1 md:col-span-3 rounded-lg border-2 border-black bg-neutral-100 p-3 flex items-start gap-3">
                       <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0 mt-0.5">
@@ -863,6 +1126,136 @@ export default function WorkInstructionsPage() {
                       </div>
                     </div>
                   )}
+
+                  {/* NUMBERED STEPS SEQUENCE (Rodada B: TWI Step -> Key Point -> Reason) */}
+                  {stepsByInstructionId.get(activeVideoInstruction.id)?.length ? (
+                    <div className="col-span-1 md:col-span-3 pt-4 border-t border-neutral-200 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded bg-black text-white flex items-center justify-center text-xs font-bold">
+                            <ListOrdered className="w-3.5 h-3.5" />
+                          </div>
+                          <div>
+                            <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900">
+                              Assembly Execution Steps (TWI Standard Sequence)
+                            </span>
+                            <span className="text-[11px] text-neutral-500 font-mono ml-2">
+                              • Step → Key Point → Reason
+                            </span>
+                          </div>
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className="bg-neutral-100 text-black border-neutral-400 font-mono text-[11px] font-bold"
+                        >
+                          {stepsByInstructionId.get(activeVideoInstruction.id)!.length} Steps Total
+                        </Badge>
+                      </div>
+
+                      {/* Numbered vertical sequence */}
+                      <div className="space-y-3 font-sans">
+                        {stepsByInstructionId.get(activeVideoInstruction.id)!.map((st) => {
+                          const stepPhotoUrl = st.photo
+                            ? instructionStepsService.getPhotoUrl(st)
+                            : null
+
+                          return (
+                            <div
+                              key={st.id}
+                              className="rounded-xl border border-neutral-300 bg-neutral-50/60 hover:bg-neutral-50 hover:border-black transition-all p-4 flex flex-col md:flex-row gap-4 items-start shadow-2xs"
+                            >
+                              {/* Highlighted Step Number */}
+                              <div className="flex items-center md:flex-col md:items-center gap-2 shrink-0">
+                                <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center font-mono font-bold text-base shadow-xs">
+                                  {st.step_number}
+                                </div>
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 font-semibold">
+                                  Step {st.step_number}
+                                </span>
+                              </div>
+
+                              {/* Step Content: Text + TWI Key Point + Reason */}
+                              <div className="flex-1 space-y-2.5 min-w-0">
+                                {/* Short one-phrase instruction of what to do */}
+                                <div className="space-y-0.5">
+                                  <p className="text-sm md:text-base font-bold text-neutral-900 leading-snug">
+                                    {st.text}
+                                  </p>
+                                </div>
+
+                                {/* TWI Key Point with Quality & Safety Critical badge */}
+                                {st.key_point && (
+                                  <div className="p-2.5 rounded-lg border-2 border-black bg-white flex items-start gap-2.5 shadow-2xs">
+                                    <Key className="w-4 h-4 text-black shrink-0 mt-0.5" />
+                                    <div className="space-y-0.5 flex-1 min-w-0">
+                                      <div className="flex items-center gap-2 flex-wrap">
+                                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-black">
+                                          Key Point
+                                        </span>
+                                        <Badge className="bg-black text-white text-[9px] font-mono font-bold py-0 px-1.5 rounded-sm">
+                                          Quality & Safety Critical
+                                        </Badge>
+                                      </div>
+                                      <p className="text-xs font-semibold text-neutral-900 leading-snug">
+                                        {st.key_point}
+                                      </p>
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Reason (Why it matters, in smaller text) */}
+                                {st.reason && (
+                                  <div className="flex items-start gap-2 px-2.5 py-1.5 rounded-md bg-neutral-200/70 text-neutral-800 text-xs font-sans">
+                                    <span className="font-mono font-bold text-[10px] uppercase text-neutral-600 shrink-0 mt-0.5">
+                                      Reason:
+                                    </span>
+                                    <p className="text-xs text-neutral-700 italic leading-snug">
+                                      {st.reason}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Optional Step Photo with Zoom on Click */}
+                              {stepPhotoUrl && (
+                                <div className="w-full md:w-36 shrink-0 space-y-1">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setLightboxPhoto({
+                                        url: stepPhotoUrl,
+                                        caption: st.photo_caption || st.text,
+                                        title: `Step ${st.step_number}: ${st.text}`,
+                                      })
+                                    }
+                                    className="group relative w-full aspect-4/3 rounded-lg border border-neutral-300 overflow-hidden bg-black hover:border-black transition focus:outline-none focus:ring-2 focus:ring-black flex flex-col items-center justify-center"
+                                  >
+                                    <img
+                                      src={stepPhotoUrl}
+                                      alt={st.photo_caption || `Step ${st.step_number}`}
+                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                      loading="lazy"
+                                    />
+                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                                      <Maximize2 className="w-5 h-5" />
+                                    </div>
+                                    <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-mono px-1 rounded">
+                                      Zoom
+                                    </span>
+                                  </button>
+                                  {st.photo_caption && (
+                                    <p className="text-[10px] text-neutral-500 font-sans line-clamp-2 leading-tight">
+                                      {st.photo_caption}
+                                    </p>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
 
                   {activeVideoInstruction.description && (
                     <div className="col-span-1 md:col-span-3 pt-2 border-t border-neutral-200">
@@ -1051,22 +1444,45 @@ export default function WorkInstructionsPage() {
                         {stationObj?.name?.split('—')[0] || 'Workstation'}
                       </span>
 
-                      {/* Photo count indicator */}
-                      {Array.isArray(item.photos) && item.photos.length > 0 && (
-                        <span className="absolute top-2 right-2 bg-neutral-900/90 text-white text-[10px] font-mono px-1.5 py-0.5 rounded border border-neutral-700 flex items-center gap-1">
-                          <Camera className="w-3 h-3" />
-                          {item.photos.length}
-                        </span>
-                      )}
+                      {/* Photo count indicator & Step count badge overlay */}
+                      <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                        {(stepsByInstructionId.get(item.id)?.length || 0) > 0 && (
+                          <span className="bg-black/90 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-neutral-700 flex items-center gap-1 shadow-xs">
+                            <ListOrdered className="w-3 h-3" />
+                            {stepsByInstructionId.get(item.id)!.length}{' '}
+                            {stepsByInstructionId.get(item.id)!.length === 1 ? 'step' : 'steps'}
+                          </span>
+                        )}
+                        {Array.isArray(item.photos) && item.photos.length > 0 && (
+                          <span className="bg-neutral-900/90 text-white text-[10px] font-mono px-1.5 py-0.5 rounded border border-neutral-700 flex items-center gap-1">
+                            <Camera className="w-3 h-3" />
+                            {item.photos.length}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     {/* CONTENT BODY */}
                     <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
                       <div className="space-y-1.5">
                         <div className="flex items-start justify-between gap-1">
-                          <h4 className="text-sm font-bold text-neutral-900 group-hover:underline line-clamp-2">
-                            {item.title}
-                          </h4>
+                          <div className="space-y-1">
+                            <h4 className="text-sm font-bold text-neutral-900 group-hover:underline line-clamp-2">
+                              {item.title}
+                            </h4>
+                            {(stepsByInstructionId.get(item.id)?.length || 0) > 0 && (
+                              <Badge
+                                variant="outline"
+                                className="bg-neutral-100 text-neutral-900 border-neutral-300 text-[10px] font-mono font-semibold py-0 px-1.5"
+                              >
+                                <ListOrdered className="w-3 h-3 mr-1" />
+                                {stepsByInstructionId.get(item.id)!.length}{' '}
+                                {stepsByInstructionId.get(item.id)!.length === 1
+                                  ? 'Numbered Step'
+                                  : 'Numbered Steps'}
+                              </Badge>
+                            )}
+                          </div>
                           {isLeadOrAbove && (
                             <button
                               type="button"
@@ -1094,7 +1510,6 @@ export default function WorkInstructionsPage() {
                           {item.description || 'Standard shop-floor assembly procedure.'}
                         </p>
                       </div>
-
                       {/* Thumbnail mini photo preview row if item has photos */}
                       {Array.isArray(item.photos) && item.photos.length > 0 && (
                         <div className="flex items-center gap-1.5 pt-1 overflow-x-auto">
@@ -1257,6 +1672,18 @@ export default function WorkInstructionsPage() {
                           </td>
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-1.5 flex-wrap">
+                              {(stepsByInstructionId.get(item.id)?.length || 0) > 0 && (
+                                <Badge
+                                  variant="outline"
+                                  className="bg-black text-white border-black font-mono text-[10px] flex items-center gap-1"
+                                >
+                                  <ListOrdered className="w-3 h-3" />
+                                  {stepsByInstructionId.get(item.id)!.length}{' '}
+                                  {stepsByInstructionId.get(item.id)!.length === 1
+                                    ? 'step'
+                                    : 'steps'}
+                                </Badge>
+                              )}
                               {item.video ? (
                                 <Badge
                                   variant="outline"
@@ -1338,14 +1765,13 @@ export default function WorkInstructionsPage() {
       {/* MODAL: ADD / EDIT WORK INSTRUCTION                                        */}
       {/* ========================================================================= */}
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto bg-white border-neutral-300">
+        <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto bg-white border-neutral-300">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-neutral-900 font-sans">
               {editingInstruction ? 'Edit Work Instruction' : 'Add Assembly Work Instruction'}
             </DialogTitle>
             <DialogDescription className="text-xs text-neutral-500 font-mono">
-              Link an instruction video clip to a bike model and workstation. Target 30s–2min
-              MP4/WebM clip.
+              Link an instruction video clip and numbered TWI steps to a bike model and workstation.
             </DialogDescription>
           </DialogHeader>
 
@@ -1639,6 +2065,238 @@ export default function WorkInstructionsPage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              )}
+            </div>
+
+            {/* ===================================================================== */}
+            {/* RODADA B: NUMBERED INSTRUCTION STEPS (TWI: Step -> Key Point -> Reason) */}
+            {/* ===================================================================== */}
+            <div className="space-y-3 pt-4 border-t-2 border-neutral-300">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <Label className="text-xs font-mono uppercase tracking-wider text-neutral-900 font-bold flex items-center gap-2">
+                    <ListOrdered className="w-4 h-4 text-black" />
+                    Numbered Steps (TWI: Step → Key Point → Reason)
+                  </Label>
+                  <p className="text-[11px] text-neutral-500 font-mono">
+                    Add granular execution steps. Each step can include a photo, critical key point
+                    and reason.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  onClick={handleAddStep}
+                  size="sm"
+                  variant="outline"
+                  className="text-xs font-mono border-black text-black hover:bg-neutral-100 h-8 self-start sm:self-auto"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" />+ Add step
+                </Button>
+              </div>
+
+              {stepError && (
+                <div className="p-2 bg-red-50 border border-red-300 rounded text-red-900 text-xs flex items-center gap-2 font-mono">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                  <span>{stepError}</span>
+                </div>
+              )}
+
+              {/* Active Steps List */}
+              {modalSteps.filter((s) => !s.markedForDelete).length === 0 ? (
+                <div className="p-4 rounded-lg border border-dashed border-neutral-300 bg-neutral-50/70 text-center space-y-1">
+                  <p className="text-xs font-semibold text-neutral-700">No steps added yet</p>
+                  <p className="text-[11px] text-neutral-500 font-mono">
+                    Click <span className="font-bold text-black">+ Add step</span> above to add
+                    numbered operations following the TWI structure.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {modalSteps
+                    .filter((s) => !s.markedForDelete)
+                    .map((step, activeIdx, activeArr) => (
+                      <div
+                        key={step.tempId}
+                        className="p-3.5 rounded-xl border border-neutral-300 bg-neutral-50/80 space-y-3 relative group"
+                      >
+                        {/* Step Header: Step Number & Actions (Reorder Up/Down, Remove) */}
+                        <div className="flex items-center justify-between pb-2 border-b border-neutral-200">
+                          <div className="flex items-center gap-2">
+                            <span className="w-6 h-6 rounded-md bg-black text-white font-mono font-bold text-xs flex items-center justify-center">
+                              {step.step_number}
+                            </span>
+                            <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900">
+                              Step {step.step_number}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            {/* Reorder Up */}
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              disabled={activeIdx === 0}
+                              onClick={() => handleMoveStep(step.tempId, 'up')}
+                              className="h-7 w-7 p-0 text-neutral-600 hover:text-black hover:bg-neutral-200 disabled:opacity-30"
+                              title="Move step up"
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                            </Button>
+
+                            {/* Reorder Down */}
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              disabled={activeIdx === activeArr.length - 1}
+                              onClick={() => handleMoveStep(step.tempId, 'down')}
+                              className="h-7 w-7 p-0 text-neutral-600 hover:text-black hover:bg-neutral-200 disabled:opacity-30"
+                              title="Move step down"
+                            >
+                              <ArrowDown className="w-3.5 h-3.5" />
+                            </Button>
+
+                            {/* Remove Step */}
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleRemoveStep(step.tempId)}
+                              className="h-7 w-7 p-0 text-neutral-400 hover:text-red-600 hover:bg-red-50 ml-1"
+                              title="Remove this step"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        {/* Step Text: Short one-phrase instruction */}
+                        <div className="space-y-1">
+                          <Label className="text-[11px] font-mono uppercase tracking-wider text-neutral-800 font-bold">
+                            Step Instruction *
+                          </Label>
+                          <Input
+                            placeholder="e.g.: Encaixar o chicote elétrico no suporte do tubo inferior"
+                            value={step.text}
+                            onChange={(e) =>
+                              handleUpdateStepField(step.tempId, 'text', e.target.value)
+                            }
+                            className="h-8 text-xs bg-white border-neutral-300 font-sans"
+                            required
+                          />
+                        </div>
+
+                        {/* TWI Key Point & Reason Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {/* Key Point */}
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-mono uppercase tracking-wider text-neutral-800 font-bold flex items-center gap-1">
+                              <Key className="w-3 h-3" />
+                              Key Point (Ponto de Atenção)
+                            </Label>
+                            <Input
+                              placeholder="e.g.: Torque 12 Nm, trava no clique sonoro"
+                              value={step.key_point}
+                              onChange={(e) =>
+                                handleUpdateStepField(step.tempId, 'key_point', e.target.value)
+                              }
+                              className="h-8 text-xs bg-white border-neutral-300 font-sans"
+                            />
+                            <span className="text-[10px] text-neutral-500 font-mono block">
+                              What makes or breaks the step (quality/safety tip)
+                            </span>
+                          </div>
+
+                          {/* Reason */}
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-mono uppercase tracking-wider text-neutral-800 font-bold">
+                              Reason (Por quê?)
+                            </Label>
+                            <Input
+                              placeholder="e.g.: Evita vibração e folga no cubo do motor"
+                              value={step.reason}
+                              onChange={(e) =>
+                                handleUpdateStepField(step.tempId, 'reason', e.target.value)
+                              }
+                              className="h-8 text-xs bg-white border-neutral-300 font-sans"
+                            />
+                            <span className="text-[10px] text-neutral-500 font-mono block">
+                              Why it is done this way (helps worker remember)
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Step Photo Upload & Caption */}
+                        <div className="space-y-2 pt-1 border-t border-neutral-200">
+                          <div className="flex items-center justify-between">
+                            <Label className="text-[11px] font-mono uppercase tracking-wider text-neutral-700 font-semibold flex items-center gap-1">
+                              <Camera className="w-3 h-3" />
+                              Step Photo (Optional • Up to 10MB)
+                            </Label>
+                            {step.previewUrl && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveStepPhoto(step.tempId)}
+                                className="text-[10px] font-mono text-red-600 hover:underline"
+                              >
+                                Remove photo
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            {/* Photo preview thumbnail */}
+                            {step.previewUrl ? (
+                              <div className="w-16 h-16 rounded-md border border-neutral-300 overflow-hidden bg-black shrink-0 relative">
+                                <img
+                                  src={step.previewUrl}
+                                  alt=""
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            ) : (
+                              <div className="w-16 h-16 rounded-md border border-dashed border-neutral-300 bg-white flex items-center justify-center shrink-0 text-neutral-400">
+                                <ImageIcon className="w-5 h-5" />
+                              </div>
+                            )}
+
+                            <div className="flex-1 space-y-1.5">
+                              <div>
+                                <input
+                                  type="file"
+                                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                                  id={`step-photo-${step.tempId}`}
+                                  onChange={(e) => handleStepPhotoSelected(step.tempId, e)}
+                                  className="hidden"
+                                />
+                                <label
+                                  htmlFor={`step-photo-${step.tempId}`}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono font-medium rounded border border-neutral-300 bg-white hover:bg-neutral-100 cursor-pointer shadow-2xs"
+                                >
+                                  <Upload className="w-3 h-3 text-neutral-500" />
+                                  <span>{step.previewUrl ? 'Change photo' : 'Select photo'}</span>
+                                </label>
+                              </div>
+
+                              <Input
+                                placeholder="Photo caption (e.g.: Posição correta da abraçadeira)"
+                                value={step.photo_caption}
+                                onChange={(e) =>
+                                  handleUpdateStepField(
+                                    step.tempId,
+                                    'photo_caption',
+                                    e.target.value,
+                                  )
+                                }
+                                className="h-7 text-xs bg-white border-neutral-300 font-sans"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                 </div>
               )}
             </div>

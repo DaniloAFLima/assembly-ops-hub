@@ -431,6 +431,68 @@ export const workInstructionsService = {
   },
 }
 
+export const instructionStepsService = {
+  async getAll(): Promise<import('@/types/assembly').InstructionStep[]> {
+    return pb
+      .collection('instruction_steps')
+      .getFullList<import('@/types/assembly').InstructionStep>({
+        sort: 'step_number',
+      })
+  },
+
+  async getByInstructionId(
+    instructionId: string,
+  ): Promise<import('@/types/assembly').InstructionStep[]> {
+    return pb
+      .collection('instruction_steps')
+      .getFullList<import('@/types/assembly').InstructionStep>({
+        filter: `instruction = "${instructionId}"`,
+        sort: 'step_number',
+      })
+  },
+
+  async getById(id: string): Promise<import('@/types/assembly').InstructionStep> {
+    return pb.collection('instruction_steps').getOne<import('@/types/assembly').InstructionStep>(id)
+  },
+
+  async create(
+    data: FormData | Partial<import('@/types/assembly').InstructionStep>,
+  ): Promise<import('@/types/assembly').InstructionStep> {
+    return pb
+      .collection('instruction_steps')
+      .create<import('@/types/assembly').InstructionStep>(data)
+  },
+
+  async update(
+    id: string,
+    data: FormData | Partial<import('@/types/assembly').InstructionStep>,
+  ): Promise<import('@/types/assembly').InstructionStep> {
+    return pb
+      .collection('instruction_steps')
+      .update<import('@/types/assembly').InstructionStep>(id, data)
+  },
+
+  async delete(id: string): Promise<boolean> {
+    return pb.collection('instruction_steps').delete(id)
+  },
+
+  getPhotoUrl(
+    record: { id: string; collectionId?: string; collectionName?: string; photo?: string },
+    thumb?: string,
+  ): string {
+    if (!record.photo) return ''
+    if (
+      record.photo.startsWith('http://') ||
+      record.photo.startsWith('https://') ||
+      record.photo.startsWith('blob:') ||
+      record.photo.startsWith('data:')
+    ) {
+      return record.photo
+    }
+    return pb.files.getURL(record, record.photo, thumb ? { thumb } : undefined)
+  },
+}
+
 export const simulationRunsService = {
   async getLatest(): Promise<import('@/types/assembly').SimulationRunRecord | null> {
     try {
