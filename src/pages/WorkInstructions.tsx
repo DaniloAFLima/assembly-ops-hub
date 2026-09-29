@@ -61,10 +61,12 @@ import { Textarea } from '@/components/ui/textarea'
 import { Progress } from '@/components/ui/progress'
 import { useToast } from '@/hooks/use-toast'
 
-// Max video upload size: 50MB; Max photo upload size: 10MB
+import { compressAndNormalizeImage, isHeicFile } from '@/lib/imageCompression'
+
+// Max video upload size: 50MB; Max photo upload size: 25MB (compressed on client before upload)
 const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024 // 50MB
 const ALLOWED_MIME_TYPES = ['video/mp4', 'video/webm']
-const MAX_PHOTO_SIZE_BYTES = 10 * 1024 * 1024 // 10MB
+const MAX_PHOTO_SIZE_BYTES = 25 * 1024 * 1024 // 25MB
 
 interface PhotoEntry {
   file?: File
@@ -311,29 +313,42 @@ export default function WorkInstructionsPage() {
     }
   }
 
-  // Photos helper: handle adding new photos from device
-  const handlePhotoFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Photos helper: handle adding new photos from device with client-side compression & HEIC support
+  const handlePhotoFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setPhotoError(null)
     const files = Array.from(e.target.files || [])
     if (!files.length) return
 
     const newEntries: PhotoEntry[] = []
     for (const f of files) {
-      if (!f.type.startsWith('image/')) {
-        setPhotoError('Only image files (JPG, PNG, WebP) are allowed for photos.')
+      const isHeic = isHeicFile(f)
+      if (!f.type.startsWith('image/') && !isHeic) {
+        setPhotoError('Only image files (JPG, PNG, WebP, HEIC) are allowed for photos.')
         continue
       }
       if (f.size > MAX_PHOTO_SIZE_BYTES) {
         setPhotoError(
-          `Photo ${f.name} exceeds 10MB limit. Please compress or choose a smaller image.`,
+          `Photo ${f.name} exceeds 25MB limit (${(f.size / (1024 * 1024)).toFixed(1)}MB). Please choose a photo under 25MB.`,
         )
         continue
       }
-      newEntries.push({
-        file: f,
-        previewUrl: URL.createObjectURL(f),
-        caption: '',
-      })
+
+      try {
+        // Compress down to max ~2000px, 0.85 quality JPG, converting HEIC if needed
+        const processedFile = await compressAndNormalizeImage(f)
+        newEntries.push({
+          file: processedFile,
+          previewUrl: URL.createObjectURL(processedFile),
+          caption: '',
+        })
+      } catch (procErr) {
+        console.warn('Image processing fallback to raw file:', procErr)
+        newEntries.push({
+          file: f,
+          previewUrl: URL.createObjectURL(f),
+          caption: '',
+        })
+      }
     }
 
     setPhotoEntries((prev) => [...prev, ...newEntries].slice(0, 10))
@@ -379,35 +394,57 @@ export default function WorkInstructionsPage() {
     )
   }
 
-  const handleStepPhotoSelected = (tempId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleStepPhotoSelected = async (
+    tempId: string,
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     setStepError(null)
     const file = e.target.files?.[0]
     if (!file) return
 
-    if (!file.type.startsWith('image/')) {
-      setStepError('Only JPG, PNG or WebP images are allowed.')
+    const isHeic = isHeicFile(file)
+    if (!file.type.startsWith('image/') && !isHeic) {
+      setStepError('Only JPG, PNG, WebP or HEIC images are allowed.')
       e.target.value = ''
       return
     }
 
     if (file.size > MAX_PHOTO_SIZE_BYTES) {
-      setStepError(`Photo exceeds 10MB limit (${(file.size / (1024 * 1024)).toFixed(1)}MB).`)
+      setStepError(`Photo exceeds 25MB limit (${(file.size / (1024 * 1024)).toFixed(1)}MB).`)
       e.target.value = ''
       return
     }
 
-    const previewUrl = URL.createObjectURL(file)
-    setModalSteps((prev) =>
-      prev.map((step) =>
-        step.tempId === tempId
-          ? {
-              ...step,
-              photoFile: file,
-              previewUrl,
-            }
-          : step,
-      ),
-    )
+    try {
+      // Compress step photo down to max ~2000px, 0.85 quality JPG, converting HEIC if needed
+      const processedFile = await compressAndNormalizeImage(file)
+      const previewUrl = URL.createObjectURL(processedFile)
+      setModalSteps((prev) =>
+        prev.map((step) =>
+          step.tempId === tempId
+            ? {
+                ...step,
+                photoFile: processedFile,
+                previewUrl,
+              }
+            : step,
+        ),
+      )
+    } catch (procErr) {
+      console.warn('Step photo processing fallback:', procErr)
+      const previewUrl = URL.createObjectURL(file)
+      setModalSteps((prev) =>
+        prev.map((step) =>
+          step.tempId === tempId
+            ? {
+                ...step,
+                photoFile: file,
+                previewUrl,
+              }
+            : step,
+        ),
+      )
+    }
     e.target.value = ''
   }
 
@@ -1114,7 +1151,7 @@ export default function WorkInstructionsPage() {
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-mono font-bold uppercase tracking-wider text-black">
-                            TWI Key Point (Ponto de Atenção)
+                            TWI Key Point (Critical Attention Point)
                           </span>
                           <Badge className="bg-black text-white text-[9px] font-mono py-0 px-1.5">
                             Quality & Safety Critical
@@ -1870,14 +1907,14 @@ export default function WorkInstructionsPage() {
               <div className="flex items-center justify-between">
                 <Label className="text-xs font-mono uppercase tracking-wider text-neutral-900 font-bold flex items-center gap-1.5">
                   <Key className="w-3.5 h-3.5 text-black" />
-                  Key Point / Ponto de Atenção (TWI)
+                  Key Point (Critical Attention Point - TWI)
                 </Label>
                 <span className="text-[10px] text-neutral-500 font-mono">
                   Optional • Highlighted on floor
                 </span>
               </div>
               <Input
-                placeholder="e.g.: Torque 12 Nm com torquímetro calibrado, conector trava ao clique sonoro"
+                placeholder="e.g.: Torque to 12 Nm with calibrated torque wrench, connector locks on audible click"
                 value={formData.key_point}
                 onChange={(e) => setFormData({ ...formData, key_point: e.target.value })}
                 className="text-xs bg-neutral-50 border-neutral-300 font-sans focus:ring-1 focus:ring-black"
@@ -1985,7 +2022,7 @@ export default function WorkInstructionsPage() {
               <div className="flex items-center justify-between">
                 <Label className="text-xs font-mono uppercase tracking-wider text-neutral-900 font-bold flex items-center gap-1.5">
                   <Camera className="w-3.5 h-3.5 text-black" />
-                  Step Reference Photos (JPG / PNG up to 10MB each)
+                  Step Reference Photos (JPG / PNG / WebP / HEIC up to 25MB each)
                 </Label>
                 <span className="text-[10px] text-neutral-500 font-mono">
                   {photoEntries.length} / 10 photos
@@ -1996,7 +2033,7 @@ export default function WorkInstructionsPage() {
                 <input
                   type="file"
                   multiple
-                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                  accept="image/jpeg,image/png,image/webp,image/jpg,image/heic,image/heif,.heic,.heif"
                   id="instruction-photos-upload"
                   onChange={handlePhotoFilesSelected}
                   className="hidden"
@@ -2057,7 +2094,7 @@ export default function WorkInstructionsPage() {
                           </button>
                         </div>
                         <Input
-                          placeholder="Optional photo caption (e.g., Alinhamento do conector principal)"
+                          placeholder="Optional photo caption (e.g., Main connector alignment)"
                           value={entry.caption}
                           onChange={(e) => handleUpdatePhotoCaption(idx, e.target.value)}
                           className="h-7 text-xs bg-white border-neutral-300"
@@ -2178,7 +2215,7 @@ export default function WorkInstructionsPage() {
                             Step Instruction *
                           </Label>
                           <Input
-                            placeholder="e.g.: Encaixar o chicote elétrico no suporte do tubo inferior"
+                            placeholder="e.g.: Route wiring harness into down-tube bracket"
                             value={step.text}
                             onChange={(e) =>
                               handleUpdateStepField(step.tempId, 'text', e.target.value)
@@ -2194,10 +2231,10 @@ export default function WorkInstructionsPage() {
                           <div className="space-y-1">
                             <Label className="text-[11px] font-mono uppercase tracking-wider text-neutral-800 font-bold flex items-center gap-1">
                               <Key className="w-3 h-3" />
-                              Key Point (Ponto de Atenção)
+                              Key Point (Attention Point)
                             </Label>
                             <Input
-                              placeholder="e.g.: Torque 12 Nm, trava no clique sonoro"
+                              placeholder="e.g.: Torque to 12 Nm, lock clicks audibly"
                               value={step.key_point}
                               onChange={(e) =>
                                 handleUpdateStepField(step.tempId, 'key_point', e.target.value)
@@ -2212,10 +2249,10 @@ export default function WorkInstructionsPage() {
                           {/* Reason */}
                           <div className="space-y-1">
                             <Label className="text-[11px] font-mono uppercase tracking-wider text-neutral-800 font-bold">
-                              Reason (Por quê?)
+                              Reason (Why?)
                             </Label>
                             <Input
-                              placeholder="e.g.: Evita vibração e folga no cubo do motor"
+                              placeholder="e.g.: Prevents vibration and play in motor hub"
                               value={step.reason}
                               onChange={(e) =>
                                 handleUpdateStepField(step.tempId, 'reason', e.target.value)
@@ -2233,7 +2270,7 @@ export default function WorkInstructionsPage() {
                           <div className="flex items-center justify-between">
                             <Label className="text-[11px] font-mono uppercase tracking-wider text-neutral-700 font-semibold flex items-center gap-1">
                               <Camera className="w-3 h-3" />
-                              Step Photo (Optional • Up to 10MB)
+                              Step Photo (Optional • Up to 25MB)
                             </Label>
                             {step.previewUrl && (
                               <button
@@ -2266,7 +2303,7 @@ export default function WorkInstructionsPage() {
                               <div>
                                 <input
                                   type="file"
-                                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                                  accept="image/jpeg,image/png,image/webp,image/jpg,image/heic,image/heif,.heic,.heif"
                                   id={`step-photo-${step.tempId}`}
                                   onChange={(e) => handleStepPhotoSelected(step.tempId, e)}
                                   className="hidden"
@@ -2281,7 +2318,7 @@ export default function WorkInstructionsPage() {
                               </div>
 
                               <Input
-                                placeholder="Photo caption (e.g.: Posição correta da abraçadeira)"
+                                placeholder="Photo caption (e.g.: Correct clamp bracket position)"
                                 value={step.photo_caption}
                                 onChange={(e) =>
                                   handleUpdateStepField(
