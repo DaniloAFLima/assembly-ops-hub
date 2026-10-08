@@ -37,19 +37,21 @@ export function printWorkInstructionPdf({
   <style>
     @page {
       size: A4 portrait;
-      margin: 14mm 14mm 16mm 14mm;
+      margin: 14mm 12mm 14mm 12mm;
     }
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
+    html, body {
+      background: #ffffff;
+      color: #0a0a0a;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: #0a0a0a;
-      background: #ffffff;
       line-height: 1.35;
-      font-size: 11pt;
+      font-size: 10.5pt;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -268,6 +270,15 @@ export function printWorkInstructionPdf({
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 14px;
+      page-break-inside: auto;
+    }
+    .twi-table thead {
+      display: table-header-group;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .twi-table tbody {
+      page-break-inside: auto;
     }
     .twi-table th {
       font-family: "SFMono-Regular", Consolas, monospace;
@@ -286,9 +297,11 @@ export function printWorkInstructionPdf({
       padding: 8px 8px;
       vertical-align: top;
       font-size: 8.5pt;
+      break-inside: avoid;
       page-break-inside: avoid;
     }
     .twi-table tr {
+      break-inside: avoid;
       page-break-inside: avoid;
     }
     .step-num-cell {
@@ -361,48 +374,66 @@ export function printWorkInstructionPdf({
     }
 
     /* Step visual photo column */
+    .step-photo-container {
+      margin-top: 6px;
+      display: inline-block;
+      max-width: 105px;
+      width: 100%;
+    }
     .step-photo-thumb {
-      max-width: 90px;
-      max-height: 65px;
-      object-fit: cover;
+      width: auto;
+      max-width: 105px;
+      height: auto;
+      object-fit: contain;
       border: 1px solid #000000;
       display: block;
-      margin-top: 4px;
+      background: #ffffff;
     }
     .step-caption {
       font-size: 6.5pt;
       color: #525252;
-      margin-top: 2px;
+      margin-top: 3px;
       line-height: 1.15;
+      word-break: break-word;
     }
 
     /* Visual Reference Gallery */
+    .gallery-section {
+      margin-top: 14px;
+      break-inside: auto;
+      page-break-inside: auto;
+    }
     .gallery-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 14px;
-      page-break-inside: avoid;
+      align-items: start;
     }
     .gallery-item {
       border: 1px solid #000000;
-      padding: 4px;
+      padding: 5px;
       background: #ffffff;
+      break-inside: avoid;
       page-break-inside: avoid;
+      display: flex;
+      flex-direction: column;
     }
     .gallery-img {
       width: 100%;
-      height: 130px;
-      object-fit: cover;
+      height: auto;
+      object-fit: contain;
       display: block;
       border-bottom: 1px solid #737373;
+      background: #ffffff;
     }
     .gallery-caption {
       font-family: "SFMono-Regular", Consolas, monospace;
       font-size: 7pt;
       color: #000000;
-      padding: 4px 2px 2px 2px;
+      padding: 5px 2px 2px 2px;
       line-height: 1.2;
+      word-break: break-word;
     }
 
     /* Footer Sign-off Block */
@@ -466,9 +497,35 @@ export function printWorkInstructionPdf({
     .no-print button:hover {
       background: #e5e5e5;
     }
+
+    /* Print media rules */
     @media print {
+      html, body {
+        width: 210mm;
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+      }
       .no-print {
         display: none !important;
+      }
+      .header,
+      .specs-grid,
+      .critical-callout,
+      .overview-box,
+      .video-ref-bar,
+      .section-title,
+      .footer-signoff {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .twi-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .gallery-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
     }
   </style>
@@ -594,8 +651,8 @@ export function printWorkInstructionPdf({
             ${
               stepPhotoUrl
                 ? `
-              <div style="margin-top: 6px;">
-                <img src="${escapeHtml(stepPhotoUrl)}" alt="Step ${st.step_number}" class="step-photo-thumb" />
+              <div class="step-photo-container">
+                <img src="${escapeHtml(stepPhotoUrl)}" alt="Step ${st.step_number}" class="step-photo-thumb" loading="eager" />
                 ${
                   st.photo_caption
                     ? `<div class="step-caption mono">${escapeHtml(st.photo_caption)}</div>`
@@ -643,7 +700,7 @@ export function printWorkInstructionPdf({
   ${
     instructionPhotos.length > 0
       ? `
-  <section style="margin-top: 14px;">
+  <section class="gallery-section">
     <div class="section-title">
       <span>Workstation Reference Photos & Calibration Checkpoints</span>
       <span class="section-sub">${instructionPhotos.length} Reference Views</span>
@@ -665,7 +722,7 @@ export function printWorkInstructionPdf({
           }
           return `
         <div class="gallery-item">
-          <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(caption)}" class="gallery-img" />
+          <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(caption)}" class="gallery-img" loading="eager" />
           <div class="gallery-caption">${escapeHtml(caption)}</div>
         </div>`
         })
@@ -692,12 +749,38 @@ export function printWorkInstructionPdf({
   </footer>
 
   <script>
-    // Automatically trigger print dialog when loaded
+    // Automatically trigger print dialog once images finish loading
     window.addEventListener('load', function() {
-      // Short delay to let any images render cleanly
+      var images = Array.prototype.slice.call(document.images);
+      var pending = images.length;
+      if (pending === 0) {
+        setTimeout(function() { window.print(); }, 250);
+        return;
+      }
+      var done = false;
+      function checkDone() {
+        if (done) return;
+        pending--;
+        if (pending <= 0) {
+          done = true;
+          setTimeout(function() { window.print(); }, 250);
+        }
+      }
+      images.forEach(function(img) {
+        if (img.complete) {
+          checkDone();
+        } else {
+          img.addEventListener('load', checkDone);
+          img.addEventListener('error', checkDone);
+        }
+      });
+      // Fallback timeout in case some image hangs
       setTimeout(function() {
-        window.print();
-      }, 350);
+        if (!done) {
+          done = true;
+          window.print();
+        }
+      }, 1500);
     });
   </script>
 </body>
