@@ -1,11 +1,61 @@
 import { workInstructionsService, instructionStepsService } from '@/services/assembly'
-import type { WorkInstruction, InstructionStep, BikeModel, Workstation } from '@/types/assembly'
+import type {
+  WorkInstruction,
+  InstructionStep,
+  BikeModel,
+  Workstation,
+  PhotoAnnotation,
+} from '@/types/assembly'
+import { getOrderedInstructionPhotos } from './workInstructionFigures'
 
 interface GeneratePdfOptions {
   instruction: WorkInstruction
   steps: InstructionStep[]
   model?: BikeModel
   station?: Workstation
+}
+
+function renderSvgAnnotations(annotations: PhotoAnnotation[]): string {
+  if (!annotations || annotations.length === 0) return ''
+
+  const svgItems = annotations
+    .map((ann) => {
+      const colorHex = ann.color === 'green' ? '#16a34a' : '#000000'
+      const strokeContrast = '#ffffff'
+
+      if (ann.type === 'circle') {
+        return `
+          <g filter="drop-shadow(0px 1px 1.5px rgba(0,0,0,0.8))">
+            <circle cx="${ann.x}" cy="${ann.y}" r="4.2" fill="none" stroke="${strokeContrast}" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+            <circle cx="${ann.x}" cy="${ann.y}" r="4.2" fill="${
+              ann.color === 'green' ? 'rgba(22, 163, 74, 0.25)' : 'rgba(0, 0, 0, 0.25)'
+            }" stroke="${colorHex}" stroke-width="0.8" vector-effect="non-scaling-stroke" />
+            <circle cx="${ann.x}" cy="${ann.y}" r="0.8" fill="${colorHex}" stroke="${strokeContrast}" stroke-width="0.3" vector-effect="non-scaling-stroke" />
+          </g>
+        `
+      }
+
+      // Arrow
+      const startX = Math.max(1, ann.x - 7)
+      const startY = Math.max(1, ann.y - 7)
+      const endX = ann.x
+      const endY = ann.y
+
+      return `
+        <g filter="drop-shadow(0px 1px 1.5px rgba(0,0,0,0.8))">
+          <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${endY}" stroke="${strokeContrast}" stroke-width="1.4" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+          <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${endY}" stroke="${colorHex}" stroke-width="0.8" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+          <polygon points="${endX},${endY} ${endX - 2.8},${endY - 0.7} ${endX - 2.2},${endY - 2.2} ${endX - 0.7},${endY - 2.8}" fill="${colorHex}" stroke="${strokeContrast}" stroke-width="0.3" vector-effect="non-scaling-stroke" />
+        </g>
+      `
+    })
+    .join('')
+
+  return `
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10;">
+      ${svgItems}
+    </svg>
+  `
 }
 
 export function printWorkInstructionPdf({
@@ -18,7 +68,11 @@ export function printWorkInstructionPdf({
   const modelYear = model?.year ? `(${model.year})` : ''
   const stationName = station?.name || 'General Assembly Workstation'
   const videoUrl = instruction.video ? workInstructionsService.getVideoUrl(instruction) : ''
-  const instructionPhotos = Array.isArray(instruction.photos) ? instruction.photos : []
+
+  // Ordered photos with sequential figure numbers and annotations
+  const orderedPhotos = getOrderedInstructionPhotos(instruction, (inst, fname) =>
+    workInstructionsService.getPhotoUrl(inst, fname),
+  )
 
   // Sort steps by step_number
   const sortedSteps = [...steps].sort((a, b) => (a.step_number || 0) - (b.step_number || 0))
@@ -411,28 +465,49 @@ export function printWorkInstructionPdf({
       align-items: start;
     }
     .gallery-item {
-      border: 1px solid #000000;
-      padding: 5px;
+      border: 1.5px solid #000000;
+      padding: 6px;
       background: #ffffff;
       break-inside: avoid;
       page-break-inside: avoid;
       display: flex;
       flex-direction: column;
     }
+    .gallery-badge {
+      display: inline-block;
+      background: #000000;
+      color: #ffffff;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 7.5pt;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 2px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      align-self: flex-start;
+    }
+    .gallery-img-wrapper {
+      position: relative;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #737373;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .gallery-img {
       width: 100%;
       height: auto;
       object-fit: contain;
       display: block;
-      border-bottom: 1px solid #737373;
       background: #ffffff;
     }
     .gallery-caption {
       font-family: "SFMono-Regular", Consolas, monospace;
-      font-size: 7pt;
+      font-size: 7.5pt;
       color: #000000;
       padding: 5px 2px 2px 2px;
-      line-height: 1.2;
+      line-height: 1.25;
       word-break: break-word;
     }
 
@@ -698,32 +773,28 @@ export function printWorkInstructionPdf({
 
   <!-- Visual Reference Gallery (Photos attached to work instruction) -->
   ${
-    instructionPhotos.length > 0
+    orderedPhotos.length > 0
       ? `
   <section class="gallery-section">
     <div class="section-title">
-      <span>Workstation Reference Photos & Calibration Checkpoints</span>
-      <span class="section-sub">${instructionPhotos.length} Reference Views</span>
+      <span>Numbered Reference Figures & Technical Details</span>
+      <span class="section-sub">${orderedPhotos.length} Technical Figures (Figure 1 – Figure ${orderedPhotos.length})</span>
     </div>
     <div class="gallery-grid">
-      ${instructionPhotos
-        .map((fname, idx) => {
-          const photoUrl = workInstructionsService.getPhotoUrl(instruction, fname)
-          let caption = `Figure ${idx + 1}`
-          if (instruction.photo_captions) {
-            if (Array.isArray(instruction.photo_captions)) {
-              caption = instruction.photo_captions[idx] || caption
-            } else if (typeof instruction.photo_captions === 'object') {
-              caption =
-                (instruction.photo_captions as Record<string, string>)[fname] ||
-                (instruction.photo_captions as Record<string, string>)[String(idx)] ||
-                caption
-            }
-          }
+      ${orderedPhotos
+        .map((fig) => {
           return `
         <div class="gallery-item">
-          <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(caption)}" class="gallery-img" loading="eager" />
-          <div class="gallery-caption">${escapeHtml(caption)}</div>
+          <span class="gallery-badge">${escapeHtml(fig.figureLabel)}</span>
+          <div class="gallery-img-wrapper">
+            <img src="${escapeHtml(fig.url)}" alt="${escapeHtml(fig.figureLabel)}" class="gallery-img" loading="eager" />
+            ${renderSvgAnnotations(fig.annotations)}
+          </div>
+          ${
+            fig.caption
+              ? `<div class="gallery-caption"><strong>${escapeHtml(fig.figureLabel)}:</strong> ${escapeHtml(fig.caption)}</div>`
+              : `<div class="gallery-caption" style="color: #666;">${escapeHtml(fig.figureLabel)}</div>`
+          }
         </div>`
         })
         .join('')}

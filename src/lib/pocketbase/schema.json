@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-08T05:18:02.414Z",
+  "generatedAt": "2026-10-15T05:30:12.559Z",
   "collections": [
     {
       "name": "users",
@@ -1057,6 +1057,18 @@
         },
         {
           "name": "photo_captions",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "photo_order",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "photo_annotations",
           "type": "json",
           "required": false,
           "system": false

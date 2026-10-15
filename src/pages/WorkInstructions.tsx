@@ -27,6 +27,7 @@ import {
   Image as ImageIcon,
   Key,
   Flame,
+  Tag,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import {
@@ -63,6 +64,12 @@ import { Progress } from '@/components/ui/progress'
 import { useToast } from '@/hooks/use-toast'
 
 import { compressAndNormalizeImage, isHeicFile } from '@/lib/imageCompression'
+import {
+  getOrderedInstructionPhotos,
+  type OrderedInstructionPhoto,
+} from '@/lib/workInstructionFigures'
+import { PhotoAnnotationOverlay } from '@/components/PhotoAnnotationOverlay'
+import { StepTextWithFigureLinks } from '@/components/StepTextWithFigureLinks'
 
 // Max video upload size: 50MB; Max photo upload size: 25MB (compressed on client before upload)
 const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024 // 50MB
@@ -74,6 +81,7 @@ interface PhotoEntry {
   previewUrl: string
   existingFilename?: string
   caption: string
+  annotations?: import('@/types/assembly').PhotoAnnotation[]
 }
 
 export interface ModalStepEntry {
@@ -148,7 +156,16 @@ export default function WorkInstructionsPage() {
     url: string
     caption?: string
     title?: string
+    figureLabel?: string
+    annotations?: import('@/types/assembly').PhotoAnnotation[]
+    // If opened from edit modal with capability to edit markers:
+    photoIndex?: number
+    isEditable?: boolean
   } | null>(null)
+
+  // Annotation tool controls for lightbox editing
+  const [annotationType, setAnnotationType] = useState<'arrow' | 'circle'>('arrow')
+  const [annotationColor, setAnnotationColor] = useState<'black' | 'green'>('green')
 
   // Delete modal state
   const [deleteTarget, setDeleteTarget] = useState<WorkInstruction | null>(null)
@@ -314,7 +331,7 @@ export default function WorkInstructionsPage() {
     }
   }
 
-  // Photos helper: handle adding new photos from device with client-side compression & HEIC support
+  // Photos helper: handle adding new photos from device with client-side compression & HEIC support (up to 20 photos)
   const handlePhotoFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setPhotoError(null)
     const files = Array.from(e.target.files || [])
@@ -341,6 +358,7 @@ export default function WorkInstructionsPage() {
           file: processedFile,
           previewUrl: URL.createObjectURL(processedFile),
           caption: '',
+          annotations: [],
         })
       } catch (procErr) {
         console.warn('Image processing fallback to raw file:', procErr)
@@ -348,11 +366,12 @@ export default function WorkInstructionsPage() {
           file: f,
           previewUrl: URL.createObjectURL(f),
           caption: '',
+          annotations: [],
         })
       }
     }
 
-    setPhotoEntries((prev) => [...prev, ...newEntries].slice(0, 10))
+    setPhotoEntries((prev) => [...prev, ...newEntries].slice(0, 20))
     e.target.value = ''
   }
 
@@ -360,10 +379,74 @@ export default function WorkInstructionsPage() {
     setPhotoEntries((prev) => prev.filter((_, idx) => idx !== index))
   }
 
+  const handleMovePhotoEntry = (index: number, direction: 'up' | 'down') => {
+    setPhotoEntries((prev) => {
+      if (direction === 'up' && index === 0) return prev
+      if (direction === 'down' && index === prev.length - 1) return prev
+      const targetIndex = direction === 'up' ? index - 1 : index + 1
+      const copy = [...prev]
+      const temp = copy[index]
+      copy[index] = copy[targetIndex]
+      copy[targetIndex] = temp
+      return copy
+    })
+  }
+
   const handleUpdatePhotoCaption = (index: number, caption: string) => {
     setPhotoEntries((prev) =>
       prev.map((entry, idx) => (idx === index ? { ...entry, caption } : entry)),
     )
+  }
+
+  const handleAddPhotoAnnotation = (
+    photoIdx: number,
+    annotation: Omit<import('@/types/assembly').PhotoAnnotation, 'id'>,
+  ) => {
+    const newAnn: import('@/types/assembly').PhotoAnnotation = {
+      ...annotation,
+      id: 'ann_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    }
+
+    setPhotoEntries((prev) =>
+      prev.map((entry, idx) =>
+        idx === photoIdx
+          ? {
+              ...entry,
+              annotations: [...(entry.annotations || []), newAnn],
+            }
+          : entry,
+      ),
+    )
+
+    // Also update current lightbox view
+    setLightboxPhoto((prev) => {
+      if (!prev || prev.photoIndex !== photoIdx) return prev
+      return {
+        ...prev,
+        annotations: [...(prev.annotations || []), newAnn],
+      }
+    })
+  }
+
+  const handleRemovePhotoAnnotation = (photoIdx: number, annId: string) => {
+    setPhotoEntries((prev) =>
+      prev.map((entry, idx) =>
+        idx === photoIdx
+          ? {
+              ...entry,
+              annotations: (entry.annotations || []).filter((a) => a.id !== annId),
+            }
+          : entry,
+      ),
+    )
+
+    setLightboxPhoto((prev) => {
+      if (!prev || prev.photoIndex !== photoIdx) return prev
+      return {
+        ...prev,
+        annotations: (prev.annotations || []).filter((a) => a.id !== annId),
+      }
+    })
   }
 
   // =========================================================================
@@ -586,28 +669,16 @@ export default function WorkInstructionsPage() {
     setStepError(null)
     setUploadProgress(0)
 
-    // Parse existing photos & captions
-    const existingEntries: PhotoEntry[] = []
-    if (Array.isArray(item.photos)) {
-      item.photos.forEach((fname, idx) => {
-        let caption = ''
-        if (item.photo_captions) {
-          if (Array.isArray(item.photo_captions)) {
-            caption = item.photo_captions[idx] || ''
-          } else if (typeof item.photo_captions === 'object') {
-            caption =
-              (item.photo_captions as Record<string, string>)[fname] ||
-              (item.photo_captions as Record<string, string>)[String(idx)] ||
-              ''
-          }
-        }
-        existingEntries.push({
-          existingFilename: fname,
-          previewUrl: workInstructionsService.getPhotoUrl(item, fname),
-          caption,
-        })
-      })
-    }
+    // Parse existing photos & captions using ordered instruction photos helper
+    const ordered = getOrderedInstructionPhotos(item, (inst, fname) =>
+      workInstructionsService.getPhotoUrl(inst, fname),
+    )
+    const existingEntries: PhotoEntry[] = ordered.map((fig) => ({
+      existingFilename: fig.filename,
+      previewUrl: fig.url,
+      caption: fig.caption,
+      annotations: fig.annotations,
+    }))
     setPhotoEntries(existingEntries)
 
     // Load steps for this instruction
@@ -696,41 +767,47 @@ export default function WorkInstructionsPage() {
         payloadFormData.append('video', videoFile)
       }
 
-      // Handle photos and captions
-      // Map of captions: dictionary with existing filename or generated index
+      // Handle photos, captions, ordering, and annotations
       const captionsMap: Record<string, string> = {}
+      const annotationsMap: Record<string, import('@/types/assembly').PhotoAnnotation[]> = {}
+      const photoOrderList: string[] = []
 
-      // In PocketBase, if editing, we need to handle existing photos vs new file uploads
-      // In PocketBase file fields (multiple): appending new File objects will add them.
-      // If we want to keep specific existing files, we append them by filename or handle deletion.
+      // In PocketBase, if editing, remove deleted photos
       if (editingInstruction) {
         const existingFnamesToKeep = photoEntries
           .filter((p) => p.existingFilename)
           .map((p) => p.existingFilename!)
 
-        // If some existing files were deleted by user, send the remaining ones
         if (Array.isArray(editingInstruction.photos)) {
           for (const oldFname of editingInstruction.photos) {
             if (!existingFnamesToKeep.includes(oldFname)) {
-              // In PocketBase, setting photos- = filename removes that specific file
               payloadFormData.append('photos-', oldFname)
             }
           }
         }
       }
 
-      // Append new photo files
+      // Append new photo files and build captions & annotations map
       photoEntries.forEach((entry, idx) => {
         if (entry.file) {
           payloadFormData.append('photos', entry.file)
         }
+        if (entry.existingFilename) {
+          photoOrderList.push(entry.existingFilename)
+        }
+
         const key = entry.existingFilename || entry.file?.name || String(idx)
         if (entry.caption.trim()) {
           captionsMap[key] = entry.caption.trim()
         }
+        if (entry.annotations && entry.annotations.length > 0) {
+          annotationsMap[key] = entry.annotations
+        }
       })
 
       payloadFormData.append('photo_captions', JSON.stringify(captionsMap))
+      payloadFormData.append('photo_order', JSON.stringify(photoOrderList))
+      payloadFormData.append('photo_annotations', JSON.stringify(annotationsMap))
 
       setUploadProgress(40)
 
@@ -1233,10 +1310,27 @@ export default function WorkInstructionsPage() {
 
                               {/* Step Content: Text + TWI Key Point + Reason */}
                               <div className="flex-1 space-y-2.5 min-w-0">
-                                {/* Short one-phrase instruction of what to do */}
+                                {/* Short one-phrase instruction of what to do with clickable Figure chips */}
                                 <div className="space-y-0.5">
                                   <p className="text-sm md:text-base font-bold text-neutral-900 leading-snug">
-                                    {st.text}
+                                    <StepTextWithFigureLinks
+                                      text={st.text}
+                                      availableFigures={getOrderedInstructionPhotos(
+                                        activeVideoInstruction,
+                                        (inst, fname) =>
+                                          workInstructionsService.getPhotoUrl(inst, fname),
+                                      )}
+                                      onOpenFigure={(fig) =>
+                                        setLightboxPhoto({
+                                          url: fig.url,
+                                          caption: fig.caption,
+                                          title: `${activeVideoInstruction.title} • ${fig.figureLabel}`,
+                                          figureLabel: fig.figureLabel,
+                                          annotations: fig.annotations,
+                                          isEditable: false,
+                                        })
+                                      }
+                                    />
                                   </p>
                                 </div>
 
@@ -1325,78 +1419,77 @@ export default function WorkInstructionsPage() {
                     </div>
                   )}
 
-                  {/* Multiple Photos Gallery / Miniatures */}
+                  {/* Multiple Photos Gallery / Numbered Figures with Badges & Markers */}
                   {Array.isArray(activeVideoInstruction.photos) &&
-                    activeVideoInstruction.photos.length > 0 && (
-                      <div className="col-span-1 md:col-span-3 pt-3 border-t border-neutral-200 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] text-neutral-500 uppercase tracking-wider font-bold flex items-center gap-1.5">
-                            <Camera className="w-3.5 h-3.5 text-black" />
-                            Reference Photos & Zoom Inspection (
-                            {activeVideoInstruction.photos.length})
-                          </span>
-                          <span className="text-[10px] text-neutral-400 font-mono">
-                            Click photo to enlarge
-                          </span>
-                        </div>
+                    activeVideoInstruction.photos.length > 0 &&
+                    (() => {
+                      const orderedActivePhotos = getOrderedInstructionPhotos(
+                        activeVideoInstruction,
+                        (inst, fname) => workInstructionsService.getPhotoUrl(inst, fname),
+                      )
 
-                        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
-                          {activeVideoInstruction.photos.map((fname, pIdx) => {
-                            const photoUrl = workInstructionsService.getPhotoUrl(
-                              activeVideoInstruction,
-                              fname,
-                            )
-                            let caption = ''
-                            if (activeVideoInstruction.photo_captions) {
-                              if (Array.isArray(activeVideoInstruction.photo_captions)) {
-                                caption = activeVideoInstruction.photo_captions[pIdx] || ''
-                              } else if (
-                                typeof activeVideoInstruction.photo_captions === 'object'
-                              ) {
-                                caption =
-                                  (activeVideoInstruction.photo_captions as Record<string, string>)[
-                                    fname
-                                  ] ||
-                                  (activeVideoInstruction.photo_captions as Record<string, string>)[
-                                    String(pIdx)
-                                  ] ||
-                                  ''
-                              }
-                            }
+                      return (
+                        <div className="col-span-1 md:col-span-3 pt-3 border-t border-neutral-200 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] text-neutral-500 uppercase tracking-wider font-bold flex items-center gap-1.5">
+                              <Camera className="w-3.5 h-3.5 text-black" />
+                              Technical Figures Gallery ({orderedActivePhotos.length})
+                            </span>
+                            <span className="text-[10px] text-neutral-400 font-mono">
+                              Numbered Figure 1 to {orderedActivePhotos.length} • Click to enlarge
+                            </span>
+                          </div>
 
-                            return (
-                              <button
-                                key={fname || pIdx}
-                                type="button"
-                                onClick={() =>
-                                  setLightboxPhoto({
-                                    url: photoUrl,
-                                    caption,
-                                    title: activeVideoInstruction.title,
-                                  })
-                                }
-                                className="group relative aspect-square rounded-lg border border-neutral-300 overflow-hidden bg-neutral-100 hover:border-black transition focus:outline-none focus:ring-2 focus:ring-black text-left flex flex-col"
-                              >
-                                <img
-                                  src={photoUrl}
-                                  alt={caption || `Step reference ${pIdx + 1}`}
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                                  loading="lazy"
-                                />
-                                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                  <Maximize2 className="w-4 h-4 text-white" />
-                                </div>
-                                {caption && (
-                                  <span className="absolute bottom-0 inset-x-0 bg-black/80 text-white text-[9px] font-sans px-1.5 py-0.5 truncate">
-                                    {caption}
+                          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                            {orderedActivePhotos.map((fig) => {
+                              return (
+                                <button
+                                  key={fig.filename || fig.figureNumber}
+                                  type="button"
+                                  onClick={() =>
+                                    setLightboxPhoto({
+                                      url: fig.url,
+                                      caption: fig.caption,
+                                      title: `${activeVideoInstruction.title} • ${fig.figureLabel}`,
+                                      figureLabel: fig.figureLabel,
+                                      annotations: fig.annotations,
+                                      isEditable: false,
+                                    })
+                                  }
+                                  className="group relative aspect-square rounded-lg border border-neutral-300 overflow-hidden bg-neutral-100 hover:border-black transition focus:outline-none focus:ring-2 focus:ring-black text-left flex flex-col"
+                                >
+                                  <img
+                                    src={fig.url}
+                                    alt={fig.caption || fig.figureLabel}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                    loading="lazy"
+                                  />
+                                  {/* Annotation overlay preview on miniature */}
+                                  {fig.annotations.length > 0 && (
+                                    <div className="absolute inset-0 pointer-events-none">
+                                      <PhotoAnnotationOverlay annotations={fig.annotations} />
+                                    </div>
+                                  )}
+                                  {/* Figure Badge */}
+                                  <span className="absolute top-1 left-1 bg-black text-white text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shadow-sm z-10">
+                                    {fig.figureLabel}
                                   </span>
-                                )}
-                              </button>
-                            )
-                          })}
+
+                                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <Maximize2 className="w-4 h-4 text-white" />
+                                  </div>
+                                  {fig.caption && (
+                                    <span className="absolute bottom-0 inset-x-0 bg-black/85 text-white text-[9px] font-sans px-1.5 py-0.5 truncate">
+                                      {fig.caption}
+                                    </span>
+                                  )}
+                                </button>
+                              )
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )
+                    })()}
                 </div>
               </CardContent>
             </Card>
@@ -1527,18 +1620,30 @@ export default function WorkInstructionsPage() {
                             <h4 className="text-sm font-bold text-neutral-900 group-hover:underline line-clamp-2">
                               {item.title}
                             </h4>
-                            {(stepsByInstructionId.get(item.id)?.length || 0) > 0 && (
-                              <Badge
-                                variant="outline"
-                                className="bg-neutral-100 text-neutral-900 border-neutral-300 text-[10px] font-mono font-semibold py-0 px-1.5"
-                              >
-                                <ListOrdered className="w-3 h-3 mr-1" />
-                                {stepsByInstructionId.get(item.id)!.length}{' '}
-                                {stepsByInstructionId.get(item.id)!.length === 1
-                                  ? 'Numbered Step'
-                                  : 'Numbered Steps'}
-                              </Badge>
-                            )}
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {(stepsByInstructionId.get(item.id)?.length || 0) > 0 && (
+                                <Badge
+                                  variant="outline"
+                                  className="bg-neutral-100 text-neutral-900 border-neutral-300 text-[10px] font-mono font-semibold py-0 px-1.5"
+                                >
+                                  <ListOrdered className="w-3 h-3 mr-1" />
+                                  {stepsByInstructionId.get(item.id)!.length}{' '}
+                                  {stepsByInstructionId.get(item.id)!.length === 1
+                                    ? 'Numbered Step'
+                                    : 'Numbered Steps'}
+                                </Badge>
+                              )}
+                              {Array.isArray(item.photos) && item.photos.length > 0 && (
+                                <Badge
+                                  variant="outline"
+                                  className="bg-neutral-100 text-black border-neutral-300 text-[10px] font-mono font-semibold py-0 px-1.5"
+                                >
+                                  <Camera className="w-3 h-3 mr-1" />
+                                  {item.photos.length}{' '}
+                                  {item.photos.length === 1 ? 'Figure' : 'Figures'}
+                                </Badge>
+                              )}
+                            </div>
                           </div>
                           {isLeadOrAbove && (
                             <button
@@ -1568,28 +1673,39 @@ export default function WorkInstructionsPage() {
                         </p>
                       </div>
                       {/* Thumbnail mini photo preview row if item has photos */}
-                      {Array.isArray(item.photos) && item.photos.length > 0 && (
-                        <div className="flex items-center gap-1.5 pt-1 overflow-x-auto">
-                          {item.photos.slice(0, 4).map((fname, idx) => (
-                            <div
-                              key={idx}
-                              className="w-7 h-7 rounded border border-neutral-300 overflow-hidden bg-neutral-100 shrink-0"
-                            >
-                              <img
-                                src={workInstructionsService.getPhotoUrl(item, fname)}
-                                alt=""
-                                className="w-full h-full object-cover"
-                                loading="lazy"
-                              />
+                      {Array.isArray(item.photos) &&
+                        item.photos.length > 0 &&
+                        (() => {
+                          const orderedMini = getOrderedInstructionPhotos(item, (inst, fname) =>
+                            workInstructionsService.getPhotoUrl(inst, fname),
+                          )
+                          return (
+                            <div className="flex items-center gap-1.5 pt-1 overflow-x-auto">
+                              {orderedMini.slice(0, 4).map((fig) => (
+                                <div
+                                  key={fig.filename || fig.figureNumber}
+                                  className="relative w-8 h-8 rounded border border-neutral-300 overflow-hidden bg-neutral-100 shrink-0 group/mini"
+                                  title={fig.figureLabel}
+                                >
+                                  <img
+                                    src={fig.url}
+                                    alt={fig.figureLabel}
+                                    className="w-full h-full object-cover"
+                                    loading="lazy"
+                                  />
+                                  <span className="absolute bottom-0 inset-x-0 bg-black/80 text-white text-[7px] font-mono text-center leading-tight">
+                                    F{fig.figureNumber}
+                                  </span>
+                                </div>
+                              ))}
+                              {orderedMini.length > 4 && (
+                                <span className="text-[10px] font-mono text-neutral-500">
+                                  +{orderedMini.length - 4}
+                                </span>
+                              )}
                             </div>
-                          ))}
-                          {item.photos.length > 4 && (
-                            <span className="text-[10px] font-mono text-neutral-500">
-                              +{item.photos.length - 4}
-                            </span>
-                          )}
-                        </div>
-                      )}
+                          )
+                        })()}
 
                       <div className="pt-3 border-t border-neutral-200 flex items-center justify-between text-[11px] font-mono text-neutral-600">
                         <span className="truncate max-w-[170px] font-semibold text-neutral-800">
@@ -1763,7 +1879,8 @@ export default function WorkInstructionsPage() {
                                   className="bg-neutral-100 text-black border-neutral-400 font-mono text-[10px] flex items-center gap-1"
                                 >
                                   <Camera className="w-3 h-3" />
-                                  {item.photos.length} photos
+                                  {item.photos.length}{' '}
+                                  {item.photos.length === 1 ? 'figure' : 'figures'}
                                 </Badge>
                               )}
                             </div>
@@ -2054,15 +2171,21 @@ export default function WorkInstructionsPage() {
               )}
             </div>
 
-            {/* Photos Upload & Gallery Section */}
+            {/* Photos Upload, Re-order, and Figures Section (Up to 20 photos) */}
             <div className="space-y-3 pt-3 border-t border-neutral-200">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-mono uppercase tracking-wider text-neutral-900 font-bold flex items-center gap-1.5">
-                  <Camera className="w-3.5 h-3.5 text-black" />
-                  Step Reference Photos (JPG / PNG / WebP / HEIC up to 25MB each)
-                </Label>
-                <span className="text-[10px] text-neutral-500 font-mono">
-                  {photoEntries.length} / 10 photos
+                <div>
+                  <Label className="text-xs font-mono uppercase tracking-wider text-neutral-900 font-bold flex items-center gap-1.5">
+                    <Camera className="w-3.5 h-3.5 text-black" />
+                    Numbered Technical Figures (Figure 1, Figure 2...)
+                  </Label>
+                  <p className="text-[10px] text-neutral-500 font-mono">
+                    Reorder photos to change Figure numbers automatically. Click image to add arrows
+                    or circles.
+                  </p>
+                </div>
+                <span className="text-[10px] text-neutral-600 font-mono font-bold bg-neutral-100 px-2 py-0.5 rounded border border-neutral-300">
+                  {photoEntries.length} / 20 photos
                 </span>
               </div>
 
@@ -2074,20 +2197,20 @@ export default function WorkInstructionsPage() {
                   id="instruction-photos-upload"
                   onChange={handlePhotoFilesSelected}
                   className="hidden"
-                  disabled={photoEntries.length >= 10}
+                  disabled={photoEntries.length >= 20}
                 />
                 <label
                   htmlFor="instruction-photos-upload"
                   className={`cursor-pointer flex flex-col items-center justify-center space-y-1 ${
-                    photoEntries.length >= 10 ? 'opacity-50 pointer-events-none' : ''
+                    photoEntries.length >= 20 ? 'opacity-50 pointer-events-none' : ''
                   }`}
                 >
                   <ImageIcon className="w-5 h-5 text-neutral-500" />
                   <span className="text-xs font-mono text-neutral-900 font-semibold underline">
-                    Select mobile photos or take camera snapshot
+                    Select mobile photos or take camera snapshot (Up to 20)
                   </span>
                   <span className="text-[10px] text-neutral-400 font-mono">
-                    Upload multiple photos showing component alignment, wiring clips, torque marks
+                    Upload up to 20 reference views (max 25MB each). Automatic client compression.
                   </span>
                 </label>
               </div>
@@ -2099,46 +2222,143 @@ export default function WorkInstructionsPage() {
                 </div>
               )}
 
-              {/* List of staged/existing photos with caption inputs */}
+              {/* List of staged/existing photos with reorder controls and Figure badges */}
               {photoEntries.length > 0 && (
                 <div className="space-y-2.5 pt-1">
-                  {photoEntries.map((entry, idx) => (
-                    <div
-                      key={entry.existingFilename || idx}
-                      className="flex items-center gap-3 p-2 bg-neutral-50 rounded-lg border border-neutral-200 text-xs"
-                    >
-                      <div className="w-14 h-14 rounded border border-neutral-300 overflow-hidden bg-black shrink-0 relative">
-                        <img
-                          src={entry.previewUrl}
-                          alt="Staged"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
+                  {photoEntries.map((entry, idx) => {
+                    const figNum = idx + 1
+                    const hasAnnotations = (entry.annotations || []).length > 0
 
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-mono text-neutral-500 uppercase">
-                            Photo #{idx + 1}{' '}
-                            {entry.existingFilename ? '(Saved)' : `(${entry.file?.name || 'New'})`}
-                          </span>
-                          <button
+                    return (
+                      <div
+                        key={
+                          entry.existingFilename
+                            ? `exist_${entry.existingFilename}_${idx}`
+                            : `new_${idx}`
+                        }
+                        className="flex items-center gap-3 p-2.5 bg-neutral-50 rounded-lg border border-neutral-200 text-xs hover:border-neutral-300 transition"
+                      >
+                        {/* Reorder Buttons Up / Down */}
+                        <div className="flex flex-col gap-1 shrink-0">
+                          <Button
                             type="button"
-                            onClick={() => handleRemovePhotoEntry(idx)}
-                            className="text-neutral-400 hover:text-red-600 p-0.5 transition"
-                            title="Remove photo"
+                            variant="ghost"
+                            size="sm"
+                            disabled={idx === 0}
+                            onClick={() => handleMovePhotoEntry(idx, 'up')}
+                            className="h-6 w-6 p-0 text-neutral-600 hover:text-black hover:bg-neutral-200 disabled:opacity-25"
+                            title="Move Figure up"
                           >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
+                            <ArrowUp className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={idx === photoEntries.length - 1}
+                            onClick={() => handleMovePhotoEntry(idx, 'down')}
+                            className="h-6 w-6 p-0 text-neutral-600 hover:text-black hover:bg-neutral-200 disabled:opacity-25"
+                            title="Move Figure down"
+                          >
+                            <ArrowDown className="w-3 h-3" />
+                          </Button>
                         </div>
-                        <Input
-                          placeholder="Optional photo caption (e.g., Main connector alignment)"
-                          value={entry.caption}
-                          onChange={(e) => handleUpdatePhotoCaption(idx, e.target.value)}
-                          className="h-7 text-xs bg-white border-neutral-300"
-                        />
+
+                        {/* Thumbnail with overlay + Figure Number Badge */}
+                        <div
+                          className="relative w-16 h-16 rounded border border-neutral-300 overflow-hidden bg-black shrink-0 cursor-pointer group"
+                          onClick={() =>
+                            setLightboxPhoto({
+                              url: entry.previewUrl,
+                              caption: entry.caption,
+                              title: `Figure ${figNum} (Edit Visual Markings)`,
+                              figureLabel: `Figure ${figNum}`,
+                              annotations: entry.annotations || [],
+                              photoIndex: idx,
+                              isEditable: true,
+                            })
+                          }
+                          title="Click to view enlarged and add arrows or circle markers"
+                        >
+                          <img
+                            src={entry.previewUrl}
+                            alt={`Figure ${figNum}`}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          />
+                          {/* Mini annotation overlay */}
+                          {hasAnnotations && (
+                            <div className="absolute inset-0 pointer-events-none">
+                              <PhotoAnnotationOverlay annotations={entry.annotations || []} />
+                            </div>
+                          )}
+                          <span className="absolute top-0.5 left-0.5 bg-black/85 text-white font-mono text-[9px] font-bold px-1 rounded shadow-xs">
+                            Fig. {figNum}
+                          </span>
+                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <Tag className="w-3.5 h-3.5 text-white" />
+                          </div>
+                        </div>
+
+                        {/* Figure Details: Title, Caption Input, Marker Hint */}
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <Badge className="bg-black text-white font-mono text-[10px] font-bold py-0 px-1.5">
+                                Figure {figNum}
+                              </Badge>
+                              <span className="text-[10px] font-mono text-neutral-500">
+                                {entry.existingFilename
+                                  ? '(Saved in DB)'
+                                  : `(${entry.file?.name || 'New'})`}
+                              </span>
+                              {hasAnnotations && (
+                                <Badge
+                                  variant="outline"
+                                  className="text-[9px] font-mono border-green-600 text-green-700 bg-green-50 py-0 px-1"
+                                >
+                                  {entry.annotations?.length} marker
+                                  {entry.annotations?.length === 1 ? '' : 's'}
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setLightboxPhoto({
+                                    url: entry.previewUrl,
+                                    caption: entry.caption,
+                                    title: `Figure ${figNum} (Edit Visual Markings)`,
+                                    figureLabel: `Figure ${figNum}`,
+                                    annotations: entry.annotations || [],
+                                    photoIndex: idx,
+                                    isEditable: true,
+                                  })
+                                }
+                                className="text-[10px] font-mono font-semibold text-neutral-700 hover:text-black underline px-1 py-0.5 rounded hover:bg-neutral-200 transition"
+                              >
+                                Mark/Tag Figure
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRemovePhotoEntry(idx)}
+                                className="text-neutral-400 hover:text-red-600 p-0.5 transition"
+                                title="Remove photo"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                          <Input
+                            placeholder={`Caption for Figure ${figNum} (e.g., Central pivot locking pin)`}
+                            value={entry.caption}
+                            onChange={(e) => handleUpdatePhotoCaption(idx, e.target.value)}
+                            className="h-7 text-xs bg-white border-neutral-300 font-sans"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </div>
@@ -2246,13 +2466,21 @@ export default function WorkInstructionsPage() {
                           </div>
                         </div>
 
-                        {/* Step Text: Short one-phrase instruction */}
+                        {/* Step Text: Short one-phrase instruction with Figure quick-reference hint */}
                         <div className="space-y-1">
-                          <Label className="text-[11px] font-mono uppercase tracking-wider text-neutral-800 font-bold">
-                            Step Instruction *
-                          </Label>
+                          <div className="flex items-center justify-between">
+                            <Label className="text-[11px] font-mono uppercase tracking-wider text-neutral-800 font-bold">
+                              Step Instruction *
+                            </Label>
+                            {/* Figure Available Hint & Quick Insert */}
+                            {photoEntries.length > 0 && (
+                              <span className="text-[10px] font-mono text-neutral-500">
+                                Tip: type or click "Figure 1", "Figure 2" to link photo
+                              </span>
+                            )}
+                          </div>
                           <Input
-                            placeholder="e.g.: Route wiring harness into down-tube bracket"
+                            placeholder="e.g.: Hang frame onto suspension hook as per Figure 1"
                             value={step.text}
                             onChange={(e) =>
                               handleUpdateStepField(step.tempId, 'text', e.target.value)
@@ -2260,6 +2488,41 @@ export default function WorkInstructionsPage() {
                             className="h-8 text-xs bg-white border-neutral-300 font-sans"
                             required
                           />
+
+                          {/* Quick Figure Reference Chips: insert when clicking */}
+                          {photoEntries.length > 0 && (
+                            <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                              <span className="text-[10px] font-mono text-neutral-400">
+                                Insert Figure:
+                              </span>
+                              {photoEntries.map((_, pIdx) => {
+                                const figTag = `Figure ${pIdx + 1}`
+                                const alreadyIncluded = step.text
+                                  .toLowerCase()
+                                  .includes(figTag.toLowerCase())
+                                return (
+                                  <button
+                                    key={pIdx}
+                                    type="button"
+                                    onClick={() => {
+                                      const newText = step.text.trim()
+                                        ? `${step.text.trim()} (as per ${figTag})`
+                                        : `Execute step as per ${figTag}`
+                                      handleUpdateStepField(step.tempId, 'text', newText)
+                                    }}
+                                    className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition border ${
+                                      alreadyIncluded
+                                        ? 'bg-black text-white border-black font-bold'
+                                        : 'bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-100 hover:text-black'
+                                    }`}
+                                    title={`Click to append reference to Figure ${pIdx + 1}`}
+                                  >
+                                    +{figTag}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          )}
                         </div>
 
                         {/* TWI Key Point & Reason Grid */}
@@ -2414,29 +2677,138 @@ export default function WorkInstructionsPage() {
       </Dialog>
 
       {/* ========================================================================= */}
-      {/* LIGHTBOX: ENLARGED PHOTO PREVIEW                                         */}
+      {/* LIGHTBOX: ENLARGED PHOTO PREVIEW & ANNOTATION VIEWER / EDITOR            */}
       {/* ========================================================================= */}
       <Dialog open={!!lightboxPhoto} onOpenChange={(open) => !open && setLightboxPhoto(null)}>
-        <DialogContent className="max-w-4xl p-2 sm:p-4 bg-neutral-950 border-neutral-800 text-white">
-          <DialogHeader className="px-2 pt-2 pb-0 flex flex-row items-center justify-between">
-            <DialogTitle className="text-sm font-mono font-bold text-neutral-200">
-              {lightboxPhoto?.title || 'Instruction Photo Detail'}
-            </DialogTitle>
+        <DialogContent className="max-w-4xl p-3 sm:p-4 bg-neutral-950 border-neutral-800 text-white">
+          <DialogHeader className="px-1 pt-1 pb-2 flex flex-row items-center justify-between border-b border-neutral-850">
+            <div className="flex items-center gap-2">
+              {lightboxPhoto?.figureLabel && (
+                <Badge className="bg-white text-black font-mono font-bold text-xs">
+                  {lightboxPhoto.figureLabel}
+                </Badge>
+              )}
+              <DialogTitle className="text-sm font-mono font-bold text-neutral-200">
+                {lightboxPhoto?.title || 'Instruction Technical Figure'}
+              </DialogTitle>
+            </div>
           </DialogHeader>
+
+          {/* Marker Tool Bar (only in supervisor edit mode) */}
+          {lightboxPhoto?.isEditable && lightboxPhoto.photoIndex !== undefined && (
+            <div className="my-2 py-2 px-3 bg-neutral-900 border border-neutral-800 rounded-lg flex items-center justify-between flex-wrap gap-2 text-xs font-mono">
+              <div className="flex items-center gap-3">
+                <span className="text-neutral-400 font-bold uppercase text-[10px]">
+                  Marker Tool:
+                </span>
+                <div className="flex items-center gap-1 bg-black p-0.5 rounded border border-neutral-700">
+                  <button
+                    type="button"
+                    onClick={() => setAnnotationType('arrow')}
+                    className={`px-2 py-1 rounded text-xs transition ${
+                      annotationType === 'arrow'
+                        ? 'bg-neutral-800 text-white font-bold'
+                        : 'text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    Arrow ➔
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAnnotationType('circle')}
+                    className={`px-2 py-1 rounded text-xs transition ${
+                      annotationType === 'circle'
+                        ? 'bg-neutral-800 text-white font-bold'
+                        : 'text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    Circle ⭘
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1 bg-black p-0.5 rounded border border-neutral-700">
+                  <button
+                    type="button"
+                    onClick={() => setAnnotationColor('green')}
+                    className={`px-2 py-1 rounded text-xs flex items-center gap-1.5 transition ${
+                      annotationColor === 'green'
+                        ? 'bg-neutral-800 text-green-400 font-bold'
+                        : 'text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full bg-green-500 inline-block" />
+                    Green
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAnnotationColor('black')}
+                    className={`px-2 py-1 rounded text-xs flex items-center gap-1.5 transition ${
+                      annotationColor === 'black'
+                        ? 'bg-neutral-800 text-white font-bold'
+                        : 'text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full bg-neutral-200 border border-neutral-600 inline-block" />
+                    Black
+                  </button>
+                </div>
+              </div>
+
+              <div className="text-[11px] text-neutral-400 italic">
+                Click image to add arrow/circle. Click red × on marker to remove.
+              </div>
+            </div>
+          )}
 
           <div className="relative flex flex-col items-center justify-center p-2">
             {lightboxPhoto && (
-              <img
-                src={lightboxPhoto.url}
-                alt={lightboxPhoto.caption || 'Enlarged photo'}
-                className="max-h-[75vh] w-auto max-w-full rounded-lg object-contain border border-neutral-800 shadow-2xl"
-              />
-            )}
-            {lightboxPhoto?.caption && (
-              <div className="mt-3 px-4 py-2 bg-neutral-900 border border-neutral-800 rounded-md text-xs font-sans text-neutral-200 text-center max-w-xl">
-                {lightboxPhoto.caption}
+              <div className="relative inline-block max-h-[72vh] max-w-full">
+                <img
+                  src={lightboxPhoto.url}
+                  alt={lightboxPhoto.caption || 'Enlarged photo'}
+                  className="max-h-[72vh] w-auto max-w-full rounded-lg object-contain border border-neutral-800 shadow-2xl block"
+                />
+                <PhotoAnnotationOverlay
+                  annotations={lightboxPhoto.annotations || []}
+                  isEditable={lightboxPhoto.isEditable}
+                  selectedType={annotationType}
+                  selectedColor={annotationColor}
+                  onAddAnnotation={(ann) => {
+                    if (lightboxPhoto.photoIndex !== undefined) {
+                      handleAddPhotoAnnotation(lightboxPhoto.photoIndex, ann)
+                    }
+                  }}
+                  onRemoveAnnotation={(annId) => {
+                    if (lightboxPhoto.photoIndex !== undefined) {
+                      handleRemovePhotoAnnotation(lightboxPhoto.photoIndex, annId)
+                    }
+                  }}
+                />
               </div>
             )}
+            <div className="mt-3 w-full flex items-center justify-between px-2 text-xs font-mono">
+              <div className="text-neutral-300">
+                {lightboxPhoto?.caption ? (
+                  <span>
+                    <strong className="text-white">{lightboxPhoto.figureLabel || 'Figure'}:</strong>{' '}
+                    {lightboxPhoto.caption}
+                  </span>
+                ) : (
+                  <span className="text-neutral-500 font-sans">
+                    {lightboxPhoto?.figureLabel || 'Technical Reference Photo'}
+                  </span>
+                )}
+              </div>
+              {lightboxPhoto?.isEditable && (
+                <Button
+                  size="sm"
+                  onClick={() => setLightboxPhoto(null)}
+                  className="bg-white text-black hover:bg-neutral-200 h-7 text-xs font-bold"
+                >
+                  Done
+                </Button>
+              )}
+            </div>
           </div>
         </DialogContent>
       </Dialog>

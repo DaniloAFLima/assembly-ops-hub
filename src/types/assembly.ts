@@ -266,6 +266,21 @@ export const STAGES_ORDERED: AssemblyStage[] = [
 ]
 
 // Work Instructions (Video assembly instructions per bike model and workstation)
+export type PhotoAnnotationType = 'arrow' | 'circle'
+export type PhotoAnnotationColor = 'black' | 'green'
+
+export interface PhotoAnnotation {
+  id: string
+  type: PhotoAnnotationType
+  color: PhotoAnnotationColor
+  x: number // percentage 0-100 across width
+  y: number // percentage 0-100 across height
+  label?: string
+}
+
+export type PhotoAnnotationsMap = Record<string, PhotoAnnotation[]>
+
+// Work Instructions (Video assembly instructions per bike model and workstation)
 export interface WorkInstruction extends RecordModel {
   title: string
   description?: string
@@ -276,6 +291,8 @@ export interface WorkInstruction extends RecordModel {
   key_point?: string // TWI Key Point (ponto de atenção da etapa: torque, conector, etc.)
   photos?: string[] // Multiple photo file names in PocketBase
   photo_captions?: Record<string, string> | string[] // Optional caption per photo
+  photo_order?: string[] // Optional custom ordering of photo file names
+  photo_annotations?: PhotoAnnotationsMap // Annotations mapped per photo filename / index
   expand?: {
     model?: BikeModel
     station?: Workstation
