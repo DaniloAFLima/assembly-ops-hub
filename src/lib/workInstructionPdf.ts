@@ -6,7 +6,7 @@ import type {
   Workstation,
   PhotoAnnotation,
 } from '@/types/assembly'
-import { getOrderedInstructionPhotos } from './workInstructionFigures'
+import { getOrderedInstructionPhotos, getReferencedFigures } from './workInstructionFigures'
 
 interface GeneratePdfOptions {
   instruction: WorkInstruction
@@ -432,7 +432,15 @@ export function printWorkInstructionPdf({
       margin-top: 6px;
       display: flex;
       flex-direction: column;
+      gap: 6px;
       width: 105px;
+    }
+    .step-photo-item {
+      display: flex;
+      flex-direction: column;
+      width: 105px;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     .step-photo-frame {
       position: relative;
@@ -455,10 +463,26 @@ export function printWorkInstructionPdf({
       display: block;
       margin: auto;
     }
+    .step-fig-badge {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      background: #000000;
+      color: #ffffff;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 6pt;
+      font-weight: 800;
+      padding: 1px 3px;
+      border-radius: 2px;
+      text-transform: uppercase;
+      z-index: 20;
+      line-height: 1.1;
+      letter-spacing: 0.3px;
+    }
     .step-caption {
       font-size: 6.5pt;
       color: #525252;
-      margin-top: 3px;
+      margin-top: 2px;
       line-height: 1.15;
       word-break: break-word;
       width: 105px;
@@ -741,6 +765,51 @@ export function printWorkInstructionPdf({
         ${sortedSteps
           .map((st) => {
             const stepPhotoUrl = st.photo ? instructionStepsService.getPhotoUrl(st) : ''
+
+            // Matched figure from instruction photos if step photo points to one
+            const matchedInstructionPhoto = st.photo
+              ? orderedPhotos.find((f) => f.filename === st.photo)
+              : undefined
+
+            const stepAnnotations = matchedInstructionPhoto?.annotations || []
+
+            // Figures referenced inside step text ("as per Figure N", "Figure 2", etc.)
+            const referencedFigures = getReferencedFigures(st.text || '', orderedPhotos)
+
+            // Collect all visual items to display inside this step's photo column:
+            // 1. Dedicated step photo (if exists)
+            // 2. Referenced figures that are not identical to step photo
+            const visualItems: Array<{
+              url: string
+              figureLabel?: string
+              caption?: string
+              annotations: PhotoAnnotation[]
+              alt: string
+            }> = []
+
+            if (stepPhotoUrl) {
+              visualItems.push({
+                url: stepPhotoUrl,
+                figureLabel: matchedInstructionPhoto?.figureLabel,
+                caption: st.photo_caption || matchedInstructionPhoto?.caption || '',
+                annotations: stepAnnotations,
+                alt: st.photo_caption || `Step ${st.step_number}`,
+              })
+            }
+
+            for (const fig of referencedFigures) {
+              if (st.photo && matchedInstructionPhoto?.figureNumber === fig.figureNumber) {
+                continue
+              }
+              visualItems.push({
+                url: fig.url,
+                figureLabel: fig.figureLabel,
+                caption: fig.caption || '',
+                annotations: fig.annotations || [],
+                alt: fig.caption || fig.figureLabel,
+              })
+            }
+
             return `
         <tr>
           <td class="step-num-cell">
@@ -749,17 +818,32 @@ export function printWorkInstructionPdf({
           <td class="step-act-col">
             <div class="step-act-text">${escapeHtml(st.text || 'Perform assembly step')}</div>
             ${
-              stepPhotoUrl
+              visualItems.length > 0
                 ? `
               <div class="step-photo-container">
-                <div class="step-photo-frame">
-                  <img src="${escapeHtml(stepPhotoUrl)}" alt="Step ${st.step_number}" class="step-photo-thumb" loading="eager" />
-                </div>
-                ${
-                  st.photo_caption
-                    ? `<div class="step-caption mono">${escapeHtml(st.photo_caption)}</div>`
-                    : ''
-                }
+                ${visualItems
+                  .map(
+                    (vItem) => `
+                  <div class="step-photo-item">
+                    <div class="step-photo-frame">
+                      <div class="gallery-img-container">
+                        <img src="${escapeHtml(vItem.url)}" alt="${escapeHtml(vItem.alt)}" class="step-photo-thumb" loading="eager" />
+                        ${renderSvgAnnotations(vItem.annotations)}
+                      </div>
+                      ${
+                        vItem.figureLabel
+                          ? `<span class="step-fig-badge">${escapeHtml(vItem.figureLabel)}</span>`
+                          : ''
+                      }
+                    </div>
+                    ${
+                      vItem.caption
+                        ? `<div class="step-caption mono">${escapeHtml(vItem.caption)}</div>`
+                        : ''
+                    }
+                  </div>`,
+                  )
+                  .join('')}
               </div>`
                 : ''
             }

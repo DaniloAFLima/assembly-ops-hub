@@ -66,6 +66,7 @@ import { useToast } from '@/hooks/use-toast'
 import { compressAndNormalizeImage, isHeicFile } from '@/lib/imageCompression'
 import {
   getOrderedInstructionPhotos,
+  getReferencedFigures,
   type OrderedInstructionPhoto,
 } from '@/lib/workInstructionFigures'
 import { PhotoAnnotationOverlay } from '@/components/PhotoAnnotationOverlay'
@@ -1304,122 +1305,230 @@ export default function WorkInstructionsPage() {
 
                       {/* Numbered vertical sequence */}
                       <div className="space-y-3 font-sans">
-                        {stepsByInstructionId.get(activeVideoInstruction.id)!.map((st) => {
-                          const stepPhotoUrl = st.photo
-                            ? instructionStepsService.getPhotoUrl(st)
-                            : null
+                        {(() => {
+                          const allAvailableFigures = getOrderedInstructionPhotos(
+                            activeVideoInstruction,
+                            (inst, fname) => workInstructionsService.getPhotoUrl(inst, fname),
+                          )
 
-                          return (
-                            <div
-                              key={st.id}
-                              className="rounded-xl border border-neutral-300 bg-neutral-50/60 hover:bg-neutral-50 hover:border-black transition-all p-4 flex flex-col md:flex-row gap-4 items-start shadow-2xs"
-                            >
-                              {/* Highlighted Step Number */}
-                              <div className="flex items-center md:flex-col md:items-center gap-2 shrink-0">
-                                <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center font-mono font-bold text-base shadow-xs">
-                                  {st.step_number}
-                                </div>
-                                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 font-semibold">
-                                  Step {st.step_number}
-                                </span>
-                              </div>
+                          return stepsByInstructionId.get(activeVideoInstruction.id)!.map((st) => {
+                            const stepPhotoUrl = st.photo
+                              ? instructionStepsService.getPhotoUrl(st)
+                              : null
 
-                              {/* Step Content: Text + TWI Key Point + Reason */}
-                              <div className="flex-1 space-y-2.5 min-w-0">
-                                {/* Short one-phrase instruction of what to do with clickable Figure chips */}
-                                <div className="space-y-0.5">
-                                  <p className="text-sm md:text-base font-bold text-neutral-900 leading-snug">
-                                    <StepTextWithFigureLinks
-                                      text={st.text}
-                                      availableFigures={getOrderedInstructionPhotos(
-                                        activeVideoInstruction,
-                                        (inst, fname) =>
-                                          workInstructionsService.getPhotoUrl(inst, fname),
-                                      )}
-                                      onOpenFigure={(fig) =>
-                                        setLightboxPhoto({
-                                          url: fig.url,
-                                          caption: fig.caption,
-                                          title: `${activeVideoInstruction.title} • ${fig.figureLabel}`,
-                                          figureLabel: fig.figureLabel,
-                                          annotations: fig.annotations,
-                                          isEditable: false,
-                                        })
-                                      }
-                                    />
-                                  </p>
+                            // Matched figure from instruction photos if step photo points to one
+                            const matchedInstructionPhoto = st.photo
+                              ? allAvailableFigures.find((f) => f.filename === st.photo)
+                              : undefined
+
+                            const stepAnnotations = matchedInstructionPhoto?.annotations || []
+
+                            // Figures referenced inside step text ("as per Figure N", "Figure 2", etc.)
+                            const referencedFigures = getReferencedFigures(
+                              st.text,
+                              allAvailableFigures,
+                            )
+
+                            return (
+                              <div
+                                key={st.id}
+                                className="rounded-xl border border-neutral-300 bg-neutral-50/60 hover:bg-neutral-50 hover:border-black transition-all p-4 flex flex-col md:flex-row gap-4 items-start shadow-2xs"
+                              >
+                                {/* Highlighted Step Number */}
+                                <div className="flex items-center md:flex-col md:items-center gap-2 shrink-0">
+                                  <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center font-mono font-bold text-base shadow-xs">
+                                    {st.step_number}
+                                  </div>
+                                  <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 font-semibold">
+                                    Step {st.step_number}
+                                  </span>
                                 </div>
 
-                                {/* TWI Key Point with Quality & Safety Critical badge */}
-                                {st.key_point && (
-                                  <div className="p-2.5 rounded-lg border-2 border-black bg-white flex items-start gap-2.5 shadow-2xs">
-                                    <Key className="w-4 h-4 text-black shrink-0 mt-0.5" />
-                                    <div className="space-y-0.5 flex-1 min-w-0">
-                                      <div className="flex items-center gap-2 flex-wrap">
-                                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-black">
-                                          Key Point
-                                        </span>
-                                        <Badge className="bg-black text-white text-[9px] font-mono font-bold py-0 px-1.5 rounded-sm">
-                                          Quality & Safety Critical
-                                        </Badge>
+                                {/* Step Content: Text + TWI Key Point + Reason */}
+                                <div className="flex-1 space-y-2.5 min-w-0">
+                                  {/* Short one-phrase instruction of what to do with clickable Figure chips */}
+                                  <div className="space-y-0.5">
+                                    <p className="text-sm md:text-base font-bold text-neutral-900 leading-snug">
+                                      <StepTextWithFigureLinks
+                                        text={st.text}
+                                        availableFigures={allAvailableFigures}
+                                        onOpenFigure={(fig) =>
+                                          setLightboxPhoto({
+                                            url: fig.url,
+                                            caption: fig.caption,
+                                            title: `${activeVideoInstruction.title} • ${fig.figureLabel}`,
+                                            figureLabel: fig.figureLabel,
+                                            annotations: fig.annotations,
+                                            isEditable: false,
+                                          })
+                                        }
+                                      />
+                                    </p>
+                                  </div>
+
+                                  {/* TWI Key Point with Quality & Safety Critical badge */}
+                                  {st.key_point && (
+                                    <div className="p-2.5 rounded-lg border-2 border-black bg-white flex items-start gap-2.5 shadow-2xs">
+                                      <Key className="w-4 h-4 text-black shrink-0 mt-0.5" />
+                                      <div className="space-y-0.5 flex-1 min-w-0">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-black">
+                                            Key Point
+                                          </span>
+                                          <Badge className="bg-black text-white text-[9px] font-mono font-bold py-0 px-1.5 rounded-sm">
+                                            Quality & Safety Critical
+                                          </Badge>
+                                        </div>
+                                        <p className="text-xs font-semibold text-neutral-900 leading-snug">
+                                          {st.key_point}
+                                        </p>
                                       </div>
-                                      <p className="text-xs font-semibold text-neutral-900 leading-snug">
-                                        {st.key_point}
+                                    </div>
+                                  )}
+
+                                  {/* Reason (Why it matters, in smaller text) */}
+                                  {st.reason && (
+                                    <div className="flex items-start gap-2 px-2.5 py-1.5 rounded-md bg-neutral-200/70 text-neutral-800 text-xs font-sans">
+                                      <span className="font-mono font-bold text-[10px] uppercase text-neutral-600 shrink-0 mt-0.5">
+                                        Reason:
+                                      </span>
+                                      <p className="text-xs text-neutral-700 italic leading-snug">
+                                        {st.reason}
                                       </p>
                                     </div>
-                                  </div>
-                                )}
+                                  )}
+                                </div>
 
-                                {/* Reason (Why it matters, in smaller text) */}
-                                {st.reason && (
-                                  <div className="flex items-start gap-2 px-2.5 py-1.5 rounded-md bg-neutral-200/70 text-neutral-800 text-xs font-sans">
-                                    <span className="font-mono font-bold text-[10px] uppercase text-neutral-600 shrink-0 mt-0.5">
-                                      Reason:
-                                    </span>
-                                    <p className="text-xs text-neutral-700 italic leading-snug">
-                                      {st.reason}
-                                    </p>
+                                {/* Step Visual Column: Step Photo + Referenced Figures (Mobile-friendly, comfortable reading) */}
+                                {(stepPhotoUrl || referencedFigures.length > 0) && (
+                                  <div className="w-full md:w-56 shrink-0 flex flex-col gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-neutral-200">
+                                    {/* Dedicated Step Photo (with annotations aligned if matched to instruction figures) */}
+                                    {stepPhotoUrl && (
+                                      <div className="space-y-1">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setLightboxPhoto({
+                                              url: stepPhotoUrl,
+                                              caption:
+                                                st.photo_caption ||
+                                                matchedInstructionPhoto?.caption ||
+                                                st.text,
+                                              title: `Step ${st.step_number}: ${st.text}`,
+                                              figureLabel: matchedInstructionPhoto?.figureLabel,
+                                              annotations: stepAnnotations,
+                                              isEditable: false,
+                                            })
+                                          }
+                                          className="group relative w-full aspect-4/3 rounded-lg border border-neutral-300 overflow-hidden bg-neutral-950 hover:border-black transition focus:outline-none focus:ring-2 focus:ring-black flex flex-col items-center justify-center text-left"
+                                        >
+                                          <img
+                                            src={stepPhotoUrl}
+                                            alt={st.photo_caption || `Step ${st.step_number}`}
+                                            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                                            loading="lazy"
+                                          />
+                                          {stepAnnotations.length > 0 && (
+                                            <PhotoAnnotationOverlay annotations={stepAnnotations} />
+                                          )}
+                                          {matchedInstructionPhoto && (
+                                            <span className="absolute top-1 left-1 bg-black text-white text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shadow-sm z-10">
+                                              {matchedInstructionPhoto.figureLabel}
+                                            </span>
+                                          )}
+                                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                                            <Maximize2 className="w-5 h-5" />
+                                          </div>
+                                          <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-mono px-1.5 py-0.5 rounded">
+                                            Zoom
+                                          </span>
+                                        </button>
+                                        {st.photo_caption && (
+                                          <p className="text-[10px] text-neutral-600 font-sans line-clamp-2 leading-tight">
+                                            {st.photo_caption}
+                                          </p>
+                                        )}
+                                      </div>
+                                    )}
+
+                                    {/* Referenced Figures ("as per Figure N") rendered inside the step card */}
+                                    {referencedFigures.length > 0 && (
+                                      <div className="space-y-1.5">
+                                        <div className="flex items-center gap-1">
+                                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-500">
+                                            Referenced{' '}
+                                            {referencedFigures.length === 1 ? 'Figure' : 'Figures'}:
+                                          </span>
+                                        </div>
+                                        <div
+                                          className={`grid gap-1.5 ${
+                                            referencedFigures.length === 1
+                                              ? 'grid-cols-1'
+                                              : 'grid-cols-2'
+                                          }`}
+                                        >
+                                          {referencedFigures.map((fig) => {
+                                            // Avoid repeating if step photo already displayed this exact figure
+                                            if (
+                                              st.photo &&
+                                              matchedInstructionPhoto?.figureNumber ===
+                                                fig.figureNumber
+                                            ) {
+                                              return null
+                                            }
+
+                                            return (
+                                              <button
+                                                key={`ref-${st.id}-${fig.figureNumber}`}
+                                                type="button"
+                                                onClick={() =>
+                                                  setLightboxPhoto({
+                                                    url: fig.url,
+                                                    caption: fig.caption,
+                                                    title: `${activeVideoInstruction.title} • ${fig.figureLabel}`,
+                                                    figureLabel: fig.figureLabel,
+                                                    annotations: fig.annotations,
+                                                    isEditable: false,
+                                                  })
+                                                }
+                                                className="group relative aspect-4/3 rounded-lg border border-neutral-300 overflow-hidden bg-neutral-950 hover:border-black transition focus:outline-none focus:ring-2 focus:ring-black text-left flex flex-col"
+                                                title={`Click to enlarge ${fig.figureLabel}${fig.caption ? `: ${fig.caption}` : ''}`}
+                                              >
+                                                <img
+                                                  src={fig.url}
+                                                  alt={fig.caption || fig.figureLabel}
+                                                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                                                  loading="lazy"
+                                                />
+                                                {fig.annotations.length > 0 && (
+                                                  <PhotoAnnotationOverlay
+                                                    annotations={fig.annotations}
+                                                  />
+                                                )}
+                                                {/* Figure Badge */}
+                                                <span className="absolute top-1 left-1 bg-black text-white text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shadow-sm z-10">
+                                                  {fig.figureLabel}
+                                                </span>
+                                                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                                                  <Maximize2 className="w-4 h-4" />
+                                                </div>
+                                                {fig.caption && (
+                                                  <span className="absolute bottom-0 inset-x-0 bg-black/85 text-white text-[9px] font-sans px-1 py-0.5 truncate">
+                                                    {fig.caption}
+                                                  </span>
+                                                )}
+                                              </button>
+                                            )
+                                          })}
+                                        </div>
+                                      </div>
+                                    )}
                                   </div>
                                 )}
                               </div>
-
-                              {/* Optional Step Photo with Zoom on Click */}
-                              {stepPhotoUrl && (
-                                <div className="w-full md:w-36 shrink-0 space-y-1">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setLightboxPhoto({
-                                        url: stepPhotoUrl,
-                                        caption: st.photo_caption || st.text,
-                                        title: `Step ${st.step_number}: ${st.text}`,
-                                      })
-                                    }
-                                    className="group relative w-full aspect-4/3 rounded-lg border border-neutral-300 overflow-hidden bg-black hover:border-black transition focus:outline-none focus:ring-2 focus:ring-black flex flex-col items-center justify-center"
-                                  >
-                                    <img
-                                      src={stepPhotoUrl}
-                                      alt={st.photo_caption || `Step ${st.step_number}`}
-                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                                      loading="lazy"
-                                    />
-                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
-                                      <Maximize2 className="w-5 h-5" />
-                                    </div>
-                                    <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] font-mono px-1 rounded">
-                                      Zoom
-                                    </span>
-                                  </button>
-                                  {st.photo_caption && (
-                                    <p className="text-[10px] text-neutral-500 font-sans line-clamp-2 leading-tight">
-                                      {st.photo_caption}
-                                    </p>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          )
-                        })}
+                            )
+                          })
+                        })()}
                       </div>
                     </div>
                   ) : null}

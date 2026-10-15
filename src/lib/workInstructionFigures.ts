@@ -133,3 +133,38 @@ export function parseStepTokens(text: string): StepTextToken[] {
 
   return tokens
 }
+
+/**
+ * Extracts unique figure numbers referenced in a step text (e.g. [1, 2]).
+ */
+export function getReferencedFigureNumbers(text: string): number[] {
+  if (!text) return []
+  const tokens = parseStepTokens(text)
+  const nums: number[] = []
+  for (const t of tokens) {
+    if (t.type === 'figure_ref' && typeof t.figureNumber === 'number' && !isNaN(t.figureNumber)) {
+      if (!nums.includes(t.figureNumber)) {
+        nums.push(t.figureNumber)
+      }
+    }
+  }
+  return nums
+}
+
+/**
+ * Finds all OrderedInstructionPhoto objects referenced in a step text in order of appearance.
+ */
+export function getReferencedFigures(
+  text: string,
+  availableFigures: OrderedInstructionPhoto[],
+): OrderedInstructionPhoto[] {
+  const nums = getReferencedFigureNumbers(text)
+  const results: OrderedInstructionPhoto[] = []
+  for (const num of nums) {
+    const found = availableFigures.find((f) => f.figureNumber === num)
+    if (found && !results.some((r) => r.figureNumber === num)) {
+      results.push(found)
+    }
+  }
+  return results
+}
