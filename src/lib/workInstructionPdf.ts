@@ -91,7 +91,7 @@ export function printWorkInstructionPdf({
   <style>
     @page {
       size: A4 portrait;
-      margin: 14mm 12mm 14mm 12mm;
+      margin: 10mm 10mm 10mm 10mm;
     }
     *, *::before, *::after {
       box-sizing: border-box;
@@ -377,7 +377,7 @@ export function printWorkInstructionPdf({
       text-align: center;
     }
     .step-act-col {
-      width: 32%;
+      width: 44%;
     }
     .step-act-text {
       font-weight: 700;
@@ -386,7 +386,7 @@ export function printWorkInstructionPdf({
       line-height: 1.25;
     }
     .step-key-col {
-      width: 38%;
+      width: 31%;
       background: #fafafa;
     }
     .key-badge {
@@ -409,7 +409,7 @@ export function printWorkInstructionPdf({
       font-size: 8.5pt;
     }
     .step-rsn-col {
-      width: 30%;
+      width: 25%;
     }
     .rsn-label {
       font-family: "SFMono-Regular", Consolas, monospace;
@@ -433,19 +433,19 @@ export function printWorkInstructionPdf({
       display: flex;
       flex-direction: column;
       gap: 6px;
-      width: 105px;
+      width: 210px;
     }
     .step-photo-item {
       display: flex;
       flex-direction: column;
-      width: 105px;
+      width: 210px;
       break-inside: avoid;
       page-break-inside: avoid;
     }
     .step-photo-frame {
       position: relative;
-      width: 105px;
-      height: 105px;
+      width: 210px;
+      height: 210px;
       background: #ffffff;
       border: 1px solid #000000;
       display: flex;
@@ -485,7 +485,7 @@ export function printWorkInstructionPdf({
       margin-top: 2px;
       line-height: 1.15;
       word-break: break-word;
-      width: 105px;
+      width: 210px;
     }
 
     /* Visual Reference Gallery */
@@ -526,7 +526,7 @@ export function printWorkInstructionPdf({
     .gallery-img-wrapper {
       position: relative;
       width: 100%;
-      height: 130px;
+      height: 260px;
       background: #ffffff;
       border: 1px solid #737373;
       display: flex;
@@ -544,7 +544,7 @@ export function printWorkInstructionPdf({
     }
     .gallery-img {
       max-width: 100%;
-      max-height: 130px;
+      max-height: 260px;
       width: auto;
       height: auto;
       object-fit: contain;
