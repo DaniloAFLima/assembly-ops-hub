@@ -430,18 +430,30 @@ export function printWorkInstructionPdf({
     /* Step visual photo column */
     .step-photo-container {
       margin-top: 6px;
-      display: inline-block;
-      max-width: 105px;
-      width: 100%;
+      display: flex;
+      flex-direction: column;
+      width: 105px;
+    }
+    .step-photo-frame {
+      position: relative;
+      width: 105px;
+      height: 105px;
+      background: #ffffff;
+      border: 1px solid #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-sizing: border-box;
     }
     .step-photo-thumb {
+      max-width: 100%;
+      max-height: 100%;
       width: auto;
-      max-width: 105px;
       height: auto;
       object-fit: contain;
-      border: 1px solid #000000;
       display: block;
-      background: #ffffff;
+      margin: auto;
     }
     .step-caption {
       font-size: 6.5pt;
@@ -449,6 +461,7 @@ export function printWorkInstructionPdf({
       margin-top: 3px;
       line-height: 1.15;
       word-break: break-word;
+      width: 105px;
     }
 
     /* Visual Reference Gallery */
@@ -489,18 +502,30 @@ export function printWorkInstructionPdf({
     .gallery-img-wrapper {
       position: relative;
       width: 100%;
+      height: 130px;
       background: #ffffff;
       border: 1px solid #737373;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .gallery-img-container {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      max-height: 100%;
+      line-height: 0;
     }
     .gallery-img {
-      width: 100%;
+      max-width: 100%;
+      max-height: 130px;
+      width: auto;
       height: auto;
       object-fit: contain;
       display: block;
-      background: #ffffff;
+      margin: auto;
     }
     .gallery-caption {
       font-family: "SFMono-Regular", Consolas, monospace;
@@ -727,7 +752,9 @@ export function printWorkInstructionPdf({
               stepPhotoUrl
                 ? `
               <div class="step-photo-container">
-                <img src="${escapeHtml(stepPhotoUrl)}" alt="Step ${st.step_number}" class="step-photo-thumb" loading="eager" />
+                <div class="step-photo-frame">
+                  <img src="${escapeHtml(stepPhotoUrl)}" alt="Step ${st.step_number}" class="step-photo-thumb" loading="eager" />
+                </div>
                 ${
                   st.photo_caption
                     ? `<div class="step-caption mono">${escapeHtml(st.photo_caption)}</div>`
@@ -787,8 +814,10 @@ export function printWorkInstructionPdf({
         <div class="gallery-item">
           <span class="gallery-badge">${escapeHtml(fig.figureLabel)}</span>
           <div class="gallery-img-wrapper">
-            <img src="${escapeHtml(fig.url)}" alt="${escapeHtml(fig.figureLabel)}" class="gallery-img" loading="eager" />
-            ${renderSvgAnnotations(fig.annotations)}
+            <div class="gallery-img-container">
+              <img src="${escapeHtml(fig.url)}" alt="${escapeHtml(fig.figureLabel)}" class="gallery-img" loading="eager" />
+              ${renderSvgAnnotations(fig.annotations)}
+            </div>
           </div>
           ${
             fig.caption
