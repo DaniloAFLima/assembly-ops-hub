@@ -796,12 +796,28 @@ export default function WorkInstructionsPage() {
           photoOrderList.push(entry.existingFilename)
         }
 
-        const key = entry.existingFilename || entry.file?.name || String(idx)
-        if (entry.caption.trim()) {
-          captionsMap[key] = entry.caption.trim()
+        const trimmedCaption = entry.caption.trim()
+        if (trimmedCaption) {
+          // Register by index for positional resilience (especially for new files where filename is generated on PB)
+          captionsMap[String(idx)] = trimmedCaption
+          if (entry.existingFilename) {
+            captionsMap[entry.existingFilename] = trimmedCaption
+          }
+          if (entry.file?.name) {
+            captionsMap[entry.file.name] = trimmedCaption
+          }
         }
+
         if (entry.annotations && entry.annotations.length > 0) {
-          annotationsMap[key] = entry.annotations
+          // Normalização resiliente: registra pelo índice posicional E pelo existingFilename / local filename
+          // Garantindo que fotos existentes e fotos novas enviadas/comprimidas resolvam na leitura getOrderedInstructionPhotos
+          annotationsMap[String(idx)] = entry.annotations
+          if (entry.existingFilename) {
+            annotationsMap[entry.existingFilename] = entry.annotations
+          }
+          if (entry.file?.name) {
+            annotationsMap[entry.file.name] = entry.annotations
+          }
         }
       })
 
@@ -1955,8 +1971,29 @@ export default function WorkInstructionsPage() {
       {/* ========================================================================= */}
       {/* MODAL: ADD / EDIT WORK INSTRUCTION                                        */}
       {/* ========================================================================= */}
-      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto bg-white border-neutral-300">
+      <Dialog
+        open={isFormOpen}
+        onOpenChange={(open) => {
+          // Bloquear fechamento se o lightbox estiver aberto para evitar perda de dados por vazamento de eventos
+          if (!open && lightboxPhoto) {
+            return
+          }
+          setIsFormOpen(open)
+        }}
+      >
+        <DialogContent
+          className="max-w-3xl max-h-[92vh] overflow-y-auto bg-white border-neutral-300"
+          onPointerDownOutside={(e) => {
+            if (lightboxPhoto) {
+              e.preventDefault()
+            }
+          }}
+          onInteractOutside={(e) => {
+            if (lightboxPhoto) {
+              e.preventDefault()
+            }
+          }}
+        >
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-neutral-900 font-sans">
               {editingInstruction ? 'Edit Work Instruction' : 'Add Assembly Work Instruction'}
@@ -2679,8 +2716,18 @@ export default function WorkInstructionsPage() {
       {/* ========================================================================= */}
       {/* LIGHTBOX: ENLARGED PHOTO PREVIEW & ANNOTATION VIEWER / EDITOR            */}
       {/* ========================================================================= */}
-      <Dialog open={!!lightboxPhoto} onOpenChange={(open) => !open && setLightboxPhoto(null)}>
-        <DialogContent className="max-w-4xl p-3 sm:p-4 bg-neutral-950 border-neutral-800 text-white">
+      <Dialog
+        open={!!lightboxPhoto}
+        onOpenChange={(open) => {
+          if (!open) setLightboxPhoto(null)
+        }}
+      >
+        <DialogContent
+          className="max-w-4xl p-3 sm:p-4 bg-neutral-950 border-neutral-800 text-white"
+          onClick={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
           <DialogHeader className="px-1 pt-1 pb-2 flex flex-row items-center justify-between border-b border-neutral-850">
             <div className="flex items-center gap-2">
               {lightboxPhoto?.figureLabel && (
@@ -2802,7 +2849,10 @@ export default function WorkInstructionsPage() {
               {lightboxPhoto?.isEditable && (
                 <Button
                   size="sm"
-                  onClick={() => setLightboxPhoto(null)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setLightboxPhoto(null)
+                  }}
                   className="bg-white text-black hover:bg-neutral-200 h-7 text-xs font-bold"
                 >
                   Done
