@@ -91,7 +91,7 @@ export function printWorkInstructionPdf({
   <style>
     @page {
       size: A4 portrait;
-      margin: 10mm 10mm 10mm 10mm;
+      margin: 10mm 10mm 10mm 25mm;
     }
     *, *::before, *::after {
       box-sizing: border-box;
@@ -108,6 +108,25 @@ export function printWorkInstructionPdf({
       font-size: 10.5pt;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
+    }
+
+    /* Screen preview canvas — mimics A4 page with 25mm left binding margin and 10mm other margins */
+    @media screen {
+      body {
+        background: #e5e5e5;
+      }
+      .page-canvas {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 20px auto;
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        padding-top: 10mm;
+        padding-right: 10mm;
+        padding-bottom: 10mm;
+        padding-left: 25mm;
+        box-sizing: border-box;
+      }
     }
     .mono {
       font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
@@ -360,24 +379,26 @@ export function printWorkInstructionPdf({
     }
     .step-num-cell {
       text-align: center;
-      width: 38px;
+      width: 34px;
+      min-width: 34px;
       background: #f5f5f5;
     }
     .step-num {
       display: inline-block;
-      width: 24px;
-      height: 24px;
-      line-height: 24px;
+      width: 22px;
+      height: 22px;
+      line-height: 22px;
       border-radius: 4px;
       background: #000000;
       color: #ffffff;
       font-family: "SFMono-Regular", Consolas, monospace;
       font-weight: 900;
-      font-size: 9pt;
+      font-size: 8.5pt;
       text-align: center;
     }
     .step-act-col {
-      width: 44%;
+      width: 46%;
+      min-width: 226px;
     }
     .step-act-text {
       font-weight: 700;
@@ -386,7 +407,7 @@ export function printWorkInstructionPdf({
       line-height: 1.25;
     }
     .step-key-col {
-      width: 31%;
+      width: 30%;
       background: #fafafa;
     }
     .key-badge {
@@ -409,7 +430,7 @@ export function printWorkInstructionPdf({
       font-size: 8.5pt;
     }
     .step-rsn-col {
-      width: 25%;
+      width: 24%;
     }
     .rsn-label {
       font-family: "SFMono-Regular", Consolas, monospace;
@@ -625,10 +646,18 @@ export function printWorkInstructionPdf({
     /* Print media rules */
     @media print {
       html, body {
-        width: 210mm;
-        margin: 0;
-        padding: 0;
-        background: #ffffff;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        width: auto !important;
+      }
+      .page-canvas {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        background: transparent !important;
       }
       .no-print {
         display: none !important;
@@ -665,6 +694,9 @@ export function printWorkInstructionPdf({
       <button onclick="window.close()" style="background: transparent; color: #fff; margin-left: 8px; border: 1px solid #525252;">Close</button>
     </div>
   </div>
+
+  <!-- A4 Page Container (Screen preview padding + print margins) -->
+  <div class="page-canvas">
 
   <!-- Header Banner -->
   <header class="header">
@@ -755,9 +787,9 @@ export function printWorkInstructionPdf({
     <table class="twi-table">
       <thead>
         <tr>
-          <th style="width: 38px; text-align: center;">#</th>
+          <th style="width: 34px; text-align: center;">#</th>
           <th class="step-act-col">1. Important Step (What to do)</th>
-          <th class="step-key-col">2. Key Point (How to do it — Quality & Safety)</th>
+          <th class="step-key-col">2. Key Point (How to do it — Quality &amp; Safety)</th>
           <th class="step-rsn-col">3. Reason (Why it matters)</th>
         </tr>
       </thead>
@@ -931,6 +963,8 @@ export function printWorkInstructionPdf({
       <span class="signoff-note">EcoRide Gothenburg Line 01</span>
     </div>
   </footer>
+
+  </div><!-- /.page-canvas -->
 
   <script>
     // Automatically trigger print dialog once images finish loading
