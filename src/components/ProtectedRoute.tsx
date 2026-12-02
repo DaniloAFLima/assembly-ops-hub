@@ -11,7 +11,7 @@ export const ProtectedRoute: React.FC = () => {
       <div className="flex h-screen w-full items-center justify-center bg-[#F9FAFB]">
         <div className="flex flex-col items-center gap-3">
           <div className="h-9 w-9 animate-spin rounded-full border-4 border-black border-t-transparent" />
-          <p className="text-sm font-medium text-gray-500">Loading EcoRide system...</p>
+          <p className="text-sm font-medium text-gray-500">Loading Eco Bike system...</p>
         </div>
       </div>
     )

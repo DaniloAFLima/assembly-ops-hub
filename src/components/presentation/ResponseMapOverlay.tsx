@@ -347,7 +347,7 @@ export function ResponseMapOverlay({ isOpen, onClose }: ResponseMapOverlayProps)
                   </div>
                   <p className="text-xs text-neutral-300 leading-relaxed">
                     Data lives on a dedicated, encrypted SQLite file with automatic WAL journal. Can
-                    run on-premise on an internal Ecoride server, an isolated Docker container, or
+                    run on-premise on an internal Eco Bike server, an isolated Docker container, or
                     private European cloud infrastructure. Fully GDPR compliant, zero telemetry
                     leaks.
                   </p>

@@ -963,7 +963,7 @@ export default function WorkInstructionsPage() {
                 Work Instructions
               </h1>
               <p className="text-xs text-neutral-500 font-mono">
-                Standardized Video SOPs & Assembly Protocols • EcoRide Floor Execution
+                Standardized Video SOPs & Assembly Protocols • Eco Bike Floor Execution
               </p>
             </div>
           </div>
@@ -1694,7 +1694,7 @@ export default function WorkInstructionsPage() {
                         <div className="text-center p-4">
                           <Film className="w-8 h-8 text-neutral-600 mx-auto mb-1 group-hover:text-neutral-400 transition" />
                           <span className="text-[10px] text-neutral-500 font-mono uppercase tracking-wider">
-                            EcoRide Floor Clip
+                            Eco Bike Floor Clip
                           </span>
                         </div>
                       )}

@@ -205,7 +205,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-900 border border-neutral-300 font-mono">
                   <span className="h-1.5 w-1.5 rounded-full bg-black animate-pulse" />
-                  EcoRide Dynamic Transmission
+                  Eco Bike Dynamic Transmission
                 </span>
               </div>
               <p className="text-xs text-neutral-500 mt-0.5 font-mono">
@@ -879,7 +879,7 @@ export const FactoryFloorMap: React.FC<FactoryFloorMapProps> = ({
               <strong className="text-black font-bold ml-1">Line running smoothly</strong>
             </span>
             <span className="text-neutral-500 hidden sm:inline">
-              EcoRide Assembly Standard Lean 4.0
+              Eco Bike Assembly Standard Lean 4.0
             </span>
           </div>
         </div>

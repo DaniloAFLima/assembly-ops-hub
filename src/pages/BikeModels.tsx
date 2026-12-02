@@ -146,7 +146,7 @@ export function BikeModelsPage() {
   const [editingModel, setEditingModel] = useState<BikeModel | null>(null)
   const [modelForm, setModelForm] = useState({
     name: '',
-    brand: 'Ecoride',
+    brand: 'Eco Bike',
     year: 2026,
     category: 'Comfort / City',
     driveline: 'Chain',
@@ -360,20 +360,20 @@ export function BikeModelsPage() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative z-10">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-neutral-100 text-neutral-800 border border-neutral-300 uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-black" /> Official EcoRide E-Bike Catalog & BOM
+              <Sparkles className="w-3.5 h-3.5 text-black" /> Official Eco Bike E-Bike Catalog & BOM
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 font-mono">
               Bike Models & Bill of Materials
             </h1>
             <p className="text-neutral-600 text-sm leading-relaxed font-mono">
-              Complete Swedish production catalog matching{' '}
+              Complete Swedish production catalog matching the{' '}
               <a
                 href="https://www.ecoride.com"
                 target="_blank"
                 rel="noreferrer"
                 className="underline font-bold text-black hover:text-neutral-700 inline-flex items-center gap-0.5"
               >
-                ecoride.com <ExternalLink className="w-3 h-3 inline" />
+                official online range <ExternalLink className="w-3 h-3 inline" />
               </a>
               : Ambassador 3 & 4 series, Tripper 4 Hybrid, Flexer 3, and Loader Cargo bikes with
               exact SEK pricing and Bill of Materials breakdown.
@@ -387,7 +387,7 @@ export function BikeModelsPage() {
                   setEditingModel(null)
                   setModelForm({
                     name: '',
-                    brand: 'Ecoride',
+                    brand: 'Eco Bike',
                     year: 2026,
                     category: 'Comfort / City',
                     driveline: 'Chain',
@@ -1001,7 +1001,7 @@ export function BikeModelsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Photo URL (ecoride.com CDN)</Label>
+              <Label>Photo URL (product image CDN)</Label>
               <Input
                 value={modelForm.image_url}
                 onChange={(e) => setModelForm({ ...modelForm, image_url: e.target.value })}

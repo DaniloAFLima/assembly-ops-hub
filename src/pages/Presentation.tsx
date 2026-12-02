@@ -155,7 +155,7 @@ export default function PresentationPage() {
 
           <div className="hidden md:flex items-center gap-2.5 pl-3 border-l border-neutral-800">
             <div className="bg-white px-2 py-0.5 rounded flex items-center justify-center shadow-sm">
-              <img src={ecorideLogo} alt="EcoRide" className="h-4 w-auto object-contain" />
+              <img src={ecorideLogo} alt="Eco Bike" className="h-4 w-auto object-contain" />
             </div>
             <span className="text-xs font-mono text-neutral-400 truncate max-w-[140px] xl:max-w-none">
               Assembly Management
@@ -163,7 +163,7 @@ export default function PresentationPage() {
           </div>
         </div>
 
-        {/* Center: Presentation Switcher (EcoRide Presentation vs Course Presentation) */}
+        {/* Center: Presentation Switcher (Eco Bike Presentation vs Course Presentation) */}
         <div className="flex items-center gap-1 p-1 bg-neutral-900/90 rounded-lg border border-neutral-800">
           <button
             onClick={() => handleSelectDeck('ecoride')}
@@ -172,11 +172,11 @@ export default function PresentationPage() {
                 ? 'bg-white text-black font-bold shadow'
                 : 'text-neutral-400 hover:text-neutral-200'
             }`}
-            title="Switch to EcoRide Executive Pitch (SPIN structure)"
+            title="Switch to Eco Bike Executive Pitch (SPIN structure)"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span className="hidden xs:inline sm:inline">EcoRide</span>
-            <span className="inline xs:hidden sm:hidden">EcoRide</span>
+            <span className="hidden xs:inline sm:inline">Eco Bike</span>
+            <span className="inline xs:hidden sm:hidden">Eco Bike</span>
             <span className="hidden lg:inline text-[10px] font-normal opacity-80">
               (SPIN Pitch)
             </span>
@@ -304,7 +304,7 @@ export default function PresentationPage() {
                   <div className="bg-white px-5 py-3 rounded-xl shadow-2xl border border-neutral-300">
                     <img
                       src={ecorideLogo}
-                      alt="EcoRide AB"
+                      alt="Eco Bike AB"
                       className="h-10 md:h-12 w-auto object-contain"
                     />
                   </div>
@@ -362,7 +362,7 @@ export default function PresentationPage() {
             </div>
           )}
 
-          {/* SLIDE TYPE: NUMBERS (EcoRide Slide 2 - Centered Question with Metric Context) */}
+          {/* SLIDE TYPE: NUMBERS (Eco Bike Slide 2 - Centered Question with Metric Context) */}
           {currentSlide.type === 'numbers' && (
             <div className="space-y-6 md:space-y-7 max-w-5xl mx-auto w-full">
               {/* Central Question Header */}

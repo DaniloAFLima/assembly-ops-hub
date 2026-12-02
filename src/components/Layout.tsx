@@ -220,23 +220,23 @@ export default function Layout() {
           collapsed ? 'w-16' : 'w-64'
         } border-r border-gray-800 shadow-xl`}
       >
-        {/* Brand Header (Official Ecoride Logo) */}
+        {/* Brand Header (Official Eco Bike Logo) */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
           <div
             onClick={() => navigate('/')}
             className="flex items-center gap-2.5 cursor-pointer overflow-hidden transition-all group select-none min-w-0"
-            title="EcoRide AB — Production & Assembly Management"
+            title="Eco Bike AB — Production & Assembly Management"
           >
             {collapsed ? (
               <div className="w-10 h-10 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0 shadow-md border border-neutral-700 group-hover:bg-neutral-100 transition">
-                <img src={ecorideLogo} alt="Ecoride" className="w-full h-full object-contain" />
+                <img src={ecorideLogo} alt="Eco Bike" className="w-full h-full object-contain" />
               </div>
             ) : (
               <div className="flex flex-col min-w-0">
                 <div className="bg-white px-2.5 py-1.5 rounded-md flex items-center justify-center shadow-xs border border-neutral-700/60 group-hover:bg-neutral-100 transition">
                   <img
                     src={ecorideLogo}
-                    alt="Ecoride"
+                    alt="Eco Bike"
                     className="h-5 w-auto max-w-[130px] object-contain"
                   />
                 </div>
@@ -350,7 +350,7 @@ export default function Layout() {
           <div className="bg-white px-2 py-1 rounded-md flex items-center justify-center border border-neutral-700 shadow-xs">
             <img
               src={ecorideLogo}
-              alt="Ecoride"
+              alt="Eco Bike"
               className="h-4.5 w-auto max-w-[110px] object-contain"
             />
           </div>
@@ -434,7 +434,7 @@ export default function Layout() {
                 <div className="bg-white px-2 py-1 rounded-md flex items-center justify-center border border-neutral-700 shadow-xs">
                   <img
                     src={ecorideLogo}
-                    alt="Ecoride"
+                    alt="Eco Bike"
                     className="h-5 w-auto max-w-[110px] object-contain"
                   />
                 </div>

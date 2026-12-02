@@ -1,5 +1,5 @@
 /**
- * Normalizes e-bike image URLs from EcoRide CDN (or similar) to request high resolution & quality (w=1400&q=85).
+ * Normalizes e-bike image URLs from the Eco Bike CDN (or similar) to request high resolution & quality (w=1400&q=85).
  */
 export function normalizeBikeImageUrl(
   url?: string | null,

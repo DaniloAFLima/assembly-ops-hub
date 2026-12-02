@@ -57,10 +57,10 @@ export default function Login() {
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-8">
           <div className="mb-4 transition-transform hover:scale-105">
-            <img src={ecorideLogo} alt="Ecoride" className="h-10 w-auto object-contain" />
+            <img src={ecorideLogo} alt="Eco Bike" className="h-10 w-auto object-contain" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-neutral-900 font-mono">
-            Sign in to EcoRide
+            Sign in to Eco Bike
           </h1>
           <p className="text-xs text-neutral-500 mt-1 font-mono">
             Manufacturing & E-Bike Assembly Management
@@ -103,7 +103,7 @@ export default function Login() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="operator@ecoride.com"
+              placeholder="operator@example.com"
               className={`h-11 rounded-lg border-neutral-300 bg-neutral-50 focus-visible:ring-2 focus-visible:ring-black font-mono text-xs ${
                 fieldErrors.email ? 'border-black ring-black' : ''
               }`}

@@ -78,14 +78,14 @@ export const COURSE_SLIDES: SlideData[] = [
     id: 1,
     type: 'title',
     badge: 'Course Validation Session • Career Transition',
-    title: 'EcoRide Assembly Management',
+    title: 'Eco Bike Assembly Management',
     subtitle: 'Production management for e-bike assembly lines',
     bullets: [
       'Project presentation — concept and operational validation',
       'Focus on real industrial floor operations and end-to-end traceability',
     ],
     speakerNotes:
-      'Opening of the session: introduce yourself to the career coach and set the stage for the project. Explain the session objective: validating product positioning, career transition narrative, and technical/strategic value demonstrated in the EcoRide Assembly Management system.',
+      'Opening of the session: introduce yourself to the career coach and set the stage for the project. Explain the session objective: validating product positioning, career transition narrative, and technical/strategic value demonstrated in the Eco Bike Assembly Management system.',
     footerTipPt:
       'Dica: Mantenha postura serena e apresente a transição de carreira com naturalidade.',
   },
@@ -128,7 +128,7 @@ export const COURSE_SLIDES: SlideData[] = [
     type: 'standard',
     badge: '3. Target Audience',
     title: 'Who It Is For',
-    subtitle: 'Tailored specifically for Ecoride AB operations.',
+    subtitle: 'Tailored specifically for Eco Bike AB operations.',
     bullets: [
       'Designed exclusively around our factory reality — not generic off-the-shelf software',
       'Mirrors the actual assembly floor: exact vocabulary, real stages, existing operator roles',
@@ -136,7 +136,7 @@ export const COURSE_SLIDES: SlideData[] = [
       'Rollout simply formalizes daily work — virtually zero user adoption friction',
     ],
     speakerNotes:
-      'The target beneficiary is Ecoride AB itself. Rather than a bloated generic MES, every screen reflects our current layout — actual workstations, real assembly stages, familiar terminology. Deployment is painless because workers do not have to learn new habits; it simply formalizes what is already being executed.',
+      'The target beneficiary is Eco Bike AB itself. Rather than a bloated generic MES, every screen reflects our current layout — actual workstations, real assembly stages, familiar terminology. Deployment is painless because workers do not have to learn new habits; it simply formalizes what is already being executed.',
     footerTipPt:
       'Dica: Mostre que adoção imediata só acontece quando o software respeita o linguajar do operador.',
   },
@@ -157,7 +157,7 @@ export const COURSE_SLIDES: SlideData[] = [
       'Real example: scrap parts tracking was requested and deployed in production',
     ],
     speakerNotes:
-      'The solution formalizes what was once invisible: photo-tracked defects, 5-stage live status, and real-time station capacity. Most importantly, it is built to adapt as Ecoride grows. When a new line or scrap tracking is needed, the platform accommodates the requirement immediately.',
+      'The solution formalizes what was once invisible: photo-tracked defects, 5-stage live status, and real-time station capacity. Most importantly, it is built to adapt as Eco Bike grows. When a new line or scrap tracking is needed, the platform accommodates the requirement immediately.',
     footerTipPt:
       'Dica: Destaque a agilidade de adaptação como diferencial competitivo contra softwares engessados.',
   },
@@ -249,14 +249,14 @@ export const COURSE_SLIDES: SlideData[] = [
   },
 ]
 
-// 2. EcoRide Presentation (New pitch deck following the consultative SPIN Selling structure)
+// 2. Eco Bike Presentation (New pitch deck following the consultative SPIN Selling structure)
 export const ECORIDE_SLIDES: SlideData[] = [
   // Slide 1: Hook
   {
     id: 1,
     type: 'title',
-    badge: 'EcoRide Executive Pitch • Internal Initiative',
-    title: 'EcoRide Assembly Management',
+    badge: 'Eco Bike Executive Pitch • Internal Initiative',
+    title: 'Eco Bike Assembly Management',
     subtitle: '“I built this on my own, from watching our day-to-day.”',
     bullets: [
       'A purpose-built operational nerve center designed directly on our assembly floor',
@@ -416,7 +416,7 @@ export const ECORIDE_SLIDES: SlideData[] = [
         title: 'Zero financial & technical friction:',
         items: [
           {
-            text: 'Built single-handedly at zero software license cost to Ecoride',
+            text: 'Built single-handedly at zero software license cost to Eco Bike',
             highlight: 'zero budget',
           },
           {
@@ -441,7 +441,7 @@ export const ECORIDE_SLIDES: SlideData[] = [
     type: 'vision',
     badge: 'The Vision • Cross-Department Alignment',
     title: 'The Vision Across 5 Sectors',
-    subtitle: 'One coherent operational truth connecting every department in Ecoride.',
+    subtitle: 'One coherent operational truth connecting every department in Eco Bike.',
     visionSectors: [
       {
         sector: 'Production',
@@ -533,7 +533,7 @@ export const ECORIDE_SLIDES: SlideData[] = [
       'The system is built, tested, and ready to turn on tomorrow morning',
     ],
     speakerNotes:
-      'Risk Zero Closing: "There is literally zero downside for Ecoride. If it works, we gain the visibility needed to unlock that 90-bike idle gap and hit our +70% growth target without burning out our people. If it doesn’t, we have lost nothing, spent nothing, and we have clean data we never had before. No hard feelings either way. Can we test it on line 1 starting Monday?"',
+      'Risk Zero Closing: "There is literally zero downside for Eco Bike. If it works, we gain the visibility needed to unlock that 90-bike idle gap and hit our +70% growth target without burning out our people. If it doesn’t, we have lost nothing, spent nothing, and we have clean data we never had before. No hard feelings either way. Can we test it on line 1 starting Monday?"',
     footerTipPt:
       'Dica: Termine com "No hard feelings either way" e faça a pergunta de fechamento direta: podemos testar na segunda-feira?',
   },
@@ -550,10 +550,10 @@ export const PRESENTATION_DECKS: Record<'course' | 'ecoride', PresentationDeck> 
   },
   ecoride: {
     id: 'ecoride',
-    title: 'EcoRide Presentation',
-    shortTitle: 'EcoRide Pitch',
-    tagline: 'SPIN Pitch Deck for Ecoride Leadership',
-    badge: 'EcoRide Pitch (SPIN)',
+    title: 'Eco Bike Presentation',
+    shortTitle: 'Eco Bike Pitch',
+    tagline: 'SPIN Pitch Deck for Eco Bike Leadership',
+    badge: 'Eco Bike Pitch (SPIN)',
     slides: ECORIDE_SLIDES,
   },
 }

@@ -193,7 +193,7 @@ export default function Reports() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.setAttribute('href', url)
-    link.setAttribute('download', `ecoride_production_report_${dateRange}.csv`)
+    link.setAttribute('download', `eco_bike_production_report_${dateRange}.csv`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)

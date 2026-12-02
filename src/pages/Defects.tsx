@@ -64,7 +64,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
 
-// Standard hourly labor cost base used across EcoRide (29,000 SEK / 168h)
+// Standard hourly labor cost base used across Eco Bike (29,000 SEK / 168h)
 export const HOURLY_RATE_SEK = 172.6
 
 interface LightboxItem {

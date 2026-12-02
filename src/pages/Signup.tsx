@@ -65,13 +65,13 @@ export default function Signup() {
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-8">
           <div className="mb-4 transition-transform hover:scale-105">
-            <img src={ecorideLogo} alt="Ecoride" className="h-10 w-auto object-contain" />
+            <img src={ecorideLogo} alt="Eco Bike" className="h-10 w-auto object-contain" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-neutral-900 font-mono">
             Create Operator Account
           </h1>
           <p className="text-xs text-neutral-500 mt-1 font-mono">
-            Join the EcoRide E-Bike Production Facility
+            Join the Eco Bike E-Bike Production Facility
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export default function Signup() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="operator@ecoride.com"
+              placeholder="operator@example.com"
               className={`h-10 rounded-lg border-neutral-300 bg-neutral-50 focus-visible:ring-2 focus-visible:ring-black font-mono text-xs ${
                 fieldErrors.email ? 'border-black' : ''
               }`}
