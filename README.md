@@ -1,11 +1,9 @@
-<img width="2752" height="1536" alt="Gemini_Generated_Image_cotjgicotjgicotj" src="https://github.com/user-attachments/assets/daf1e745-3a95-4416-9603-6c81f4cbeb98" />
+
 # Assembly Ops Hub
 
 **Standardized TWI Work Instructions & Digital Shop-Floor Proof of Concept for Light EV Manufacturing**
 
-**Live Demo:** https://https://assemblyopshub.goskip.app/<img width="1024" height="572" alt="4ef6ab13-3ff7-4978-a270-196864d44f80" src="https://github.com/user-attachments/assets/1aa476ac-26e3-4a65-ad35-f5df3eec8e73" />
-<img width="2752" height="1536" alt="Gemini_Generated_Image_cotjgicotjgicotj" src="https://github.com/user-attachments/assets/2595af8a-dfd9-45d9-8272-687af0f47f8e" />
-<img width="2752" height="1536" alt="Gemini_Generated_Image_cotjgicotjgicotj" src="https://github.com/user-attachments/assets/08ecf7c0-c64c-4ee3-a423-c06b9874a60a" />
+**Live Demo:** 
   
 **Demo Login:** `demo@assemblyops.local` | **Password:** `DemoUser2026!`
 
