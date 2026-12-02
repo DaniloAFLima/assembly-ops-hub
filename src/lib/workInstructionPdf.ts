@@ -87,7 +87,7 @@ export function printWorkInstructionPdf({
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>SOP: ${instruction.title} — Eco Bike TWI Standard</title>
+  <title>SOP: ${instruction.title} — Assembly Ops Hub TWI Standard</title>
   <style>
     @page {
       size: A4 portrait;
@@ -687,7 +687,7 @@ export function printWorkInstructionPdf({
   <!-- Print Controls Toolbar -->
   <div class="no-print">
     <div style="font-family: 'SFMono-Regular', Consolas, monospace; font-size: 9pt;">
-      <strong>Eco Bike Work Instruction Sheet</strong> — Standard Work Combination Sheet (TWI)
+      <strong>Work Instruction Sheet</strong> — Standard Work Combination Sheet (TWI)
     </div>
     <div>
       <button onclick="window.print()">Print / Save as PDF</button>
@@ -702,7 +702,7 @@ export function printWorkInstructionPdf({
   <header class="header">
     <div class="header-top">
       <div class="brand">
-        <span class="brand-title">Eco Bike AB</span>
+        <span class="brand-title">Assembly Ops Hub AB</span>
         <span class="brand-sub">Gothenburg Assembly Plant • Quality Management System</span>
       </div>
       <div class="doc-meta">
@@ -960,7 +960,7 @@ export function printWorkInstructionPdf({
     </div>
     <div class="signoff-box">
       <span class="signoff-label">Plant Quality Assurance</span>
-      <span class="signoff-note">Eco Bike Gothenburg Line 01</span>
+      <span class="signoff-note">Gothenburg Line 01</span>
     </div>
   </footer>
 

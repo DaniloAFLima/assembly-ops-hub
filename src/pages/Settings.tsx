@@ -214,7 +214,7 @@ export default function Settings() {
     try {
       const data = await systemSettingsService.getSettings()
       setSettings(data)
-      setCompanyName(data.company_name || 'Eco Bike AB')
+      setCompanyName(data.company_name || 'Assembly Ops Hub AB')
       setSiteName(data.site_name || 'Gothenburg Assembly Plant')
       setDailyTarget(data.daily_production_target ?? 45)
       setDefectThreshold(data.defect_alert_threshold ?? 5)
@@ -1474,7 +1474,7 @@ export default function Settings() {
                       type="text"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      placeholder="e.g. Eco Bike AB"
+                      placeholder="e.g. Assembly Ops Hub AB"
                       disabled={settingsLoading}
                       className="h-9 text-xs font-mono border-neutral-300 bg-neutral-50 focus-visible:ring-1 focus-visible:ring-black"
                     />
@@ -1585,7 +1585,7 @@ export default function Settings() {
                       User Management
                     </CardTitle>
                     <CardDescription className="text-xs text-neutral-500 font-mono">
-                      Accounts authorized to access the Eco Bike assembly system
+                      Accounts authorized to access the Assembly Ops Hub assembly system
                     </CardDescription>
                   </div>
                 </div>
@@ -2225,7 +2225,7 @@ export default function Settings() {
                 Create New System User
               </DialogTitle>
               <DialogDescription className="text-xs text-neutral-500 font-mono">
-                Register a new operator or supervisor for the Eco Bike assembly facility.
+                Register a new operator or supervisor for the Assembly Ops Hub assembly facility.
               </DialogDescription>
             </DialogHeader>
 

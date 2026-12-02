@@ -79,7 +79,7 @@ export const systemSettingsService = {
       // If none found, create fallback
       return await pb.collection('system_settings').create<SystemSettings>({
         key: 'default',
-        company_name: 'Eco Bike AB',
+        company_name: 'Assembly Ops Hub AB',
         site_name: 'Gothenburg Assembly Plant',
         daily_production_target: 45,
         defect_alert_threshold: 5,

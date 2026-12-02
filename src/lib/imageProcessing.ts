@@ -1,5 +1,6 @@
 /**
- * Normalizes e-bike image URLs from the Eco Bike CDN (or similar) to request high resolution & quality (w=1400&q=85).
+ * Normalizes e-bike image URLs from a product image CDN (or similar) to request high resolution & quality (w=1400&q=85).
+ * Kept for backwards compatibility with legacy ecoride.com URLs already stored in the database.
  */
 export function normalizeBikeImageUrl(
   url?: string | null,
@@ -16,7 +17,7 @@ export function normalizeBikeImageUrl(
     // If it's a full URL
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
       const parsed = new URL(trimmed)
-      if (parsed.hostname.includes('ecoride.com')) {
+      if (parsed.hostname.includes('ecoride.com') || parsed.hostname.includes('ecoride.se')) {
         parsed.searchParams.set('auto', 'format')
         parsed.searchParams.set('w', String(width))
         parsed.searchParams.set('q', String(quality))
@@ -28,7 +29,7 @@ export function normalizeBikeImageUrl(
     // Fallback if URL constructor fails
   }
 
-  // If query string exists on relative or plain path with ecoride
+  // If query string exists on relative or plain path with a known CDN host
   if (trimmed.includes('ecoride.com')) {
     const base = trimmed.split('?')[0]
     return `${base}?auto=format&w=${width}&q=${quality}`

@@ -1,6 +1,6 @@
-# Eco Bike Assembly Management
+# Assembly Ops Hub
 
-Web system for managing e-bike assembly at the **Eco Bike AB** factory. It covers the full shop-floor flow: assembly orders, workstations, parts inventory, a monitoring dashboard, reports and — the core of the product — **Work Instructions** in the TWI (Training Within Industry) format, with a printable A4 PDF generator for the assembly line.
+Web system for managing Light EV (e-bike) assembly at a factory. It covers the full shop-floor flow: assembly orders, workstations, parts inventory, a monitoring dashboard, reports and — the core of the product — **Work Instructions** in the TWI (Training Within Industry) format, with a printable A4 PDF generator for the assembly line.
 
 The app is 100% in English. Repository: [DaniloAFLima/ecoride_assembly_management](https://github.com/DaniloAFLima/ecoride_assembly_management).
 
@@ -27,7 +27,6 @@ The app is 100% in English. Repository: [DaniloAFLima/ecoride_assembly_managemen
 - **Reports** — production, defect and scrap reports.
 - **Defects** — defect records with photos and an hourly labour rate (SEK/h).
 - **Bike Models** — e-bike model catalogue with variants (swatches), images and bill of materials.
-- **Presentation** — product presentations (course deck + Eco Bike Presentation) with pitch-ready blocks, including integration readiness (native REST API, webhooks, import/export).
 - Login with roles, and routes protected by permission.
 
 ## 🛠 Tech Stack

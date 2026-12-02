@@ -13,7 +13,6 @@ import {
   Info,
   DollarSign,
   Package,
-  ExternalLink,
   ChevronRight,
   Filter,
 } from 'lucide-react'
@@ -49,45 +48,16 @@ function getModelSwatches(modelName: string): BikeModelSwatch[] {
   const lower = modelName.toLowerCase()
   if (lower.includes('ambassador 3')) {
     return [
-      {
-        name: 'Green',
-        hex: '#2D5A46',
-        imageUrl:
-          'https://images.ecoride.com/product-images/19_55b616ede1-101-green_1-original.jpg',
-      },
-      {
-        name: 'Black',
-        hex: '#1F2937',
-        imageUrl:
-          'https://images.ecoride.com/product-images/19_e609d6859c-101e-101-bk30_1-original.jpg',
-      },
-      {
-        name: 'Blue',
-        hex: '#2B4C6F',
-        imageUrl: 'https://images.ecoride.com/product-images/19_2f7b44b18f-101-blue_1-original.jpg',
-      },
-      {
-        name: 'Red',
-        hex: '#8B263E',
-        imageUrl:
-          'https://images.ecoride.com/product-images/19_7ea138ae92-101e-101-red-original.jpg',
-      },
+      { name: 'Green', hex: '#2D5A46' },
+      { name: 'Black', hex: '#1F2937' },
+      { name: 'Blue', hex: '#2B4C6F' },
+      { name: 'Red', hex: '#8B263E' },
     ]
   }
   if (lower.includes('ambassador 4') && lower.includes('coaster')) {
     return [
-      {
-        name: 'Black',
-        hex: '#111827',
-        imageUrl:
-          'https://images.ecoride.com/product-images/10_f4c325dd5a-552-black_1-original.jpg',
-      },
-      {
-        name: 'White',
-        hex: '#F3F4F6',
-        imageUrl:
-          'https://images.ecoride.com/product-images/10_757f698438-552-white_1-original.jpg',
-      },
+      { name: 'Black', hex: '#111827' },
+      { name: 'White', hex: '#F3F4F6' },
     ]
   }
   if (lower.includes('ambassador 4') || lower.includes('tripper 4')) {
@@ -146,7 +116,7 @@ export function BikeModelsPage() {
   const [editingModel, setEditingModel] = useState<BikeModel | null>(null)
   const [modelForm, setModelForm] = useState({
     name: '',
-    brand: 'Eco Bike',
+    brand: 'Assembly Ops',
     year: 2026,
     category: 'Comfort / City',
     driveline: 'Chain',
@@ -154,7 +124,7 @@ export function BikeModelsPage() {
     brake_type: 'Foot brake',
     price_sek: 21995,
     description: '',
-    image_url: 'https://images.ecoride.com/product-images/19_55b616ede1-101-green_1-original.jpg',
+    image_url: '',
     active: true,
   })
 
@@ -360,23 +330,14 @@ export function BikeModelsPage() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative z-10">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-neutral-100 text-neutral-800 border border-neutral-300 uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-black" /> Official Eco Bike E-Bike Catalog & BOM
+              <Sparkles className="w-3.5 h-3.5 text-black" /> Light EV Model Catalog & BOM
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 font-mono">
               Bike Models & Bill of Materials
             </h1>
             <p className="text-neutral-600 text-sm leading-relaxed font-mono">
-              Complete Swedish production catalog matching the{' '}
-              <a
-                href="https://www.ecoride.com"
-                target="_blank"
-                rel="noreferrer"
-                className="underline font-bold text-black hover:text-neutral-700 inline-flex items-center gap-0.5"
-              >
-                official online range <ExternalLink className="w-3 h-3 inline" />
-              </a>
-              : Ambassador 3 & 4 series, Tripper 4 Hybrid, Flexer 3, and Loader Cargo bikes with
-              exact SEK pricing and Bill of Materials breakdown.
+              Complete assembly production catalog — city commuter, trekking and cargo Light EV
+              models with SEK pricing and full Bill of Materials breakdown.
             </p>
           </div>
 
@@ -387,7 +348,7 @@ export function BikeModelsPage() {
                   setEditingModel(null)
                   setModelForm({
                     name: '',
-                    brand: 'Eco Bike',
+                    brand: 'Assembly Ops',
                     year: 2026,
                     category: 'Comfort / City',
                     driveline: 'Chain',
@@ -395,8 +356,7 @@ export function BikeModelsPage() {
                     brake_type: 'Foot brake',
                     price_sek: 24995,
                     description: '',
-                    image_url:
-                      'https://images.ecoride.com/product-images/4_d392196ed3-501_black_1-original.jpg',
+                    image_url: '',
                     active: true,
                   })
                   setModelDialogOpen(true)
@@ -451,7 +411,7 @@ export function BikeModelsPage() {
             </div>
           </div>
 
-          {/* Model Card list following EcoRide layout pattern */}
+          {/* Model Card list following a product-catalog layout pattern */}
           <div className="space-y-3 max-h-[820px] overflow-y-auto pr-1">
             {filteredModels.map((m) => {
               const isSelected = selectedModel?.id === m.id
@@ -570,7 +530,7 @@ export function BikeModelsPage() {
         <div className="lg:col-span-7 space-y-6">
           {selectedModel ? (
             <>
-              {/* Product Card Showcase (Scandinavian EcoRide style) */}
+              {/* Product Card Showcase */}
               <Card className="border-gray-200 shadow-xs bg-white overflow-hidden">
                 {/* Hero Product Image Display with Clean White / Neutral Backdrop */}
                 <div className="relative bg-gradient-to-b from-gray-50 to-white border-b border-gray-100 p-6 flex flex-col items-center justify-center min-h-[280px]">
@@ -612,11 +572,7 @@ export function BikeModelsPage() {
                   <div className="w-full max-w-md h-64 flex items-center justify-center my-2 relative">
                     <ProductImage
                       key={activeImageOverride || selectedModel.image_url || selectedModel.id}
-                      src={
-                        activeImageOverride ||
-                        selectedModel.image_url ||
-                        'https://images.ecoride.com/product-images/4_d392196ed3-501_black_1-original.jpg'
-                      }
+                      src={activeImageOverride || selectedModel.image_url || ''}
                       alt={selectedModel.name}
                       containerClassName="w-full h-full"
                       className="max-h-60 max-w-full object-contain drop-shadow-sm transition-all duration-300"
@@ -1005,7 +961,7 @@ export function BikeModelsPage() {
               <Input
                 value={modelForm.image_url}
                 onChange={(e) => setModelForm({ ...modelForm, image_url: e.target.value })}
-                placeholder="https://images.ecoride.com/product-images/..."
+                placeholder="https://example.com/images/model-photo.jpg"
               />
             </div>
 

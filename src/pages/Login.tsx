@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Bike, Eye, EyeOff, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react'
-import ecorideLogo from '@/assets/logo-ecoride-6df9c.png'
 import { useAuth } from '@/context/AuthContext'
 import { extractFieldErrors, getErrorMessage } from '@/lib/pocketbase/errors'
 import { Button } from '@/components/ui/button'
@@ -57,10 +56,12 @@ export default function Login() {
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-8">
           <div className="mb-4 transition-transform hover:scale-105">
-            <img src={ecorideLogo} alt="Eco Bike" className="h-10 w-auto object-contain" />
+            <span className="text-2xl font-black tracking-tight text-neutral-900">
+              Assembly Ops Hub
+            </span>
           </div>
           <h1 className="text-xl font-bold tracking-tight text-neutral-900 font-mono">
-            Sign in to Eco Bike
+            Sign in to Assembly Ops Hub
           </h1>
           <p className="text-xs text-neutral-500 mt-1 font-mono">
             Manufacturing & E-Bike Assembly Management
