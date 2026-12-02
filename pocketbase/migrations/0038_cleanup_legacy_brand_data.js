@@ -18,7 +18,7 @@ migrate(
         if (name === 'Assembly Ops Hub') continue
         s.set('company_name', 'Assembly Ops Hub')
         app.save(s)
- console.log('[0038] system_settings updated:', s.id)
+        console.log('[0038] system_settings updated:', s.id)
       }
     } catch (e) {
       console.log('[0038] system_settings skipped:', e)
