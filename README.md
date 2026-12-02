@@ -1,8 +1,12 @@
+<img width="2752" height="1536" alt="Gemini_Generated_Image_cotjgicotjgicotj" src="https://github.com/user-attachments/assets/daf1e745-3a95-4416-9603-6c81f4cbeb98" />
 # Assembly Ops Hub
 
 **Standardized TWI Work Instructions & Digital Shop-Floor Proof of Concept for Light EV Manufacturing**
 
-**Live Demo:** https://ecorideassembly.goskip.app  
+**Live Demo:** https://https://assemblyopshub.goskip.app/<img width="1024" height="572" alt="4ef6ab13-3ff7-4978-a270-196864d44f80" src="https://github.com/user-attachments/assets/1aa476ac-26e3-4a65-ad35-f5df3eec8e73" />
+<img width="2752" height="1536" alt="Gemini_Generated_Image_cotjgicotjgicotj" src="https://github.com/user-attachments/assets/2595af8a-dfd9-45d9-8272-687af0f47f8e" />
+<img width="2752" height="1536" alt="Gemini_Generated_Image_cotjgicotjgicotj" src="https://github.com/user-attachments/assets/08ecf7c0-c64c-4ee3-a423-c06b9874a60a" />
+  
 **Demo Login:** `demo@assemblyops.local` | **Password:** `DemoUser2026!`
 
 ## 1. Operational Problem
@@ -20,6 +24,9 @@ To avoid stalling on hardware budgets or IT approvals, the initiative was separa
 
 ### Phase 1: TWI Work Instructions (Delivered in Operations)
 Completed end-to-end assembly documentation for a full light EV model using the **TWI (Training Within Industry)** standard (numbered steps with explicit Key Points and Reasons).
+
+<img width="1024" height="572" alt="image" src="https://github.com/user-attachments/assets/cac7a7d7-a20c-458a-95f0-75cec696c6b6" />
+<img width="1024" height="837" alt="image" src="https://github.com/user-attachments/assets/ddc87b2a-d328-4fe5-8a7b-f6f4ceea4b2e" />
 
 * **Pragmatic delivery trade-off:** while the platform supports video playback for tablet-based onboarding, deploying tablets to every workstation requires CAPEX, Wi-Fi maintenance, and high effort to keep videos updated whenever parts change. To deliver immediate value at zero hardware cost, the core deliverable was an automated **A4 printable PDF generator** (25 mm left binding margin, annotated step photos with arrows and markers, clickable figure references, repeatable table headers, and a formal sign-off block).
 * **Result:** shifted assembly guidance from verbal supervisor dependency to a standardized, auditable shop-floor reference.
