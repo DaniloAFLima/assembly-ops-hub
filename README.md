@@ -2,6 +2,9 @@
 
 **Standardized TWI Work Instructions & Digital Shop-Floor Proof of Concept for Light EV Manufacturing**
 
+**Live Demo:** https://ecorideassembly.goskip.app  
+**Demo Login:** `demo@assemblyops.local` | **Password:** `DemoUser2026!`
+
 ## 1. Operational Problem
 
 In small to mid-scale discrete manufacturing (such as electric bicycle assembly), processes frequently rely on tribal knowledge. Without standardized visual documentation at the workstation, operators depend directly on team leads and supervisors for step-by-step guidance.
